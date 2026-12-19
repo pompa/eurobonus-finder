@@ -1,4 +1,10 @@
-import { MARKETS, type DomainList, type Market, type UpstreamShop } from "./normalize.ts";
+import {
+  MARKETS,
+  type DomainList,
+  type Market,
+  type Sources,
+  type UpstreamShop,
+} from "./normalize.ts";
 
 const API = "https://onlineshopping.loyaltykey.com/api";
 
@@ -24,13 +30,15 @@ export async function fetchSources(market: Market) {
   // (any value but "0" strips points and campaign fields).
   shopsUrl.searchParams.set("filter[amount]", "5000");
 
-  const domainList = (m: Market) =>
-    getJson<DomainList>(`${API}/browser-extension/sas/${MARKETS[m].locale}/shops`);
-  const others = (Object.keys(MARKETS) as Market[]).filter((m) => m !== market);
-  const [list, shops, ...otherLists] = await Promise.all([
-    domainList(market),
+  const [list, shops] = await Promise.all([
+    getJson<DomainList>(`${API}/browser-extension/sas/${locale}/shops`),
     getJson<{ data: UpstreamShop[] }>(shopsUrl.href),
-    ...others.map(domainList),
   ]);
-  return { list, shops: shops.data, otherLists };
+  return { list, shops: shops.data };
+}
+
+export async function fetchAllSources(): Promise<Sources> {
+  const markets = Object.keys(MARKETS) as Market[];
+  const sources = await Promise.all(markets.map(fetchSources));
+  return Object.fromEntries(markets.map((market, i) => [market, sources[i]])) as Sources;
 }

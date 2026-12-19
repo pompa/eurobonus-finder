@@ -1,54 +1,74 @@
 # eb-feed
 
-Builds the partner feed the EuroBonus Finder extension reads — one JSON file per
-EuroBonus market (`se`, `no`, `dk`, `fi`).
+Builds the partner feed the EuroBonus Finder extension reads: one JSON file
+with every EuroBonus market (`se`, `no`, `dk`, `fi`).
 
-A Cloudflare Workflow runs nightly (03:00 UTC). For each market it:
+A Cloudflare Workflow runs nightly (03:00 UTC), in one step:
 
-1. **fetch** — downloads SAS's public partner data (the browser-extension
-   domain list + the shops list from `onlineshopping.loyaltykey.com`) and
-   normalizes it (`src/normalize.ts`). A shop is keyed on the domains every
-   market lists for it, plus the hand-kept `EXTRA_DOMAINS` in `normalize.ts`
-   for shops whose listed domain only redirects elsewhere (`cosstores.com` →
-   `cos.com`).
-2. **head** — reads the hash of the currently published file. Unchanged → stop.
-3. **guard** — skips publishing if the market is empty or shrank by more than half.
-4. **publish** — uploads `<market>.json` to the bucket behind the deployed app.
+1. **fetch**: downloads SAS's public partner data for all four markets (the
+   browser-extension domain list + the shops list from
+   `onlineshopping.loyaltykey.com`). If one market fails, nothing is published.
+2. **build**: joins them into the feed (`src/normalize.ts`).
+3. **publish**: uploads `v2.json` to the bucket behind the deployed app, unless
+   it is unchanged or lost more than half its partners. The v1 files
+   (`<market>.json`) are derived from it and published the same way, for
+   extension versions released before v2.
 
-Each step retries on its own; a failing market doesn't block the others.
-
-## Feed format
+## Feed format (v2)
 
 ```jsonc
 {
-  "schema": 1,
-  "market": "se", // ISO 3166-1 alpha-2
-  "locale": "sv-SE", // upstream locale the data was fetched with
-  "currency": "SEK",
-  "generatedAt": "2026-09-17T03:00:12Z",
-  "data": {
-    // Key: host without www., plus a first path segment only when two shops share a host.
-    "bjornborg.com": {
-      "id": "…",
-      "name": "Björn Borg",
-      "type": "variable", // "variable" = points per 100 of the currency, "fixed" = per new customer
-      "points": 25,
-      "campaign": true,
-      "campaignPoints": 50,
-      "campaignEnds": "2026-09-20",
-      "url": "https://onlineshopping.flysas.com/sv-SE/butiker/bjorn-borg/…",
+  "schema": 2,
+  "generatedAt": "2026-12-19T03:00:12Z",
+  "markets": {
+    "se": { "locale": "sv-SE", "currency": "SEK" }, // upstream locale the data was fetched with
+    // no, dk, fi
+  },
+  "partners": {
+    // Key: partner id, the same in every market. One offer per market the partner is in.
+    "01896307-…": {
+      "se": {
+        "name": "Outnorth",
+        "type": "variable", // "variable" = points per 100 of the currency, "fixed" = per new customer
+        "points": 15,
+        "campaign": false,
+        "campaignPoints": null,
+        "campaignEnds": null,
+        "url": "https://onlineshopping.flysas.com/sv-SE/butiker/outnorth/…",
+      },
+      "dk": { "name": "Outnorth", "points": 10 /* … */ },
     },
+  },
+  "domains": {
+    // Key: host without www., plus a first path segment only when two partners share a host.
+    // Value: the markets that list the domain, and the partner each lists it for.
+    "outnorth.se": { "se": "01896307-…" },
+    "outnorth.com": { "dk": "01896307-…" },
   },
 }
 ```
 
-Lookup: try `host/firstPathSegment`, then `host`.
+Lookup for a page and the user's market:
+
+1. Find the domain: try `host/firstPathSegment`, then `host`, then the same for
+   each parent domain.
+2. Take the partner the user's market lists it for, else any partner listed.
+3. The partner's offer for the user's market is what to show. A partner
+   without one is a partner in other markets only.
+
+Domains come from SAS's lists, plus `EXTRA_DOMAINS` in `src/normalize.ts`: a
+hand-kept table for partners SAS lists under a domain that only redirects to
+the real shop (`cosstores.com` → `cos.com`) or doesn't list at all.
+
+The bucket's custom domain compresses the file (341 KB, about 56 KB gzipped).
+To change the format again, publish a new file name next to this one; released
+extensions keep reading the name they were built with.
 
 ## Develop
 
 ```sh
 vp install
-vpr build:local   # fetch + normalize every market into ./out (no upload)
+vpr build:local   # fetch + build v2.json and the v1 files into ./out (no upload)
 vpr test          # vp test
 vpr lint          # vp lint
 vpr fmt           # vp fmt
@@ -108,7 +128,7 @@ the default bucket name `eb-feed`; replace both with your own.
 
    Then, in the dashboard, add a Cache Rule for the zone (Caching → Cache Rules)
    matching `Hostname equals feed.example.com` with **Eligible for cache**.
-   Check it works: `curl -I https://feed.example.com/se.json`.
+   Check it works: `curl -I https://feed.example.com/v2.json`.
 
 5. **Point the app at it.** The feed host isn't committed; the build injects it
    from the `FEED_HOST` build setting into the extension's `feed.js`. Set it in

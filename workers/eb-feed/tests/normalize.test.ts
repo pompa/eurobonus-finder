@@ -1,5 +1,32 @@
 import { expect, test } from "vite-plus/test";
-import { buildKeys, contentHash, isoDate, normalize, type UpstreamShop } from "../src/normalize.ts";
+import {
+  MARKETS,
+  buildFeed,
+  buildKeys,
+  contentHash,
+  isoDate,
+  toV1,
+  type DomainList,
+  type Market,
+  type Sources,
+  type UpstreamShop,
+} from "../src/normalize.ts";
+
+const NOW = "2026-12-19T03:00:00.000Z";
+
+const sources = (given: Partial<Sources>): Sources =>
+  Object.fromEntries(
+    Object.keys(MARKETS).map((m) => [m, given[m as Market] ?? { list: {}, shops: [] }]),
+  ) as Sources;
+
+/** One market on its own, as its v1 file. */
+const normalize = (
+  market: Market,
+  list: DomainList,
+  shops: UpstreamShop[],
+  generatedAt: string,
+  log?: (msg: object) => void,
+) => toV1(buildFeed(sources({ [market]: { list, shops } }), generatedAt, log), market);
 
 const shop = (uuid: string, extra: Partial<UpstreamShop> = {}): UpstreamShop => ({
   uuid,
@@ -107,23 +134,54 @@ test("shops missing from the domain list get their override domain", () => {
   expect(logged).toEqual([{ event: "no_domain", market: "se", slug: "unknown-shop", uuid: "x" }]);
 });
 
-test("a shop is also keyed on the domains other markets list for it", () => {
+test("v2 holds every market in one file", () => {
   // Outnorth: outnorth.se only redirects to outnorth.com/se; Denmark lists outnorth.com/dk.
-  const feed = normalize(
-    "se",
-    { "www.outnorth.se": "outnorth", "www.cdon.se": "cdon" },
-    [shop("outnorth"), shop("cdon"), shop("other")],
-    "2026-12-19T03:00:00.000Z",
-    () => {},
-    [
-      { "www.outnorth.com/dk": "outnorth", "cdon.se": "other", "onlydk.dk": "dk-only" },
-      { "www.outnorth.no": "outnorth" },
-    ],
+  const feed = buildFeed(
+    sources({
+      se: {
+        list: { "www.outnorth.se": "outnorth", "skistart.com": "ski-se" },
+        shops: [shop("outnorth", { points: 15 }), shop("ski-se")],
+      },
+      dk: {
+        list: { "www.outnorth.com/dk": "outnorth" },
+        shops: [shop("outnorth", { points: 10 })],
+      },
+      no: {
+        list: { "skistart.com": "ski-no", "onlyno.no": "only-no", "gone.no": "missing" },
+        shops: [shop("ski-no"), shop("only-no"), shop("unlisted", { slug: "unlisted" })],
+      },
+    }),
+    NOW,
   );
-  expect(Object.keys(feed.data)).toEqual(["cdon.se", "outnorth.com", "outnorth.no", "outnorth.se"]);
-  expect(feed.data["outnorth.com"]?.id).toBe("outnorth");
-  // A host this market lists keeps its own shop.
-  expect(feed.data["cdon.se"]?.id).toBe("cdon");
+  expect(feed.markets.se).toEqual({ locale: "sv-SE", currency: "SEK" });
+  expect(feed.domains).toEqual({
+    "onlyno.no": { no: "only-no" },
+    "outnorth.com": { dk: "outnorth" },
+    "outnorth.se": { se: "outnorth" },
+    // Different partners in different markets share this domain.
+    "skistart.com": { se: "ski-se", no: "ski-no" },
+  });
+  // Partners no domain leads to are left out.
+  expect(Object.keys(feed.partners)).toEqual(["only-no", "outnorth", "ski-no", "ski-se"]);
+  expect(Object.keys(feed.partners.outnorth!)).toEqual(["se", "dk"]);
+  expect(feed.partners.outnorth!.se).toEqual({
+    name: "outnorth",
+    type: "variable",
+    points: 15,
+    campaign: false,
+    campaignPoints: null,
+    campaignEnds: null,
+    url: "https://onlineshopping.flysas.com/sv-SE/butiker/outnorth/outnorth",
+  });
+  expect(feed.partners.outnorth!.dk!.points).toBe(10);
+
+  // v1 for a market: every domain of the partners in that market, with the market's own offer.
+  const se = toV1(feed, "se").data;
+  expect(Object.keys(se)).toEqual(["outnorth.com", "outnorth.se", "skistart.com"]);
+  expect(se["outnorth.com"]).toMatchObject({ id: "outnorth", points: 15 });
+  expect(se["skistart.com"]?.id).toBe("ski-se");
+  expect(toV1(feed, "no").data["skistart.com"]?.id).toBe("ski-no");
+  expect(Object.keys(toV1(feed, "fi").data)).toEqual([]);
 });
 
 test("a listed shop also gets its override domain, without taking a listed host", () => {

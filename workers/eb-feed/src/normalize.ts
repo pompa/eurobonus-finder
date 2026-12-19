@@ -1,5 +1,5 @@
-// Turns the two upstream SAS/Loyalty Key responses for one market into the
-// feed the extension reads: one flat map keyed by what the extension matches on.
+// Joins the upstream SAS/Loyalty Key responses of every market into the feed
+// the extension reads: partners by id, and the domains that lead to them.
 
 export const MARKETS = {
   se: { locale: "sv-SE", currency: "SEK", shopPath: "sv-SE/butiker" },
@@ -37,6 +37,7 @@ export interface FeedEntry {
   url: string;
 }
 
+/** Feed v1, one file per market. Derived from v2 for extension versions that still read it. */
 export interface Feed {
   schema: 1;
   market: Market;
@@ -45,6 +46,21 @@ export interface Feed {
   generatedAt: string;
   data: Record<string, FeedEntry>;
 }
+
+export type PartnerEntry = Omit<FeedEntry, "id">;
+
+/** Feed v2: every market in one file. */
+export interface FeedV2 {
+  schema: 2;
+  generatedAt: string;
+  markets: Record<Market, { locale: string; currency: string }>;
+  /** Partner id → its offer in each market it is in. The id is the same in every market. */
+  partners: Record<string, Partial<Record<Market, PartnerEntry>>>;
+  /** Domain key → the markets that list it, and the partner each one lists it for. */
+  domains: Record<string, Partial<Record<Market, string>>>;
+}
+
+export type Sources = Record<Market, { list: DomainList; shops: UpstreamShop[] }>;
 
 /**
  * Domains upstream's list doesn't give a shop, keyed by shop slug. Two kinds:
@@ -125,10 +141,9 @@ export function isoDate(value: string | null): string | null {
   return eu ? `${eu[3]}-${eu[2]}-${eu[1]}` : null;
 }
 
-function toEntry(market: Market, shop: UpstreamShop): FeedEntry {
+function toEntry(market: Market, shop: UpstreamShop): PartnerEntry {
   const campaign = Boolean(shop.has_campaign);
   return {
-    id: shop.uuid,
     name: shop.name,
     type: shop.commission_type === "fixed" ? "fixed" : "variable",
     points: shop.points,
@@ -186,16 +201,8 @@ export function buildKeys(list: DomainList, log: (msg: object) => void = () => {
   return keys;
 }
 
-export function normalize(
-  market: Market,
-  list: DomainList,
-  shops: UpstreamShop[],
-  generatedAt: string,
-  log: (msg: object) => void = () => {},
-  /** The other markets' domain lists: shops have the same uuid in every market. */
-  otherLists: DomainList[] = [],
-): Feed {
-  const byUuid = new Map(shops.map((s) => [s.uuid, s]));
+/** A market's domain keys: its own list plus `EXTRA_DOMAINS`. */
+function marketKeys(market: Market, { list, shops }: Sources[Market], log: (msg: object) => void) {
   const listed = new Set(Object.values(list));
   const extra = EXTRA_DOMAINS[market];
   const merged: DomainList = { ...list };
@@ -206,33 +213,61 @@ export function normalize(
     }
     for (const domain of domains ?? []) merged[domain] ??= shop.uuid;
   }
-  // A shop is also keyed on the domains other markets list for it
-  // (outnorth.se here, outnorth.com/dk in Denmark), on hosts this market doesn't use.
-  const hostOf = (raw: string) =>
-    raw
-      .trim()
-      .toLowerCase()
-      .split("/")[0]!
-      .replace(/^www\./, "");
-  const taken = new Set(Object.keys(merged).map(hostOf));
-  for (const other of otherLists) {
-    for (const [raw, uuid] of Object.entries(other)) {
-      if (byUuid.has(uuid) && !taken.has(hostOf(raw))) merged[raw] ??= uuid;
+  return buildKeys(merged, log);
+}
+
+export function buildFeed(
+  sources: Sources,
+  generatedAt: string,
+  log: (msg: object) => void = () => {},
+): FeedV2 {
+  const markets = Object.keys(MARKETS) as Market[];
+  const domains: FeedV2["domains"] = {};
+  const partners: FeedV2["partners"] = {};
+  for (const market of markets) {
+    const known = new Set(sources[market].shops.map((s) => s.uuid));
+    for (const [key, uuid] of marketKeys(market, sources[market], log)) {
+      if (known.has(uuid)) (domains[key] ??= {})[market] = uuid;
+      else log({ event: "missing_shop", market, key, uuid });
     }
   }
-  const data: Record<string, FeedEntry> = {};
-  const keys = buildKeys(merged, log);
-  for (const key of [...keys.keys()].sort()) {
-    const shop = byUuid.get(keys.get(key)!);
-    if (shop) data[key] = toEntry(market, shop);
-    else log({ event: "missing_shop", market, key, uuid: keys.get(key) });
+  // Only partners a domain leads to; a partner is listed in every market it is in.
+  const reachable = new Set(Object.values(domains).flatMap((d) => Object.values(d)));
+  for (const market of markets) {
+    for (const shop of sources[market].shops) {
+      if (reachable.has(shop.uuid)) (partners[shop.uuid] ??= {})[market] = toEntry(market, shop);
+    }
   }
-  const { locale, currency } = MARKETS[market];
-  return { schema: 1, market, locale, currency, generatedAt, data };
+  const sorted = <T>(record: Record<string, T>) =>
+    Object.fromEntries(Object.entries(record).sort(([a], [b]) => (a < b ? -1 : 1)));
+  return {
+    schema: 2,
+    generatedAt,
+    markets: Object.fromEntries(
+      markets.map((m) => [m, { locale: MARKETS[m].locale, currency: MARKETS[m].currency }]),
+    ) as FeedV2["markets"],
+    partners: sorted(partners),
+    domains: sorted(domains),
+  };
+}
+
+/**
+ * The v1 file of one market: every domain of a partner that is in the market,
+ * also the domains only other markets list (outnorth.com, from Denmark's list).
+ */
+export function toV1(feed: FeedV2, market: Market): Feed {
+  const data: Record<string, FeedEntry> = {};
+  for (const [key, byMarket] of Object.entries(feed.domains)) {
+    const id =
+      byMarket[market] ?? Object.values(byMarket).find((uuid) => feed.partners[uuid]?.[market]);
+    const entry = id && feed.partners[id]?.[market];
+    if (entry) data[key] = { id, ...entry };
+  }
+  return { schema: 1, market, ...feed.markets[market], generatedAt: feed.generatedAt, data };
 }
 
 /** Hash of everything except `generatedAt`, so unchanged data isn't republished. */
-export async function contentHash(feed: Feed): Promise<string> {
+export async function contentHash(feed: Feed | FeedV2): Promise<string> {
   const { generatedAt: _, ...content } = feed;
   const bytes = new TextEncoder().encode(JSON.stringify(content));
   const digest = await crypto.subtle.digest("SHA-256", bytes);
