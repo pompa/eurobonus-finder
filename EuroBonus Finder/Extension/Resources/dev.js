@@ -1,6 +1,8 @@
 (async function () {
   const api = globalThis.browser || globalThis.chrome;
 
+  const DIAGNOSTICS_ENABLED_KEY = "devDiagnostics";
+
   const render = async () => {
     const { tutorial = {}, lastResetAt } = await api.storage.local.get(["tutorial", "lastResetAt"]);
     document.getElementById("tutorial").textContent = JSON.stringify(tutorial, null, 2);
@@ -14,29 +16,46 @@
     });
   }
 
+  await render();
+
+  const enabledEl = document.getElementById("diagnostics-enabled");
+  const stored = await api.storage.local.get(DIAGNOSTICS_ENABLED_KEY);
+  enabledEl.checked = !!stored[DIAGNOSTICS_ENABLED_KEY];
+  enabledEl.addEventListener("change", () => api.storage.local.set({ [DIAGNOSTICS_ENABLED_KEY]: enabledEl.checked }));
+
+  const [tab] = await api.tabs.query({ active: true, currentWindow: true }).catch(() => []);
+
   const partnerOnTab = async () => {
-    const [tab] = await api.tabs.query({ active: true, currentWindow: true });
     const market = await EBFeed.getMarket();
     const shops = await EBFeed.loadFeed(market);
     const shopKey = shops && tab?.url ? EBFeed.matchKey(tab.url, shops) : null;
     return shopKey ? { market, shop: shops[shopKey] } : null;
   };
+  const partner = partnerOnTab();
 
-  const partner = await partnerOnTab();
-  document.getElementById("diagnose-partner").textContent = partner ? partner.shop.name : "none";
+  const runCheck = async (check) => {
+    if (check === "pageCookies") {
+      const reply = tab && (await api.tabs.sendMessage(tab.id, { type: "ebfinder-diagnose-cookies" }).catch(() => null));
+      return reply || { error: "no reply from the page" };
+    }
+    const { market, shop } = (await partner) || {};
+    const reply = await api.runtime.sendMessage({ type: "diagnose", check, shopId: shop?.id, market }).catch(() => null);
+    return reply || { error: "no reply from the background script" };
+  };
 
   const diagnosticsEl = document.getElementById("diagnostics");
+  const clickButton = document.querySelector('button[data-diagnose="click"]');
   for (const button of document.querySelectorAll("button[data-diagnose]")) {
     const check = button.dataset.diagnose;
-    button.disabled = check === "click" && !partner;
     button.addEventListener("click", async () => {
+      button.disabled = true;
       diagnosticsEl.textContent = `${check}…`;
-      const result = await api.runtime
-        .sendMessage({ type: "diagnose", check, shopId: partner?.shop.id, market: partner?.market })
-        .catch((error) => ({ error: String(error) }));
-      diagnosticsEl.textContent = `${check}: ${JSON.stringify(result, null, 2)}`;
+      diagnosticsEl.textContent = `${check}: ${JSON.stringify(await runCheck(check), null, 2)}`;
+      button.disabled = false;
     });
   }
 
-  await render();
+  const found = await partner;
+  document.getElementById("diagnose-partner").textContent = found ? found.shop.name : "none";
+  clickButton.disabled = !found;
 })();

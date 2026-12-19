@@ -1,92 +1,114 @@
-// Dev only: the checks behind the Dev page's "Activation diagnostics".
-// Loaded by background.js through importScripts, so it shares its scope.
+// Dev only: the background half of the Dev page's "Activation diagnostics".
+// background.js loads it with importScripts and carries on without it.
 (() => {
-  const SAS_API = "https://onlineshopping.loyaltykey.com/api/v1";
+  const api = globalThis.browser || globalThis.chrome;
+
+  // Loyalty Key runs the platform behind SAS Online Shopping.
+  const LOYALTY_KEY_API = "https://onlineshopping.loyaltykey.com/api/v1";
+  // Finland only exists upstream in English.
   const MARKET_LOCALES = {
     se: { language: "sv", country: "SE" },
     no: { language: "nb", country: "NO" },
     dk: { language: "da", country: "DK" },
     fi: { language: "en", country: "FI" },
   };
-  const TRACKING_COOKIE = /^(awc|_aw_(sn|m)_\d+|IR_\d+|at_gd|tduid.*)$/i;
+  const ENABLED_KEY = "devDiagnostics";
+  const TOKEN_KEY = "devShoppingToken";
+  const REQUEST_TIMEOUT_MS = 15000;
 
-  // The cookies API returns nothing in Safari on iOS, so dev-content.js copies the
-  // token here from the page's own cookie whenever SAS Online Shopping is open.
-  const readSasToken = async () => (await api.storage.local.get("devSasToken")).devSasToken || null;
+  // The login token only ever lives in session storage: memory, never disk.
+  const readShoppingToken = async () => (await api.storage.session.get(TOKEN_KEY))[TOKEN_KEY] || null;
+  const keepShoppingToken = (token) =>
+    token ? api.storage.session.set({ [TOKEN_KEY]: token }) : api.storage.session.remove(TOKEN_KEY);
 
-  const decodeJwt = (token) => JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+  const tokenTimes = (token) => {
+    try {
+      const { iat, exp } = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+      if (!Number.isFinite(iat) || !Number.isFinite(exp)) return null;
+      return {
+        issued: new Date(iat * 1000).toISOString(),
+        expires: new Date(exp * 1000).toISOString(),
+        expired: Date.now() >= exp * 1000,
+      };
+    } catch (e) {
+      return null;
+    }
+  };
 
-  const createClick = (token, shopId, market) => {
-    const { language, country } = MARKET_LOCALES[market];
+  const requestClick = (token, shopId, { language, country }) => {
     const body = new FormData();
     body.append("filter[shop_uuid]", shopId);
     body.append("filter[country]", country);
     body.append("filter[language]", language);
     body.append("filter[channel]", "SAS");
-    return fetch(`${SAS_API}/clicks/generate`, {
+    return fetch(`${LOYALTY_KEY_API}/clicks/generate`, {
       method: "POST",
       credentials: "omit",
       headers: { Authorization: `Bearer ${token}`, "Idempotency-Key": crypto.randomUUID(), Accept: "application/json" },
       body,
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
   };
 
-  const activeTab = async () => (await api.tabs.query({ active: true, currentWindow: true }))[0];
-
-  // Hosts and parameter names only: click ids and the token never reach the Dev page.
+  // Hosts and parameter names only: click ids and the token never reach the Dev
+  // page. For the same reason every failure below is a fixed string, never an
+  // error's own message, which can quote the link or the response.
   const describeUrl = (href) => {
+    if (!URL.canParse(href)) return null;
     const url = new URL(href);
     return { host: url.hostname, params: [...url.searchParams.keys()] };
   };
 
   const checks = {
-    token: async () => {
-      const token = await readSasToken();
+    shoppingLogin: async () => {
+      const token = await readShoppingToken();
       if (!token) return { found: false };
-      const { iat, exp } = decodeJwt(token);
-      return {
-        found: true,
-        issued: new Date(iat * 1000).toISOString(),
-        expires: new Date(exp * 1000).toISOString(),
-        expired: Date.now() >= exp * 1000,
-      };
+      return { found: true, ...(tokenTimes(token) || { readable: false }) };
     },
     click: async ({ shopId, market }) => {
-      const token = await readSasToken();
-      if (!token) return { error: "no token" };
-      const response = await createClick(token, shopId, market);
-      const link = response.ok ? (await response.json()).data?.[0]?.affiliate_url : null;
-      if (!link) return { status: response.status };
-      const landing = await fetch(link, { credentials: "omit" });
+      const locale = MARKET_LOCALES[market];
+      if (!shopId || !locale) return { error: "no partner on this tab" };
+      const token = await readShoppingToken();
+      if (!token) return { error: "no login in memory" };
+      if (tokenTimes(token)?.expired) return { error: "login expired" };
+
+      const response = await requestClick(token, shopId, locale).catch(() => null);
+      if (!response) return { error: "click request failed: network, timeout or no access to the site" };
+      if (!response.ok) return { status: response.status, error: "click request rejected" };
+      const link = await response.json().then(
+        (reply) => reply?.data?.[0]?.affiliate_url,
+        () => null,
+      );
+      const describedLink = typeof link === "string" ? describeUrl(link) : null;
+      if (!describedLink) return { status: response.status, error: "no affiliate link in the reply" };
+
+      // Only HTTP redirects are followed. A network that hops with script or a
+      // meta refresh ends on its own page, not the partner's.
+      const end = await fetch(link, { credentials: "omit", signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) }).catch(
+        () => null,
+      );
+      if (!end) {
+        return {
+          status: response.status,
+          link: describedLink,
+          error: "following the link failed: network, timeout or no access to a site on the way",
+        };
+      }
       return {
         status: response.status,
-        link: describeUrl(link),
-        landing: { status: landing.status, redirected: landing.redirected, ...describeUrl(landing.url) },
+        link: describedLink,
+        redirectEnd: { status: end.status, redirected: end.redirected, ...describeUrl(end.url) },
       };
-    },
-    cookies: async () => {
-      const tab = await activeTab();
-      if (!tab?.url) return { error: "no tab url" };
-      const cookies = await api.cookies.getAll({ url: tab.url });
-      return {
-        host: new URL(tab.url).hostname,
-        total: cookies.length,
-        httpOnly: cookies.filter((cookie) => cookie.httpOnly).length,
-        tracking: cookies.map((cookie) => cookie.name).filter((name) => TRACKING_COOKIE.test(name)),
-        hasOnChanged: !!api.cookies.onChanged,
-      };
-    },
-    page: async () => {
-      const tab = await activeTab();
-      const page = await api.tabs.sendMessage(tab.id, { type: "ebfinder-diagnose-page" });
-      if (!page) return { error: "no reply from the page" };
-      const { cookieNames, ...rest } = page;
-      return { ...rest, total: cookieNames.length, tracking: cookieNames.filter((name) => TRACKING_COOKIE.test(name)) };
     },
   };
 
   api.runtime.onMessage.addListener((message) => {
+    if (message?.type === "dev-shopping-token") return void keepShoppingToken(message.token);
     if (message?.type !== "diagnose" || !checks[message.check]) return undefined;
-    return checks[message.check](message).catch((error) => ({ error: String(error) }));
+    return checks[message.check](message).catch((error) => ({ error: error?.name || "Error" }));
+  });
+
+  api.storage.onChanged.addListener((changes, area) => {
+    if (area === "local" && changes[ENABLED_KEY] && !changes[ENABLED_KEY].newValue) keepShoppingToken(null);
   });
 })();

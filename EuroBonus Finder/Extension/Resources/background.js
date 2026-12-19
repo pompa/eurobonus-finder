@@ -2,7 +2,10 @@ importScripts("match.js", "campaigns.js");
 
 const api = globalThis.browser || globalThis.chrome;
 
-importScripts("dev-background.js");
+// Dev only, and optional: a build without the file must still start.
+try {
+  importScripts("dev-background.js");
+} catch (e) {}
 
 const ALL_SITES_PATTERNS = [["*://*/*"], ["https://*/*", "http://*/*"], ["<all_urls>"]];
 const TUTORIAL_STEPS = ["badgeTapped", "activateTapped", "returned", "finished", "dismissed"];
