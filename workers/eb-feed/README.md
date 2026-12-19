@@ -7,14 +7,10 @@ A Cloudflare Workflow runs nightly (03:00 UTC). For each market it:
 
 1. **fetch** — downloads SAS's public partner data (the browser-extension
    domain list + the shops list from `onlineshopping.loyaltykey.com`) and
-   normalizes it (`src/normalize.ts`).
-   Before that, a **refresh redirects** step follows the redirects of a few
-   listed domains (30 requests per run, least recently checked first) and keeps
-   the result in `cache/redirects.json` in the bucket. A domain that only
-   redirects elsewhere (`www.outnorth.se` → `www.outnorth.com/se`) also gets a
-   key for the host it lands on, unless another shop is listed there. Until the
-   bucket has that file the worker starts from `src/redirects.seed.ts`, which
-   `vpr build:local` regenerates.
+   normalizes it (`src/normalize.ts`). A shop is keyed on the domains every
+   market lists for it, plus the hand-kept `EXTRA_DOMAINS` in `normalize.ts`
+   for shops whose listed domain only redirects elsewhere (`cosstores.com` →
+   `cos.com`).
 2. **head** — reads the hash of the currently published file. Unchanged → stop.
 3. **guard** — skips publishing if the market is empty or shrank by more than half.
 4. **publish** — uploads `<market>.json` to the bucket behind the deployed app.
@@ -32,7 +28,6 @@ Each step retries on its own; a failing market doesn't block the others.
   "generatedAt": "2026-09-17T03:00:12Z",
   "data": {
     // Key: host without www., plus a first path segment only when two shops share a host.
-    // A shop whose listed domain redirects to another host is keyed on both hosts.
     "bjornborg.com": {
       "id": "…",
       "name": "Björn Borg",
@@ -53,7 +48,7 @@ Lookup: try `host/firstPathSegment`, then `host`.
 
 ```sh
 vp install
-vpr build:local   # fetch + normalize every market into ./out (no upload); --recheck re-follows every redirect
+vpr build:local   # fetch + normalize every market into ./out (no upload)
 vpr test          # vp test
 vpr lint          # vp lint
 vpr fmt           # vp fmt

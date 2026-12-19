@@ -1,14 +1,6 @@
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from "cloudflare:workers";
 import { MARKETS, contentHash, normalize, type Market } from "./normalize.ts";
-import {
-  listedEntries,
-  refreshRedirects,
-  seedCache,
-  targetsOf,
-  type RedirectCache,
-} from "./redirects.ts";
-import { REDIRECT_SEED } from "./redirects.seed.ts";
-import { fetchDomainList, fetchSources } from "./upstream.ts";
+import { fetchSources } from "./upstream.ts";
 
 const log = (msg: object) => console.log(JSON.stringify(msg));
 
@@ -21,28 +13,11 @@ const RETRY = {
 // so no purge (and no API token) is needed.
 const CACHE_CONTROL = "public, max-age=3600";
 
-/** Where each listed host redirects to; internal, but harmless to serve. */
-const REDIRECTS_KEY = "cache/redirects.json";
-
-/**
- * Requests spent per run on re-checking partner redirects. Kept low enough
- * that a whole run (with the 8 upstream calls) fits the Workers Free limit of
- * 50 external subrequests; the ~1,000 list entries rotate through in about a month.
- */
-const REDIRECT_REQUESTS_PER_RUN = 30;
-
 /** Refuse to publish if a market shrinks more than this vs the live file. */
 const MAX_DROP = 0.5;
 
 export class FeedWorkflow extends WorkflowEntrypoint<Env> {
   async run(_event: WorkflowEvent<unknown>, step: WorkflowStep) {
-    try {
-      await step.do("refresh redirects", RETRY, () => this.refreshRedirects());
-    } catch (error) {
-      // The feeds still publish, with the redirects known so far.
-      log({ event: "redirects_failed", error: String(error) });
-    }
-
     const failed: Market[] = [];
     for (const market of Object.keys(MARKETS) as Market[]) {
       try {
@@ -56,43 +31,12 @@ export class FeedWorkflow extends WorkflowEntrypoint<Env> {
     if (failed.length) throw new Error(`Failed markets: ${failed.join(", ")}`);
   }
 
-  private async loadRedirects(): Promise<RedirectCache> {
-    const object = await this.env.FEED_BUCKET.get(REDIRECTS_KEY);
-    return object ? await object.json<RedirectCache>() : seedCache(REDIRECT_SEED);
-  }
-
-  private async refreshRedirects() {
-    const lists = await Promise.all((Object.keys(MARKETS) as Market[]).map(fetchDomainList));
-    const entries = [...new Set(lists.flatMap(listedEntries))];
-    const cache = await refreshRedirects(
-      await this.loadRedirects(),
-      entries,
-      new Date().toISOString(),
-      REDIRECT_REQUESTS_PER_RUN,
-      fetch,
-      log,
-    );
-    await this.env.FEED_BUCKET.put(REDIRECTS_KEY, JSON.stringify(cache), {
-      httpMetadata: { contentType: "application/json; charset=utf-8" },
-    });
-  }
-
   private async publishMarket(market: Market, step: WorkflowStep) {
     const key = `${market}.json`;
 
     const next = await step.do(`fetch ${market}`, RETRY, async () => {
-      const [{ list, shops }, redirects] = await Promise.all([
-        fetchSources(market),
-        this.loadRedirects(),
-      ]);
-      const feed = normalize(
-        market,
-        list,
-        shops,
-        new Date().toISOString(),
-        log,
-        targetsOf(redirects),
-      );
+      const { list, shops, otherLists } = await fetchSources(market);
+      const feed = normalize(market, list, shops, new Date().toISOString(), log, otherLists);
       return {
         body: JSON.stringify(feed),
         sha256: await contentHash(feed),

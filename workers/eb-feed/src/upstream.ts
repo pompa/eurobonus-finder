@@ -1,11 +1,10 @@
 import { MARKETS, type DomainList, type Market, type UpstreamShop } from "./normalize.ts";
 
 const API = "https://onlineshopping.loyaltykey.com/api";
-export const USER_AGENT = "eb-feed (+https://eurobonus.pompa.se)";
 
 async function getJson<T>(url: string): Promise<T> {
   const res = await fetch(url, {
-    headers: { accept: "application/json", "user-agent": USER_AGENT },
+    headers: { accept: "application/json", "user-agent": "eb-feed (+https://eurobonus.pompa.se)" },
   });
   // Unknown locales come back as an HTML 404 page, not JSON.
   if (!res.ok || !res.headers.get("content-type")?.includes("application/json")) {
@@ -13,9 +12,6 @@ async function getJson<T>(url: string): Promise<T> {
   }
   return (await res.json()) as T;
 }
-
-export const fetchDomainList = (market: Market) =>
-  getJson<DomainList>(`${API}/browser-extension/sas/${MARKETS[market].locale}/shops`);
 
 export async function fetchSources(market: Market) {
   const { locale } = MARKETS[market];
@@ -28,9 +24,13 @@ export async function fetchSources(market: Market) {
   // (any value but "0" strips points and campaign fields).
   shopsUrl.searchParams.set("filter[amount]", "5000");
 
-  const [list, shops] = await Promise.all([
-    fetchDomainList(market),
+  const domainList = (m: Market) =>
+    getJson<DomainList>(`${API}/browser-extension/sas/${MARKETS[m].locale}/shops`);
+  const others = (Object.keys(MARKETS) as Market[]).filter((m) => m !== market);
+  const [list, shops, ...otherLists] = await Promise.all([
+    domainList(market),
     getJson<{ data: UpstreamShop[] }>(shopsUrl.href),
+    ...others.map(domainList),
   ]);
-  return { list, shops: shops.data };
+  return { list, shops: shops.data, otherLists };
 }

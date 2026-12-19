@@ -106,3 +106,34 @@ test("shops missing from the domain list get their override domain", () => {
   expect(Object.keys(feed.data)).toEqual(["amazon.se", "cdon.se"]);
   expect(logged).toEqual([{ event: "no_domain", market: "se", slug: "unknown-shop", uuid: "x" }]);
 });
+
+test("a shop is also keyed on the domains other markets list for it", () => {
+  // Outnorth: outnorth.se only redirects to outnorth.com/se; Denmark lists outnorth.com/dk.
+  const feed = normalize(
+    "se",
+    { "www.outnorth.se": "outnorth", "www.cdon.se": "cdon" },
+    [shop("outnorth"), shop("cdon"), shop("other")],
+    "2026-12-19T03:00:00.000Z",
+    () => {},
+    [
+      { "www.outnorth.com/dk": "outnorth", "cdon.se": "other", "onlydk.dk": "dk-only" },
+      { "www.outnorth.no": "outnorth" },
+    ],
+  );
+  expect(Object.keys(feed.data)).toEqual(["cdon.se", "outnorth.com", "outnorth.no", "outnorth.se"]);
+  expect(feed.data["outnorth.com"]?.id).toBe("outnorth");
+  // A host this market lists keeps its own shop.
+  expect(feed.data["cdon.se"]?.id).toBe("cdon");
+});
+
+test("a listed shop also gets its override domain, without taking a listed host", () => {
+  const feed = normalize(
+    "se",
+    { "www.cosstores.com": "cos", "babyshop.com": "other" },
+    [shop("cos", { slug: "cos" }), shop("baby", { slug: "babyshop" }), shop("other")],
+    "2026-12-19T03:00:00.000Z",
+  );
+  expect(Object.keys(feed.data)).toEqual(["babyshop.com", "cos.com", "cosstores.com"]);
+  expect(feed.data["cos.com"]?.id).toBe("cos");
+  expect(feed.data["babyshop.com"]?.id).toBe("other");
+});

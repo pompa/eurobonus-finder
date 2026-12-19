@@ -47,16 +47,70 @@ export interface Feed {
 }
 
 /**
- * Shops listed in the market's shop list but missing from upstream's domain
- * list (SAS's own extension doesn't match them either). Keyed by shop slug.
- * `no_domain` in the logs flags new gaps to add here.
+ * Domains upstream's list doesn't give a shop, keyed by shop slug. Two kinds:
+ * - shops in the market's shop list but missing from the domain list (SAS's own
+ *   extension doesn't match them either); `no_domain` in the logs flags new gaps.
+ * - shops whose listed domain only redirects to the site people shop on
+ *   (cosstores.com → cos.com). Checked by hand in December 2026.
+ * A listed domain always wins over an entry here.
  */
 export const EXTRA_DOMAINS: Record<Market, Record<string, string[]>> = {
-  se: { amazon: ["amazon.se"], electrolux: ["electrolux.se"] },
-  no: { electrolux: ["electrolux.no"], sistie: ["sistie.no"] },
-  // Saxo Boghandel shares saxo.com with Saxo Premium (upstream maps it to Premium).
-  dk: { electrolux: ["electrolux.dk"], "saxo-boghandel": [] },
-  fi: { "jd-sports-dk": ["jdsports.fi"] },
+  se: {
+    amazon: ["amazon.se"],
+    electrolux: ["electrolux.se"],
+    "about-you": ["aboutyou.se"],
+    "atletbutiken-1": ["atletbutiken.com"],
+    babyshop: ["babyshop.com"],
+    cos: ["cos.com"],
+    "craft-sportswear": ["craftsportswear.com"],
+    ebbekids: ["ebbesweden.se"],
+    "glas-scandinavia": ["glaseyewear.se"],
+    "gosh-copenhagen": ["goshcopenhagen.com"],
+    hairlust: ["hairlust.se"],
+    "happy-green": ["glimja.com"],
+    jlab: ["jlab.com"],
+    "lanna-mobler": ["lannamobler.com"],
+    "makeup-mekka": ["makeupmekka.se"],
+    marshall: ["marshall.com"],
+    swemed: ["swemed.com"],
+    "under-armour": ["underarmour.se"],
+    "vitaminer.nu": ["narokallan.se"],
+    yogia: ["soulfactory.se"],
+  },
+  no: {
+    electrolux: ["electrolux.no"],
+    sistie: ["sistie.no"],
+    albert: ["heialbert.no"],
+    babyshop: ["babyshop.com"],
+    cos: ["cos.com"],
+    dentaworks: ["dentaworks.no"],
+    karcher: ["karcher.com"],
+    marshall: ["marshall.com"],
+  },
+  dk: {
+    electrolux: ["electrolux.dk"],
+    // Saxo Boghandel shares saxo.com with Saxo Premium (upstream maps it to Premium).
+    "saxo-boghandel": [],
+    babyshop: ["babyshop.com"],
+    cos: ["cos.com"],
+    "craft-sportswear": ["craftsportswear.com"],
+    "gosh-copenhagen": ["gosh.dk"],
+    "makeup-mekka": ["makeupmekka.dk"],
+    minus: ["redefined-fashion.com"],
+    only4kids: ["tigerspringer.dk"],
+    outdoorstore: ["armytags.dk"],
+    "skorens.dk": ["karlskicks.dk"],
+    "sous-vide": ["kitchentech.dk"],
+    "under-armour": ["underarmour.dk"],
+  },
+  fi: {
+    "jd-sports-dk": ["jdsports.fi"],
+    dentaworks: ["dentaworks.fi"],
+    "foamroller.fi": ["compactfit.com"],
+    hajuvesi: ["parfym.fi"],
+    kledjut: ["kledjut.fi"],
+    savanni: ["savanni.se"],
+  },
 };
 
 const LOCALE_SEGMENT =
@@ -132,60 +186,42 @@ export function buildKeys(list: DomainList, log: (msg: object) => void = () => {
   return keys;
 }
 
-/**
- * Keys for hosts that list entries redirect to (outnorth.se → outnorth.com).
- * Only the landing host is used, never its path: the path is often a
- * geo-dependent locale. A landing host that the list already keys is left
- * alone, and one that two shops land on is skipped as ambiguous.
- */
-export function aliasKeys(
-  list: DomainList,
-  keys: Map<string, string>,
-  redirects: Record<string, string | null>,
-  log: (msg: object) => void = () => {},
-) {
-  const claimed = new Set([...keys.keys()].map((key) => key.split("/")[0]));
-  // Mirrors the extension's matchKey: a key on any parent domain already matches.
-  const isClaimed = (host: string) => {
-    const labels = host.split(".");
-    return labels.some((_, i) => i + 2 <= labels.length && claimed.has(labels.slice(i).join(".")));
-  };
-  const byTarget = new Map<string, Set<string>>();
-  for (const [raw, uuid] of Object.entries(list)) {
-    const target = redirects[raw.trim()];
-    if (!target || isClaimed(target)) continue;
-    byTarget.set(target, (byTarget.get(target) ?? new Set()).add(uuid));
-  }
-  const aliases = new Map<string, string>();
-  for (const [target, uuids] of byTarget) {
-    if (uuids.size === 1) aliases.set(target, [...uuids][0]!);
-    else log({ event: "ambiguous_redirect", target, uuids: [...uuids].sort() });
-  }
-  return aliases;
-}
-
 export function normalize(
   market: Market,
   list: DomainList,
   shops: UpstreamShop[],
   generatedAt: string,
   log: (msg: object) => void = () => {},
-  /** List entry → host it redirects to, from `redirects.ts`. */
-  redirects: Record<string, string | null> = {},
+  /** The other markets' domain lists: shops have the same uuid in every market. */
+  otherLists: DomainList[] = [],
 ): Feed {
   const byUuid = new Map(shops.map((s) => [s.uuid, s]));
   const listed = new Set(Object.values(list));
   const extra = EXTRA_DOMAINS[market];
   const merged: DomainList = { ...list };
   for (const shop of shops) {
-    if (listed.has(shop.uuid)) continue;
     const domains = extra[shop.slug];
-    if (!domains) log({ event: "no_domain", market, slug: shop.slug, uuid: shop.uuid });
+    if (!domains && !listed.has(shop.uuid)) {
+      log({ event: "no_domain", market, slug: shop.slug, uuid: shop.uuid });
+    }
     for (const domain of domains ?? []) merged[domain] ??= shop.uuid;
+  }
+  // A shop is also keyed on the domains other markets list for it
+  // (outnorth.se here, outnorth.com/dk in Denmark), on hosts this market doesn't use.
+  const hostOf = (raw: string) =>
+    raw
+      .trim()
+      .toLowerCase()
+      .split("/")[0]!
+      .replace(/^www\./, "");
+  const taken = new Set(Object.keys(merged).map(hostOf));
+  for (const other of otherLists) {
+    for (const [raw, uuid] of Object.entries(other)) {
+      if (byUuid.has(uuid) && !taken.has(hostOf(raw))) merged[raw] ??= uuid;
+    }
   }
   const data: Record<string, FeedEntry> = {};
   const keys = buildKeys(merged, log);
-  for (const [key, uuid] of aliasKeys(list, keys, redirects, log)) keys.set(key, uuid);
   for (const key of [...keys.keys()].sort()) {
     const shop = byUuid.get(keys.get(key)!);
     if (shop) data[key] = toEntry(market, shop);
