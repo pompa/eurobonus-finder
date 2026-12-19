@@ -115,7 +115,6 @@ export const campaigns = sqliteTable('campaigns', {
   market: text({ enum: Market.options }).notNull(),
   name: text().notNull(),
   url: text().notNull(),                             // the Partner's page on SAS Online Shopping
-  logoUrl: text(),
   kind: text({ enum: ['variable', 'fixed'] }).notNull(),
   basePoints: integer().notNull(),
   bonusPoints: integer(),                            // points while a Bonus runs; replaces basePoints, is not added to it
@@ -225,7 +224,7 @@ Filters combine. Without `market` the list covers all Markets.
 ```jsonc
 // GET /api/v1/campaigns?market=se
 { "campaigns": [
-  { "partnerId": "01896307-…", "market": "se", "name": "Outnorth", "url": "https://…", "logoUrl": "https://…",
+  { "partnerId": "01896307-…", "market": "se", "name": "Outnorth", "url": "https://…",
     "kind": "variable", "basePoints": 15, "bonusPoints": 30, "bonusEndsOn": "2026-12-31",
     "domains": [{ "domain": "outnorth.se" }, { "domain": "outnorth.com" }] }
 ] }
@@ -460,7 +459,7 @@ to 7 days. Turn them off (`observability.logs.invocation_logs = false`).
 | Campaign history and a "new and ending soon" list | Needs a history table; not in the first data model. | later |
 | Write endpoints behind sign-in (Void has auth) | Completes CRUD; replaces editing in D1 Studio. | later |
 | Public partners page per Market | Makes the site useful on its own; shows the cross-market reach. | phase 4 |
-| Partner logos | SAS provides them; the old feed dropped them. | phase 2 |
+| Partner logos | SAS provides them. Add the column when a page shows them. | later |
 | Failure alert when a Run fails or the guard stops it | Otherwise a failure is only a log line. | later |
 | Dry run of the workflow | Test against live SAS data without writing. | phase 2 |
 | Security headers and CSP | Void has a guide; cheap. | phase 4 |

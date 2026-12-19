@@ -27,7 +27,6 @@ export const shopSchema = z.object({
   points_campaign: z.number().int().nullable(),
   has_campaign: z.union([z.boolean(), z.number()]).transform(Boolean),
   campaign_ends_date: z.string().nullable(),
-  logo: z.string().nullable(),
 });
 export type Shop = z.infer<typeof shopSchema>;
 

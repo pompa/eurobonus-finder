@@ -30,7 +30,6 @@ const upsert = (rows: Campaign[]) =>
       set: {
         name: sql`excluded.name`,
         url: sql`excluded.url`,
-        logoUrl: sql`excluded.logo_url`,
         kind: sql`excluded.kind`,
         basePoints: sql`excluded.base_points`,
         bonusPoints: sql`excluded.bonus_points`,

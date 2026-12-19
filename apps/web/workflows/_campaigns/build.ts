@@ -64,7 +64,6 @@ function toRow(market: Market, shop: Shop, domains: Domain[], today: string): Ca
     market,
     name: shop.name,
     url: `https://onlineshopping.flysas.com/${UPSTREAM[market].shopPath}/${shop.slug}/${shop.uuid}`,
-    logoUrl: shop.logo,
     kind: shop.commission_type === "fixed" ? "fixed" : "variable",
     basePoints: shop.points,
     bonusPoints: bonus ? shop.points_campaign : null,

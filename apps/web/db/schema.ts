@@ -22,7 +22,6 @@ export const campaigns = sqliteTable(
     market: text({ enum: Market.options as [Market, ...Market[]] }).notNull(),
     name: text().notNull(),
     url: text().notNull(), // the Partner's page on SAS Online Shopping
-    logoUrl: text(),
     kind: text({ enum: ["variable", "fixed"] }).notNull(),
     basePoints: integer().notNull(),
     bonusPoints: integer(), // points while a Bonus runs; replaces basePoints, is not added to it

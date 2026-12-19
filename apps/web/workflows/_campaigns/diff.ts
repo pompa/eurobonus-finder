@@ -20,7 +20,6 @@ const valueOf = (row: Campaign) =>
   JSON.stringify([
     row.name,
     row.url,
-    row.logoUrl,
     row.kind,
     row.basePoints,
     row.bonusPoints,
