@@ -7,7 +7,7 @@
 const utcToday = () => new Date().toISOString().slice(0, 10);
 
 /**
- * True when a bonus is set and has not ended.
+ * True when a bonus is set and has not ended. A bonus without an end date runs.
  * @param {PointsLike} campaign
  * @param {string} [today] 'YYYY-MM-DD', default current UTC date
  * @returns {boolean}
@@ -15,8 +15,8 @@ const utcToday = () => new Date().toISOString().slice(0, 10);
 export function hasBonus(campaign, today = utcToday()) {
   return (
     campaign.bonusPoints != null &&
-    typeof campaign.bonusEndsOn === "string" &&
-    campaign.bonusEndsOn >= today
+    // No end date: the Bonus runs until a Run clears it.
+    (campaign.bonusEndsOn == null || campaign.bonusEndsOn >= today)
   );
 }
 

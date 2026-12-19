@@ -159,14 +159,6 @@
     "message": "This site doesn't earn EuroBonus points.",
     "description": "Popup."
   },
-  "popupElsewhereTitle": {
-    "message": "{name} is a EuroBonus partner in {regions}",
-    "description": "Popup. {name} = shop name, {regions} = list of country names."
-  },
-  "popupElsewhereDesc": {
-    "message": "It doesn't earn points in your region ({region}).",
-    "description": "Popup. {region} = the user's country name."
-  },
   "popupCredit": {
     "message": "Made by",
     "description": "Popup footer, followed by the author's name."

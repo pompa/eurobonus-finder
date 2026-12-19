@@ -33,48 +33,19 @@ globalThis.EBFeed = (() => {
     } catch (e) {}
   };
 
-  // Feed v2: every market in one file, from the feed worker's fixed address.
-  const loadFeedFile = async () => {
-    const cached = await read("feed.v2");
-    if (cached && Date.now() - cached.timestamp < FEED_CACHE_TTL_MS) return cached.feed;
+  const loadFeed = async (market) => {
+    const cacheKey = `feed.${market}`;
+    const cached = await read(cacheKey);
+    if (cached && Date.now() - cached.timestamp < FEED_CACHE_TTL_MS) return cached.data;
     try {
-      const response = await fetch(`${FEED_BASE}/feed?schema=2`, { credentials: "omit" });
-      const feed = await response.json();
-      if (!response.ok || feed.schema !== 2) return null;
-      await write("feed.v2", { feed, timestamp: Date.now() });
-      return feed;
+      const response = await fetch(`${FEED_BASE}/${market}.json`, { credentials: "omit" });
+      const { data } = await response.json();
+      if (!response.ok || typeof data !== "object") return null;
+      await write(cacheKey, { data, timestamp: Date.now() });
+      return data;
     } catch (e) {
       return null;
     }
-  };
-
-  // The partner a domain leads to: the one the market lists it for, else one that is in the market.
-  const partnerIdFor = (feed, key, market) => {
-    const byMarket = feed.domains[key];
-    return byMarket[market] || Object.values(byMarket).find((id) => feed.partners[id][market]) || Object.values(byMarket)[0];
-  };
-
-  // Domain key → the partner's offer in the user's market, for every partner in that market.
-  const loadFeed = async (market) => {
-    const feed = await loadFeedFile();
-    if (!feed) return null;
-    const shops = {};
-    for (const key of Object.keys(feed.domains)) {
-      const offer = feed.partners[partnerIdFor(feed, key, market)][market];
-      if (offer) shops[key] = offer;
-    }
-    return shops;
-  };
-
-  // A partner that isn't in the user's market: its name and the markets it is in, or null.
-  const partnerElsewhere = async (urlStr, market) => {
-    const feed = await loadFeedFile();
-    const key = feed && matchKey(urlStr, feed.domains);
-    if (!key) return null;
-    const offers = feed.partners[partnerIdFor(feed, key, market)];
-    if (offers[market]) return null;
-    const markets = MARKETS.filter((m) => offers[m]);
-    return { name: offers[markets[0]].name, markets };
   };
 
   const matchKey = (urlStr, shops) => {
@@ -127,7 +98,6 @@ globalThis.EBFeed = (() => {
     getMarket,
     refreshMarketFromApp,
     loadFeed,
-    partnerElsewhere,
     matchKey,
     hostOfKey,
     t,

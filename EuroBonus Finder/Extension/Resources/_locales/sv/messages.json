@@ -159,14 +159,6 @@
     "message": "Den här sidan ger inga EuroBonus-poäng.",
     "description": "Popup."
   },
-  "popupElsewhereTitle": {
-    "message": "{name} är EuroBonus-partner i {regions}",
-    "description": "Popup. {name} = shop name, {regions} = list of country names."
-  },
-  "popupElsewhereDesc": {
-    "message": "Den ger inga poäng i din region ({region}).",
-    "description": "Popup. {region} = the user's country name."
-  },
   "popupCredit": {
     "message": "Skapat av",
     "description": "Popup footer, followed by the author's name."

@@ -58,8 +58,7 @@
 
   await EBFeed.refreshMarketFromApp();
   const market = await EBFeed.getMarket();
-  const regionNames = new Intl.DisplayNames([api.i18n.getUILanguage()], { type: "region" });
-  const regionName = regionNames.of(market.toUpperCase());
+  const regionName = new Intl.DisplayNames([api.i18n.getUILanguage()], { type: "region" }).of(market.toUpperCase());
   document.getElementById("region").textContent = t("popupRegion", { region: regionName });
 
   const [tab] = await api.tabs.query({ active: true, currentWindow: true }).catch(() => []);
@@ -76,18 +75,6 @@
   }
 
   const shopKey = EBFeed.matchKey(tab.url, shops);
-  if (!shopKey) {
-    const elsewhere = await EBFeed.partnerElsewhere(tab.url, market);
-    if (!elsewhere) return showEmpty(titled(t("popupNotPartnerTitle"), t("popupNotPartnerDesc")));
-    const regions = new Intl.ListFormat([api.i18n.getUILanguage()], { type: "conjunction" }).format(
-      elsewhere.markets.map((m) => regionNames.of(m.toUpperCase())),
-    );
-    return showEmpty(
-      titled(
-        t("popupElsewhereTitle", { name: elsewhere.name, regions }),
-        t("popupElsewhereDesc", { region: regionName }),
-      ),
-    );
-  }
+  if (!shopKey) return showEmpty(titled(t("popupNotPartnerTitle"), t("popupNotPartnerDesc")));
   showPartner(shopKey, shops[shopKey], market, tab.url);
 })();

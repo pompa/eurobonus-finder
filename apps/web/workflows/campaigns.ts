@@ -102,6 +102,7 @@ export default defineWorkflow({
           items.filter((item) => item.market === market).length;
         const countsOf = (market: Market) => ({
           shops: sources[market].shops.length,
+          listed: Object.keys(sources[market].list).length,
           current: count(current, market),
           upsert: count(upsert, market),
           remove: count(remove, market),
@@ -124,16 +125,25 @@ export default defineWorkflow({
 
       // 3. guard: stop before a write when Upstream looks wrong.
       for (const market of Market.options) {
-        const { shops, current, remove: wouldDelete } = diff.counts[market];
-        const empty = shops === 0;
-        const tooMany = markets.includes(market) && wouldDelete * 2 > current;
-        if (empty || tooMany) {
-          log.warn("guard.stopped", { market, shops, wouldDelete, total: current });
-          throw new NonRetryableError(
-            empty
-              ? `Guard: Market ${market} has no shops.`
-              : `Guard: ${wouldDelete} of ${current} Campaigns of Market ${market} would be deleted.`,
-          );
+        const { shops, listed, noDomain, current, remove: wouldDelete } = diff.counts[market];
+        const reason =
+          shops === 0
+            ? `Market ${market} has no shops.`
+            : listed === 0 || noDomain * 2 > shops
+              ? `${noDomain} of ${shops} shops of Market ${market} have no Domain.`
+              : markets.includes(market) && wouldDelete * 2 > current
+                ? `${wouldDelete} of ${current} Campaigns of Market ${market} would be deleted.`
+                : null;
+        if (reason) {
+          log.warn("guard.stopped", {
+            market,
+            shops,
+            listed,
+            noDomain,
+            wouldDelete,
+            total: current,
+          });
+          throw new NonRetryableError(`Guard: ${reason}`);
         }
       }
 

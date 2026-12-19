@@ -159,14 +159,6 @@
     "message": "Tältä sivustolta ei saa EuroBonus-pisteitä.",
     "description": "Popup."
   },
-  "popupElsewhereTitle": {
-    "message": "{name} on EuroBonus-kumppani: {regions}",
-    "description": "Popup. {name} = shop name, {regions} = list of country names."
-  },
-  "popupElsewhereDesc": {
-    "message": "Se ei kerrytä pisteitä alueellasi ({region}).",
-    "description": "Popup. {region} = the user's country name."
-  },
   "popupCredit": {
     "message": "Tekijä:",
     "description": "Popup footer, followed by the author's name."

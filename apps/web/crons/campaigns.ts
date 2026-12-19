@@ -13,7 +13,10 @@ export default defineScheduled(async (controller) => {
     await Campaigns.create({ id, params: {} });
     log.info("run.requested");
   } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
     // An instance with this id exists already: this is the second fire.
-    log.warn("run.not_started", { error: error instanceof Error ? error.message : String(error) });
+    if (/exist/i.test(message)) return log.warn("run.not_started", { error: message });
+    log.error("run.failed", { error: message });
+    throw error;
   }
 });
