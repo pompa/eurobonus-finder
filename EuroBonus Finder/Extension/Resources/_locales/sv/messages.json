@@ -9,7 +9,7 @@
   },
   "bannerTitle": {
     "message": "{name} är en EuroBonus-partner",
-    "description": "Banner/popup title. {name} = shop name."
+    "description": "Popup title. {name} = shop name."
   },
   "earn": {
     "message": "Tjäna {points} {suffix}",
@@ -37,11 +37,11 @@
   },
   "cta": {
     "message": "Logga in & tjäna",
-    "description": "Banner/popup button."
+    "description": "EB pill/popup button."
   },
   "activate": {
     "message": "Aktivera",
-    "description": "Banner button: shop via SAS."
+    "description": "EB pill: shop via SAS."
   },
   "close": {
     "message": "Stäng",
@@ -75,11 +75,11 @@
     "message": "EB-märket dyker upp bredvid butiker som är EuroBonus-partner. Besök en partner så visar vi hur det ser ut.",
     "description": "Tutorial Coachmark."
   },
-  "coachBannerTitle": {
-    "message": "Bannern",
-    "description": "Tutorial Coachmark."
+  "coachPillTitle": {
+    "message": "EB-knappen",
+    "description": "Tutorial Coachmark: the EB pill, the blue Activate button above Safari's bar."
   },
-  "coachBannerBody": {
+  "coachPillBody": {
     "message": "Den dyker upp när du besöker en aktiv partner. Tryck på Aktivera för att tjäna poäng på köpet.",
     "description": "Tutorial Coachmark."
   },
@@ -93,7 +93,7 @@
   },
   "hintActivate": {
     "message": "Tryck på Aktivera",
-    "description": "Tutorial Hint on the Banner's Activate."
+    "description": "Tutorial Hint on the EB pill."
   },
   "hintShop": {
     "message": "Tryck på Shoppa nu",
@@ -105,7 +105,7 @@
   },
   "coachCookieCaption": {
     "message": "Acceptera cookies på den här sajten så att köpet registreras.",
-    "description": "Tutorial Coachmark caption (Banner + SAS)."
+    "description": "Tutorial Coachmark caption (EB pill + SAS)."
   },
   "coachSasTitle": {
     "message": "Aktivera poängen",

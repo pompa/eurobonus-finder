@@ -1,116 +1,110 @@
-// Shared by content.js and popup.js: the user's market, the per-market partner
-// feed (built by workers/eb-feed), localized strings and the link into the app.
 globalThis.EBFeed = (() => {
   const api = globalThis.browser || globalThis.chrome;
-  // __FEED_HOST__ / __APP_URL_SCHEME__ are replaced with $(FEED_HOST) /
-  // $(APP_URL_SCHEME) at build time (project.yml).
   const FEED_BASE = "https://__FEED_HOST__";
   const APP_URL = "__APP_URL_SCHEME__://";
   const MARKETS = ["se", "no", "dk", "fi"];
-  const MARKET_KEY = "market";
-  const CACHE_TTL_MS = 60 * 60 * 1000;
+  const DEFAULT_MARKET = "se";
+  const FEED_CACHE_TTL_MS = 60 * 60 * 1000;
+  const PENDING_RETURN_TTL_MS = 60 * 60 * 1000;
+  const NATIVE_REPLY_TIMEOUT_MS = 2000;
 
-  // Last market the host app reported; "se" until it has answered once.
+  const read = async (key) => {
+    try {
+      return (await api.storage.local.get([key]))[key];
+    } catch (e) {
+      return undefined;
+    }
+  };
+  const write = (key, value) => api.storage.local.set({ [key]: value }).catch(() => {});
+  const remove = (key) => api.storage.local.remove([key]).catch(() => {});
+
   const getMarket = async () => {
-    try {
-      const r = await api.storage.local.get([MARKET_KEY]);
-      if (MARKETS.includes(r[MARKET_KEY])) return r[MARKET_KEY];
-    } catch (e) {}
-    return "se";
+    const market = await read("market");
+    return MARKETS.includes(market) ? market : DEFAULT_MARKET;
   };
 
-  // A native-message read can hang in Safari, so never await this on the hot
-  // path: it only updates storage for the next page load.
-  const refreshMarket = async () => {
-    if (!api.runtime || !api.runtime.sendNativeMessage) return;
+  const refreshMarketFromApp = async () => {
     try {
-      const res = await Promise.race([
+      const reply = await Promise.race([
         api.runtime.sendNativeMessage("application.id", { type: "get-market" }),
-        new Promise((resolve) => setTimeout(resolve, 2000)),
+        new Promise((resolve) => setTimeout(resolve, NATIVE_REPLY_TIMEOUT_MS)),
       ]);
-      if (res && MARKETS.includes(res.market)) {
-        await api.storage.local.set({ [MARKET_KEY]: res.market });
-      }
+      if (reply && MARKETS.includes(reply.market)) await write("market", reply.market);
     } catch (e) {}
   };
 
-  // Resolves to the feed's `data` map (key → entry), or null.
   const loadFeed = async (market) => {
     const cacheKey = `feed.${market}`;
+    const cached = await read(cacheKey);
+    if (cached && Date.now() - cached.timestamp < FEED_CACHE_TTL_MS) return cached.data;
     try {
-      const r = await api.storage.local.get([cacheKey]);
-      const c = r[cacheKey];
-      if (c && Date.now() - c.timestamp < CACHE_TTL_MS) return c.data;
-    } catch (e) {}
-    try {
-      const res = await fetch(`${FEED_BASE}/${market}.json`, { credentials: "omit" });
-      if (!res.ok) return null;
-      const json = await res.json();
-      if (!json || typeof json.data !== "object") return null;
-      try {
-        await api.storage.local.set({ [cacheKey]: { data: json.data, timestamp: Date.now() } });
-      } catch (e) {}
-      return json.data;
+      const response = await fetch(`${FEED_BASE}/${market}.json`, { credentials: "omit" });
+      const { data } = await response.json();
+      if (!response.ok || typeof data !== "object") return null;
+      await write(cacheKey, { data, timestamp: Date.now() });
+      return data;
     } catch (e) {
       return null;
     }
   };
 
-  // Feed keys are `host` or `host/firstSegment` (lowercase, no www.). Any subdomain
-  // belongs to its partner, so drop leading labels down to the apex, closest host
-  // first. Returns the matching key or null.
-  const matchKey = (urlStr, data) => {
-    let url;
-    try {
-      url = new URL(urlStr);
-    } catch (e) {
-      return null;
-    }
-    const segment = url.pathname.split("/").find(Boolean);
+  const matchKey = (urlStr, shops) => {
+    if (!URL.canParse(urlStr)) return null;
+    const url = new URL(urlStr);
+    const firstSegment = url.pathname.split("/").find(Boolean);
     const labels = url.hostname.toLowerCase().replace(/^www\./, "").split(".");
-    // Stop at two labels: a bare TLD or public suffix is never a partner key.
     for (let i = 0; i + 2 <= labels.length; i++) {
       const host = labels.slice(i).join(".");
-      if (segment) {
-        const withPath = `${host}/${segment.toLowerCase()}`;
-        if (data[withPath]) return withPath;
-      }
-      if (data[host]) return host;
+      const hostAndSegment = `${host}/${(firstSegment || "").toLowerCase()}`;
+      if (shops[hostAndSegment]) return hostAndSegment;
+      if (shops[host]) return host;
     }
     return null;
   };
 
   const hostOfKey = (key) => key.split("/")[0];
 
-  const formatPoints = (value) =>
-    (parseInt(value, 10) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  const t = (key, vars = {}) =>
+    Object.entries(vars).reduce(
+      (message, [name, value]) => message.replaceAll(`{${name}}`, value),
+      api.i18n.getMessage(key) || key,
+    );
 
-  // Localized string with {placeholder} substitution.
-  const t = (key, vars = {}) => {
-    let s = (api.i18n && api.i18n.getMessage(key)) || key;
-    for (const [k, v] of Object.entries(vars)) s = s.split(`{${k}}`).join(v);
-    return s;
-  };
-
-  // "per 100 kr" / "som ny kund" for an entry, in the market's currency.
-  const suffix = (entry, market, short = false) =>
-    entry.type === "fixed"
+  const suffix = (shop, market, short = false) =>
+    shop.type === "fixed"
       ? t("suffixFixed")
       : t(short ? "suffixVariableShort" : "suffixVariable", { unit: market === "fi" ? "€" : "kr" });
 
-  const effectivePoints = (entry) =>
-    formatPoints(entry.campaign && entry.campaignPoints ? entry.campaignPoints : entry.points);
+  const effectivePoints = (shop) =>
+    (parseInt((shop.campaign && shop.campaignPoints) || shop.points, 10) || 0).toLocaleString("sv-SE");
+
+  const pendingReturnKey = (shopKey) => `pendingSasShoppingReturn.${shopKey}`;
+
+  const storePendingReturn = (shopKey, originalUrl) =>
+    write(pendingReturnKey(shopKey), { originalUrl, timestamp: Date.now() });
+
+  const clearPendingReturn = (shopKey) => remove(pendingReturnKey(shopKey));
+
+  const getPendingReturn = async (shopKey) => {
+    const pending = await read(pendingReturnKey(shopKey));
+    if (!pending) return null;
+    if (Date.now() - pending.timestamp < PENDING_RETURN_TTL_MS) return pending;
+    await clearPendingReturn(shopKey);
+    return null;
+  };
 
   return {
     appURL: (path) => APP_URL + path,
     getMarket,
-    refreshMarket,
+    refreshMarketFromApp,
     loadFeed,
     matchKey,
     hostOfKey,
     t,
     suffix,
     effectivePoints,
-    formatPoints,
+    storePendingReturn,
+    clearPendingReturn,
+    getPendingReturn,
   };
 })();

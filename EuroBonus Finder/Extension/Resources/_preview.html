@@ -3,268 +3,95 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>EuroBonus Finder — banner preview</title>
-    <!-- Dev-only sandbox (excluded from the .appex). Loads the SAME production
-         sheets the popup + injected UI use, so the banner/coachmark/buttons
-         below are faithful. The preview-only chrome is inlined with literal
-         values so it never ships and never bloats styles.css. -->
+    <title>EuroBonus Finder — injected UI preview</title>
     <link rel="stylesheet" href="styles.css" />
     <style>
-      body.eb-preview {
+      body {
         margin: 0;
-        padding: 0;
-        font-family: -apple-system, system-ui, sans-serif;
-        background: light-dark(#f2f2f7, #000);
-        color: light-dark(#1f2937, #e5e7eb);
+        font: -apple-system-body;
+        font-family: system-ui;
+        background: Canvas;
+        color: CanvasText;
       }
-      /* Scheme toggle — sets color-scheme on <html>, which light-dark() follows. */
-      .scheme-toggle {
-        position: fixed;
-        top: 12px;
-        right: 12px;
-        z-index: 10;
-        font: 500 13px/1 -apple-system, system-ui, sans-serif;
-        padding: 6px 10px;
-        border-radius: 999px;
-        border: 1px solid light-dark(#d1d5db, #3a3a3c);
-        background: light-dark(#fff, #1c1c1e);
-        color: inherit;
-      }
-      .preview-section {
+      section {
         padding: 24px;
-        border-bottom: 1px solid #e5e7eb;
+        border-bottom: 1px solid GrayText;
       }
-      .preview-section h2 {
-        margin: 0 0 12px 0;
+      h2 {
+        margin: 0 0 12px;
         font-size: 13px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        color: #6b7280;
+        color: GrayText;
       }
-      .resize-box {
-        background: #ffffff;
-        border: 1px dashed #6b7280;
-        resize: horizontal;
-        overflow: auto;
-        max-width: 100%;
-        min-width: 320px;
-      }
-      .resize-box.wide {
-        width: 1100px;
-      }
-      .resize-box.narrow {
+      .stage {
+        position: relative;
         width: 400px;
-      }
-      .resize-box.tiny {
-        width: 320px;
-      }
-      .note {
-        color: #6b7280;
-        font-size: 12px;
-        margin-top: 8px;
-      }
-      /* Render the fixed banner/overlay inline so several sizes stack on one page. */
-      .static-fixed {
-        position: static !important;
-        opacity: 1 !important;
-      }
-      .spot-demo {
-        position: relative;
+        max-width: 100%;
+        height: 320px;
+        resize: both;
         overflow: hidden;
-        min-height: 380px;
-        padding: 24px;
-        background: #fff;
-        color: #1a1a1a;
-        font-family: arial, sans-serif;
+        border: 1px dashed GrayText;
+        background: linear-gradient(#fff 55%, #f6c453 55%, #e2574c);
       }
-      .spot-demo .coach-overlay,
-      .spot-demo .coach-card {
+      .stage .eb-pill {
         position: absolute;
+        bottom: 4px;
       }
-      .preview-google-mock {
-        padding: 16px;
-        color: #1a1a1a;
-        background: #ffffff;
-        font-family: arial, -apple-system, sans-serif;
-      }
-      .preview-google-mock-url {
-        font-size: 14px;
-        color: #6b7280;
-      }
-      .preview-google-mock-title {
-        font-size: 16px;
-        line-height: 1.4;
-        margin-top: 4px;
-      }
-      .preview-google-mock-price {
-        margin-top: 6px;
-        font-weight: 700;
-      }
-      .preview-google-mock-vendor-row {
-        margin-top: 6px;
-        display: flex;
-        align-items: center;
-        gap: 0;
-      }
-      /* EB badge — static mock of what content.js injects (the filled brand
-         monogram SVG; styled inline in the host DOM, live). */
-      .preview-eb-chip {
-        position: relative;
-        display: inline-block;
-        width: 18px;
-        height: 18px;
-        vertical-align: middle;
-        margin-left: 6px;
-        line-height: 0;
-        cursor: pointer;
-      }
-      .preview-eb-chip img {
+      .stage .coach-card {
         position: absolute;
-        top: 50%;
-        left: 50%;
-        translate: -50% -50%;
-      }
-      .preview-eb-chip:hover {
-        opacity: 0.85;
+        top: 24px;
+        left: 24px;
       }
     </style>
   </head>
-  <body class="eb-preview">
-    <select class="scheme-toggle" aria-label="Color scheme"
-      onchange="document.documentElement.style.colorScheme = this.value">
-      <option value="">Auto</option>
+  <body>
+    <select aria-label="Color scheme" onchange="document.documentElement.style.colorScheme = this.value">
+      <option value="light dark">System</option>
       <option value="light">Light</option>
       <option value="dark">Dark</option>
     </select>
-    <select class="scheme-toggle" style="right: 96px" aria-label="Button material"
-      onchange="document.querySelectorAll('.banner, .coach-card').forEach(e => e.classList.toggle('glass', this.value === 'glass'))">
-      <option value="flat">Flat</option>
-      <option value="glass">Glass</option>
-    </select>
-    <div class="preview-section">
-      <h2>Wide (1100px) — Smart-banner layout: [✕] [icon] [name / points] [Aktivera]</h2>
-      <div class="resize-box wide">
-        <div class="banner static-fixed">
-          <button class="btn btn-icon btn-sm btn-ghost tap banner-close" type="button" aria-label="Stäng"><span class="glyph" aria-hidden="true">×</span></button>
-          <span class="eb-glyph"><img src="images/icon-128.png" alt="" width="40" height="40" style="display:block;width:40px;height:40px"></span>
-          <div class="banner-body">
-            <div class="banner-title">Proshop</div>
-            <div class="banner-desc">Tjäna <span class="points-highlight">10 poäng</span> per 100 kr</div>
-          </div>
-          <a href="#" class="btn btn-primary btn-sm tap cta-btn">Aktivera</a>
-        </div>
-      </div>
-      <p class="note">Drag the bottom-right corner of any preview to resize.</p>
-    </div>
 
-    <div class="preview-section">
-      <h2>Narrow (400px) — campaign: regular points struck through, campaign points after</h2>
-      <div class="resize-box narrow">
-        <div class="banner static-fixed">
-          <button class="btn btn-icon btn-sm btn-ghost tap banner-close" type="button" aria-label="Stäng"><span class="glyph" aria-hidden="true">×</span></button>
-          <span class="eb-glyph"><img src="images/icon-128.png" alt="" width="40" height="40" style="display:block;width:40px;height:40px"></span>
-          <div class="banner-body">
-            <div class="banner-title">Webhallen</div>
-            <div class="banner-desc">Tjäna <s class="points-old">5</s> <span class="points-highlight is-campaign">15 poäng</span> per 100 kr</div>
-          </div>
-          <a href="#" class="btn btn-primary btn-sm tap cta-btn">Aktivera</a>
-        </div>
+    <section>
+      <h2>EB pill</h2>
+      <div class="stage">
+        <a href="#" class="eb-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M13.1001 16.2001V7.40015H15.9222C16.4548 7.40015 16.8975 7.50072 17.25 7.70186C17.6054 7.89881 17.8703 8.1691 18.0448 8.51272C18.2235 8.85718 18.3126 9.24689 18.3119 9.68186C18.3119 10.0406 18.2543 10.3469 18.1391 10.6008C18.0233 10.8523 17.8685 11.0576 17.675 11.2168C17.4764 11.375 17.2557 11.4899 17.0232 11.5563V11.6417C17.2846 11.6585 17.5354 11.7541 17.7756 11.9284C18.0187 12.1002 18.2165 12.3441 18.3691 12.66C18.5231 12.9743 18.6001 13.3552 18.6001 13.8028C18.6001 14.2579 18.5075 14.6673 18.3224 15.031C18.1381 15.3914 17.8597 15.6763 17.4874 15.8859C17.1158 16.0954 16.6481 16.2001 16.0843 16.2001H13.1001ZM14.4354 14.8676H15.8713C16.3566 14.8676 16.706 14.7574 16.9194 14.5369C17.0239 14.4315 17.1072 14.2997 17.1633 14.1511C17.2194 14.0026 17.2469 13.841 17.2436 13.6783C17.2465 13.4284 17.1894 13.1826 17.0791 12.9696C16.9688 12.7566 16.8098 12.5852 16.6205 12.4752C16.3989 12.3461 16.1542 12.2827 15.9073 12.2904H14.4354V14.8676ZM14.4354 11.1427H15.7568C15.9872 11.1427 16.1945 11.0924 16.3789 10.9918C16.5603 10.9001 16.7143 10.7459 16.8209 10.549C16.9275 10.3522 16.9817 10.1219 16.9766 9.88803C16.9805 9.73009 16.9556 9.57301 16.9034 9.42761C16.8513 9.2822 16.7732 9.15193 16.6746 9.04575C16.4753 8.82533 16.1786 8.71512 15.7844 8.71512H14.4354V11.1427Z"/><path fill-rule="evenodd" d="M5.3999 7.40015V16.2001H10.8999V14.8638H6.92231V12.4627H10.5833V11.1251H6.92231V8.73649H10.8661V7.40015H5.3999Z"/><path fill-rule="evenodd" d="M3.42 3H20.58C21.2218 3 21.8374 3.25496 22.2912 3.7088C22.745 4.16264 23 4.77818 23 5.42V18.18C23 18.8218 22.745 19.4374 22.2912 19.8912C21.8374 20.345 21.2218 20.6 20.58 20.6H3.42C2.77818 20.6 2.16264 20.345 1.7088 19.8912C1.25496 19.4374 1 18.8218 1 18.18V5.42C1 4.77818 1.25496 4.16264 1.7088 3.7088C2.16264 3.25496 2.77818 3 3.42 3ZM3.42 4.65C3.21578 4.65 3.01993 4.73112 2.87553 4.87553C2.73112 5.01993 2.65 5.21578 2.65 5.42V18.18C2.65 18.3842 2.73112 18.5801 2.87553 18.7245C3.01993 18.8689 3.21578 18.95 3.42 18.95H20.58C20.7842 18.95 20.9801 18.8689 21.1245 18.7245C21.2689 18.5801 21.35 18.3842 21.35 18.18V5.42C21.35 5.21578 21.2689 5.01993 21.1245 4.87553C20.9801 4.73112 20.7842 4.65 20.58 4.65H3.42Z"/></svg><span>Aktivera</span></a>
       </div>
-    </div>
+    </section>
 
-    <div class="preview-section">
-      <h2>Tiny (320px) — iPhone SE-ish width, long name truncates</h2>
-      <div class="resize-box tiny">
-        <div class="banner static-fixed">
-          <button class="btn btn-icon btn-sm btn-ghost tap banner-close" type="button" aria-label="Stäng"><span class="glyph" aria-hidden="true">×</span></button>
-          <span class="eb-glyph"><img src="images/icon-128.png" alt="" width="40" height="40" style="display:block;width:40px;height:40px"></span>
-          <div class="banner-body">
-            <div class="banner-title">Komplett Business Store</div>
-            <div class="banner-desc">Tjäna <span class="points-highlight">500 poäng</span> som ny kund</div>
-          </div>
-          <a href="#" class="btn btn-primary btn-sm tap cta-btn">Aktivera</a>
-        </div>
-      </div>
-    </div>
-
-    <div class="preview-section">
-      <h2>Google badge — placed next to vendor name (mock)</h2>
-      <div class="resize-box wide preview-google-mock">
-        <div class="preview-google-mock-url">https://www.proshop.se</div>
-        <div class="preview-google-mock-title">
-          27" Apple Studio Display XDR — 5120×2880 (5K)
-        </div>
-        <div class="preview-google-mock-price">35&nbsp;872,00&nbsp;kr</div>
-        <div class="preview-google-mock-vendor-row">
-          <div aria-label="From Proshop.se">Proshop.se</div>
-          <span class="preview-eb-chip"><img src="images/icon-128.png" alt="" style="display:block;width:20px;height:20px;border-radius:4px"></span>
-        </div>
-        <p class="note">
-          The solid brand <strong>EB</strong> badge is injected next to Google's vendor
-          display. Clicking it opens the SAS click-through URL so the purchase earns
-          EuroBonus points.
-        </p>
-      </div>
-    </div>
-
-    <div class="preview-section">
-      <h2>Tutorial Coachmark — search step on the blurred overlay with a spotlight</h2>
-      <div class="resize-box wide spot-demo" id="spot-demo">
-        <div class="preview-google-mock-url">https://www.proshop.se</div>
-        <div class="preview-google-mock-title">27" Apple Studio Display XDR</div>
-        <div class="preview-google-mock-price">35&nbsp;872,00&nbsp;kr</div>
-        <div class="preview-google-mock-vendor-row">
-          <div aria-label="From Proshop.se">Proshop.se</div>
-          <span class="preview-eb-chip" id="spot-anchor"><img src="images/icon-128.png" alt="" style="display:block;width:20px;height:20px;border-radius:4px"></span>
-        </div>
-        <div class="coach-overlay is-visible" id="spot-overlay"></div>
-        <div class="coach-card is-visible" data-placement="bottom" style="left: 24px; top: 120px">
-          <span class="coach-arrow" style="left: 91px"></span>
-          <button class="btn btn-icon btn-sm btn-secondary tap coach-close" type="button" aria-label="Stäng"><span class="glyph" aria-hidden="true">×</span></button>
-          <span class="eb-glyph coach-glyph"><img src="images/icon-128.png" alt="" width="56" height="56" style="display:block;width:56px;height:56px"></span><p class="coach-title">EB-märket</p><p class="coach-body">Håll utkik efter det bredvid en butik – där tjänar du poäng.</p>
-          <div class="coach-footer">
-            <span class="coach-dots" aria-hidden="true"><i class="is-active"></i><i class=""></i><i class=""></i></span>
-            <button class="btn btn-ghost coach-skip" type="button">Hoppa över</button>
-            <button class="btn btn-primary" type="button">Besök sajten<span class="glyph" aria-hidden="true">→</span></button>
-          </div>
-        </div>
-      </div>
-      <p class="note">
-        Live, the overlay and card are <code>position: fixed</code>; the spotlight is an
-        evenodd <code>clip-path: path()</code> that JS recomputes from the anchor's rect.
-      </p>
-      <script>
-        // Same rounded evenodd path content.js builds, from the demo anchor's box.
-        const box = document.getElementById("spot-demo").getBoundingClientRect();
-        const a = document.getElementById("spot-anchor").getBoundingClientRect();
-        const x1 = a.left - box.left - 6, y1 = a.top - box.top - 6;
-        const x2 = a.right - box.left + 6, y2 = a.bottom - box.top + 6;
-        const r = Math.min(10, (x2 - x1) / 2, (y2 - y1) / 2);
-        const arc = `A${r} ${r} 0 0 1`;
-        document.getElementById("spot-overlay").style.clipPath =
-          `path(evenodd, "M0 0H${box.width}V${box.height}H0Z` +
-          `M${x1 + r} ${y1}H${x2 - r}${arc} ${x2} ${y1 + r}V${y2 - r}${arc} ${x2 - r} ${y2}` +
-          `H${x1 + r}${arc} ${x1} ${y2 - r}V${y1 + r}${arc} ${x1 + r} ${y1}Z")`;
-      </script>
-    </div>
-
-    <div class="preview-section">
-      <h2>Tutorial Coachmark — partner step (arrow on the bottom edge)</h2>
-      <div class="resize-box wide" style="padding: 40px; background: #f3f4f6">
-        <div class="coach-card is-visible" data-placement="top" style="position: relative">
+    <section>
+      <h2>Coachmark</h2>
+      <div class="stage" style="height: 420px">
+        <div class="coach-card is-visible" data-placement="top">
           <span class="coach-arrow" style="left: 137px"></span>
-          <button class="btn btn-icon btn-sm btn-secondary tap coach-close" type="button" aria-label="Stäng"><span class="glyph" aria-hidden="true">×</span></button>
-          <p class="coach-title">Bannern</p><p class="coach-body">
-            Den dyker upp när du besöker en aktiv partner. Tryck på Aktivera för att tjäna poäng på köpet.
-          </p>
+          <button class="btn btn-icon btn-secondary coach-close" type="button" aria-label="Stäng">×</button>
+          <img class="eb-icon" src="images/icon-128.png" alt="" width="56" height="56" />
+          <p class="coach-title">EB-knappen</p>
+          <p>Den dyker upp när du besöker en aktiv partner. Tryck på Aktivera för att tjäna poäng på köpet.</p>
+          <p class="coach-caption">Acceptera cookies på den här sajten så att köpet registreras.</p>
           <div class="coach-footer">
-            <span class="coach-dots" aria-hidden="true"><i class="is-done"></i><i class="is-active"></i><i class=""></i></span>
+            <span class="coach-dots" aria-hidden="true"><i class="is-done"></i><i class="is-active"></i><i></i><i></i></span>
             <button class="btn btn-ghost coach-skip" type="button">Hoppa över</button>
-            <button class="btn btn-primary coach-cta" type="button"><span class="glyph" aria-hidden="true">✓</span>Okej</button>
+            <button class="btn btn-primary coach-cta" type="button">Okej</button>
           </div>
         </div>
       </div>
-    </div>
+    </section>
+
+    <section>
+      <h2>Hint</h2>
+      <div class="stage" style="height: 120px">
+        <div class="coach-card coach-hint is-visible" data-placement="top">
+          <span class="coach-arrow" style="left: 60px"></span>
+          <p>Tryck på Aktivera</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Buttons</h2>
+      <button class="btn btn-primary" type="button">Primary</button>
+      <button class="btn btn-secondary" type="button">Secondary</button>
+      <button class="btn btn-ghost" type="button">Ghost</button>
+      <button class="btn btn-icon btn-secondary" type="button" aria-label="Stäng">×</button>
+    </section>
   </body>
 </html>
