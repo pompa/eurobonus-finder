@@ -48,11 +48,14 @@ Higher points on a Campaign until an end date.
 _Avoid_: Boost, campaign (for the raised points only)
 
 **Domain**:
-A website address that leads to a Partner in a Market: a host without `www.`, with a first path segment only when two Partners share the host (`bokus.com/play`).
+A host that leads to a Partner: `outnorth.com`, `shop.samsung.com`. It includes a subdomain when there is one. `www` and the bare domain are the same and are written without `www`. A Domain never contains a path.
 _Avoid_: URL, site, host (for the stored value), domain key
 
+**Path**:
+A path prefix that limits a Campaign to part of a host, used only when two Campaigns share a Domain (`/play` on `bokus.com`). Set per Campaign, so per Market.
+
 **Manual domain**:
-A Domain we added by hand because SAS lists the Partner under an address that only redirects to the real shop, or does not list one.
+A Domain we added by hand, in the workflow's code, because SAS lists the Partner under an address that only redirects to the real shop, or does not list one.
 _Avoid_: Extra domain, alias, override
 
 **Listing market**:
@@ -63,7 +66,7 @@ To find the Campaigns for a Domain: `GET /api/v1/campaigns?domain=…`.
 _Avoid_: Match (for the server side), lookup
 
 **Campaigns workflow**:
-The nightly job that reads the Upstream lists and makes Partners, Campaigns and Domains in our database match them.
+The nightly job that reads the Upstream lists and makes the Campaigns in our database match them.
 _Avoid_: Sync, feed job, reconcile job, scraper
 
 **Upstream**:
@@ -73,13 +76,14 @@ SAS's two public lists per Market: the domain list (domain → shop id) and the 
 One execution of the Campaigns workflow. Its record is its structured logs and the workflow instance on Cloudflare; we keep no table of Runs.
 
 **Guard**:
-The check that stops a Run before it writes, when a Market comes back empty or more than half its Partners would be deleted.
+The check that stops a Run before it writes, when a Market comes back empty or more than half its Campaigns would be deleted.
 
 **Dry run**:
 A Run that works out the changes and writes nothing.
 
-**Hidden partner**:
-A Partner we chose not to show (`is_hidden`). The Campaigns workflow never changes this.
+**Disabled campaign**:
+A Campaign that SAS lists and we chose not to show (`disabled_at`), for example when points do not track. The Campaigns workflow never changes this.
+_Avoid_: Hidden, archived, deleted
 
 **Partner id**:
 SAS's shop id. It is the same in every Market.
@@ -95,14 +99,18 @@ The JSON files the old `eb-feed` worker publishes for released app versions. New
 
 ### Names in code
 
-| Term | Table | Key or column |
-|---|---|---|
-| Partner | `partners` | `partner_id` |
-| Campaign | `campaigns` | (`partner_id`, `market`); `kind` is `variable` or `fixed` |
-| Bonus | `campaigns` | `bonus_points`, `bonus_ends_on` |
-| Domain | `domains` | `domain`; `source` is `sas` or `manual` |
-| Market | – | `market`: `se`, `no`, `dk`, `fi` |
-| Locale | – | `en`, `sv`, `nb`, `da`, `fi` (`fi` is both a Market and a Locale) |
+One table, `campaigns`; a row is a Campaign.
+
+| Term | Column or value |
+|---|---|
+| Partner | `partner_id`; a Partner is the rows that share it |
+| Campaign | key (`partner_id`, `market`); `kind` is `variable` or `fixed` |
+| Bonus | `bonus_points`, `bonus_ends_on` |
+| Domain | an entry in `domains` |
+| Path | an entry in `paths` |
+| Disabled campaign | `disabled_at` |
+| Market | `market`: `se`, `no`, `dk`, `fi`; defined once as `Market` in `db/schema.ts` |
+| Locale | `en`, `sv`, `nb`, `da`, `fi` (`fi` is both a Market and a Locale) |
 
 ### Getting started
 

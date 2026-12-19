@@ -2,7 +2,7 @@
 
 One Cloudflare Worker, built with [Void](https://void.cloud/guide/quickstart.md) and
 Vite+, that serves the website at `eurobonus.pompa.se` and a versioned JSON API,
-with Partners and Campaigns stored in D1. It replaces the GitHub Pages
+with Campaigns stored in D1. It replaces the GitHub Pages
 site and the `eb-feed` worker. The repo becomes a monorepo with this app as its
 first package. This plan covers the API and the website first. Names follow
 [GLOSSARY.md](GLOSSARY.md).
@@ -16,9 +16,9 @@ do not cover; each is a short spike before the phase that needs it.
 
 | # | Decision | Default in this plan |
 |---|---|---|
-| 1 | What "Campaign" means | One record per Partner and Market: the points now, plus the Bonus (higher points until an end date). It replaces the separate Offer. This follows how you use the word; say if you want Offer and Campaign kept apart. |
+| 1 | What "Campaign" means | One row per Partner and Market: the points now, plus the Bonus (higher points until an end date). It is the only table. This follows how you use the word. |
 | 2 | Which pages call the API (section 7) | Only pages whose host is on a small Domain list kept on the device. Calling on every page would send all browsing to our server and use the Free quota at about 500 users. |
-| 3 | Write endpoints (the C, U, D of CRUD) | Not in the first version. The API is public, so writes need sign-in first; until then you edit rows in D1 Studio (`void db studio`). |
+| 3 | Write endpoints (the C, U, D of CRUD) | Not in the first version. The API is public, so writes need sign-in first. The table is rebuilt from SAS each night; the only hand edit is `disabled_at`, in D1 Studio. |
 | 4 | Cloudflare plan | Start on Workers Free and measure. Free allows 10 ms CPU per request; server-rendered pages may need Workers Paid (5 USD a month). |
 | 5 | Locale URL prefixes | Language codes: `/sv/`, `/nb/`, `/da/`, `/fi/`; English at `/`. `/no/` and `/dk/` redirect. |
 | 6 | Long texts in nb, da, fi (privacy, disclaimer) | I draft them; they fall back to English until you approve them. |
@@ -69,13 +69,11 @@ Only the folders Void's Project Structure page names, used the way its guides do
 ```
 routes/api/v1/campaigns.ts         GET /api/v1/campaigns
 routes/api/v1/domains.ts           GET /api/v1/domains
-routes/api/v1/partners/index.ts    GET /api/v1/partners
-routes/api/v1/partners/[id].ts     GET /api/v1/partners/:id
 routes/api/v1/_middleware.ts       cors, etag, cache (Hono built-ins)
 pages/[locale]/…                   website pages; each has a .server.ts loader
 pages/layout.tsx
 middleware/01.locale.ts            validates the Locale, loads its catalog
-db/schema.ts                       Drizzle tables and the zod schemas derived from them
+db/schema.ts                       the Drizzle table, the Market enum, and the zod schemas derived from them
 db/migrations/, db/seed.ts
 workflows/campaigns.ts             the Campaigns workflow
 workflows/_campaigns/              its helpers: SAS client, upstream zod schemas, diff
@@ -85,9 +83,9 @@ src/locales/{locale}/messages.po   Lingui catalogs
 lingui.config.ts, void.config.ts, vite.config.ts, env.ts
 ```
 
-- **zod schemas** live next to the tables in `db/schema.ts`, derived with
-  `createSelectSchema` and `createInsertSchema` from `void/drizzle-zod`, as in
-  Void's database guide. Routes import them from `@schema`.
+- **zod schemas** live next to the table in `db/schema.ts`, derived with
+  `createSelectSchema` from `void/drizzle-zod`, as in Void's database guide.
+  Routes import them from `@schema`.
 - **Typed fetch client**: pages call the API with `fetch` from `void/client`,
   which infers the response type from the handler. The extension is vanilla JS
   and uses the browser's `fetch`.
@@ -96,63 +94,87 @@ lingui.config.ts, void.config.ts, vite.config.ts, env.ts
 
 ## 4. Data model
 
-Three tables. Drizzle gives the row types; zod schemas are derived from the
-tables, so nothing is typed twice.
+One table. A row is a Campaign: one Partner in one Market.
 
 ```ts
 // db/schema.ts
-import { integer, primaryKey, sqliteTable, text } from 'void/schema-d1';
-import { createInsertSchema, createSelectSchema } from 'void/drizzle-zod';
+import { primaryKey, sqliteTable, text, integer } from 'void/schema-d1';
+import { createSelectSchema } from 'void/drizzle-zod';
+import { z } from 'zod';
 
-export const MARKETS = ['se', 'no', 'dk', 'fi'] as const;
-
-export const partners = sqliteTable('partners', {
-  id: text().primaryKey(),                    // SAS shop id, the same in every Market
-  name: text().notNull(),
-  logoUrl: text(),
-  isHidden: integer({ mode: 'boolean' }).notNull().default(false),
-});
+export const Market = z.enum(['se', 'no', 'dk', 'fi']);
+export type Market = z.infer<typeof Market>;
 
 export const campaigns = sqliteTable('campaigns', {
-  partnerId: text().notNull().references(() => partners.id),
-  market: text({ enum: MARKETS }).notNull(),
-  name: text().notNull(),                     // the Partner's name in this Market
-  url: text().notNull(),                      // its page on SAS Online Shopping
+  partnerId: text().notNull(),                       // SAS shop id, the same in every Market
+  market: text({ enum: Market.options }).notNull(),
+  name: text().notNull(),
+  url: text().notNull(),                             // the Partner's page on SAS Online Shopping
+  logoUrl: text(),
   kind: text({ enum: ['variable', 'fixed'] }).notNull(),
   points: integer().notNull(),
-  bonusPoints: integer(),                     // set while a Bonus runs
-  bonusEndsOn: text(),                        // 'YYYY-MM-DD'
+  bonusPoints: integer(),                            // set while a Bonus runs
+  bonusEndsOn: text(),                               // 'YYYY-MM-DD'
+  domains: text({ mode: 'json' }).$type<string[]>().notNull(),  // hosts that lead to this Campaign: 'outnorth.com', 'shop.samsung.com'
+  paths: text({ mode: 'json' }).$type<string[]>(),   // only when the Campaign covers part of a host: ['/play']
+  disabledAt: text(),                                // set by hand to stop showing it
 }, (t) => [primaryKey({ columns: [t.partnerId, t.market] })]);
 
-export const domains = sqliteTable('domains', {
-  domain: text().notNull(),                   // 'outnorth.com' or 'bokus.com/play'
-  market: text({ enum: MARKETS }).notNull(),  // the Market whose SAS list carries it
-  partnerId: text().notNull().references(() => partners.id),
-  source: text({ enum: ['sas', 'manual'] }).notNull().default('sas'),
-}, (t) => [primaryKey({ columns: [t.domain, t.market] })]);
-
-export const campaignSchema = createSelectSchema(campaigns);
-export const insertCampaignSchema = createInsertSchema(campaigns);
+export const campaignSchema = createSelectSchema(campaigns, {
+  domains: z.array(z.string()),
+  paths: z.array(z.string().startsWith('/')).nullable(),
+  bonusEndsOn: z.iso.date().nullable(),
+});
 ```
 
-- `database: { casing: 'snake_case' }` in `void.config.ts` gives `snake_case`
-  columns from the camelCase keys.
-- **Hand edits survive.** The workflow never writes `is_hidden` or
-  `source = 'manual'` rows. Manual domains replace the `EXTRA_DOMAINS` table
-  in code.
-- **Rows that SAS drops are deleted.** The guard in section 5 stops a bad
-  night from deleting much.
-- **Left out on purpose**, to add when a feature needs them: Campaign history,
-  a runs table, retired markers, notes, categories.
+Answers to your review questions:
+
+- **No `partners` table.** Its only columns were the name and logo, and the
+  name already differs per Market for 30 Partners. A Partner is the rows that
+  share a `partner_id`. What we give up: a foreign key, and one place to
+  switch a Partner off in all Markets (it is one `UPDATE … WHERE partner_id`).
+- **`isHidden` becomes `disabledAt`.** It is not archiving: it is our switch
+  to stop showing a Campaign that SAS still lists, for example when points do
+  not track. A timestamp says when it was set; empty means shown. The workflow
+  never writes it.
+- **Domains are a JSON list on the row**, not a table. The workflow fills it
+  with every Domain that leads to this Campaign, including Domains that only
+  another Market's list carries (`outnorth.com` for Sweden). So a plain list
+  is enough; no per-Market structure is needed.
+- **A Domain is always a host.** It includes a subdomain when there is one;
+  `www` and the bare domain count as the same and are stored without `www`.
+  No path is ever part of a Domain.
+- **Paths are explicit.** `paths` is empty for almost every row. It is set
+  only when two Campaigns share a host: Bokus has `domains: ['bokus.com']`,
+  and Bokus Play has `domains: ['bokus.com']` with `paths: ['/play']`. Today
+  one Domain of 985 needs it. Market paths that SAS lists, such as
+  `outnorth.com/dk`, are dropped as before.
+- **`source` is gone.** Manual domains stay as a short list in the workflow's
+  code and are merged in on every Run, as `EXTRA_DOMAINS` is today. They are
+  then versioned in git, and the table is fully rebuilt from SAS plus that list.
+- **Markets are defined once**, as the zod enum `Market` at the top of
+  `db/schema.ts`. It is reused by the table, the API query, the workflow
+  params and the SAS client, all of which already import from `@schema`.
+  `env.ts` is for environment variables, and the Lingui config lists Locales,
+  which are not Markets (`nb` is a Locale, `no` is a Market).
+
+Cost of the JSON list: SQLite cannot index inside it, so finding a Domain
+reads all rows (about 1,100). The Free plan allows 5 million rows read a day,
+which is about 4,500 lookups that miss the cache. That is enough before
+launch; if it gets tight, the fix is a `domains` table or Workers Paid.
+
+zod 4 practices used: one `z.enum` as the source for values and type
+(`Market.options`), `z.iso.date()` for dates, `z.stringbool()` for boolean
+query input, and schemas derived from the table instead of written twice.
 
 ## 5. Campaigns workflow
 
 `workflows/campaigns.ts`, written new. It reads SAS's domain lists and shop
-lists and makes the three tables match them.
+lists and makes the `campaigns` table match them.
 
 ```ts
 export default defineWorkflow({
-  params: z.object({ markets: z.array(z.enum(MARKETS)).default([...MARKETS]), dryRun: z.boolean().default(false) }),
+  params: z.object({ markets: z.array(Market).default(Market.options), dryRun: z.boolean().default(false) }),
   async run({ payload }, step) { … },
 });
 ```
@@ -160,10 +182,11 @@ export default defineWorkflow({
 1. **fetch** (one step per Market, with retries): parse each response with a
    zod schema and return only the fields we keep. A changed upstream format
    throws `NonRetryableError`, so it fails once, clearly.
-2. **diff** (one step): read the current rows, compare, return the rows to
-   upsert and delete.
+2. **diff** (one step): build each Campaign with its Domains (the listed ones,
+   those from other Markets, and the Manual domains from code), read the
+   current rows, and return the rows to upsert and delete.
 3. **guard** (in the run body): stop if a Market is empty or more than half
-   its Partners would be deleted.
+   its Campaigns would be deleted.
 4. **apply** (steps of at most 40 statements; skipped when `dryRun`): upserts,
    then deletes. A retried step is safe.
 
@@ -177,21 +200,21 @@ plan's 50 per invocation. The chunk size stays inside the limit either way.
 
 ## 6. API
 
-Four read endpoints. The extension needs only the first two.
+Two read endpoints.
 
 | Request | Returns | Used by |
 |---|---|---|
-| `GET /api/v1/campaigns?domain=outnorth.com&market=se` | The Campaigns for that Domain. We decide what goes in: the user's Market first, then other Markets. `domain` can be repeated (up to 20) for a search results page. An unknown Domain gives an empty list. | extension |
-| `GET /api/v1/campaigns?market=se&bonus=true` | Without `domain`: a list, filterable. | website, app |
+| `GET /api/v1/campaigns?domain=outnorth.com&market=se` | The Campaigns for that Domain. We decide what goes in: the user's Market first, then other Markets. `domain` can be repeated (up to 20) for a search results page. An unknown Domain gives an empty list. When Campaigns share a host, all are returned with their `paths`, and the device picks the one whose path matches; the page's path is never sent. | extension |
+| `GET /api/v1/campaigns?market=se&bonus=true&partner=…` | Without `domain`: a list, filterable by Market, Bonus and Partner. | website, app |
 | `GET /api/v1/domains` | The Domains we know, as strings. | extension (section 7) |
-| `GET /api/v1/partners`, `GET /api/v1/partners/[id]` | Partners with their Campaigns and Domains. | website, app |
 
 ```jsonc
 // GET /api/v1/campaigns?domain=outnorth.com&market=se
 { "campaigns": [
-  { "domain": "outnorth.com", "partnerId": "01896307-…", "market": "se", "name": "Outnorth",
-    "url": "https://…", "kind": "variable", "points": 15, "bonusPoints": 30, "bonusEndsOn": "2026-12-31" },
-  { "domain": "outnorth.com", "partnerId": "01896307-…", "market": "no", "name": "Outnorth", … }
+  { "partnerId": "01896307-…", "market": "se", "name": "Outnorth", "url": "https://…", "logoUrl": "https://…",
+    "kind": "variable", "points": 15, "bonusPoints": 30, "bonusEndsOn": "2026-12-31",
+    "domains": ["outnorth.se", "outnorth.com"], "paths": null },
+  { "partnerId": "01896307-…", "market": "no", "name": "Outnorth", … }
 ] }
 ```
 
@@ -200,8 +223,9 @@ Four read endpoints. The extension needs only the first two.
 export const GET = defineHandler.withValidator({
   query: z.object({
     domain: z.union([Domain, z.array(Domain).max(20)]).optional(),
-    market: z.enum(MARKETS).optional(),
+    market: Market.optional(),
     bonus: z.stringbool().optional(),
+    partner: z.string().optional(),
   }),
 })(async (c, { query }) => ({ campaigns: await findCampaigns(query) }));
 ```
