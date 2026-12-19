@@ -21,7 +21,17 @@
       <button class="btn btn-secondary btn-block" type="button" data-message="reset-tutorial">Reset tutorial</button>
       <button class="btn btn-primary btn-block" type="button" data-message="reset">Reset (app + extension)</button>
       <small>Last reset: <span id="last-reset"></span></small>
+      <strong>Activation diagnostics</strong>
+      <div>
+        <button class="btn btn-secondary" type="button" data-diagnose="token">SAS token</button>
+        <button class="btn btn-secondary" type="button" data-diagnose="cookies">Tab cookies</button>
+        <button class="btn btn-secondary" type="button" data-diagnose="page">Page cookie events</button>
+      </div>
+      <small>Partner on this tab: <span id="diagnose-partner"></span></small>
+      <button class="btn btn-secondary btn-block" type="button" data-diagnose="click">Create click and resolve (records a click)</button>
+      <pre id="diagnostics"></pre>
     </main>
+    <script src="feed.js"></script>
     <script src="dev.js"></script>
   </body>
 </html>

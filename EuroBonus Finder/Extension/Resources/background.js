@@ -2,6 +2,8 @@ importScripts("match.js", "campaigns.js");
 
 const api = globalThis.browser || globalThis.chrome;
 
+importScripts("dev-background.js");
+
 const ALL_SITES_PATTERNS = [["*://*/*"], ["https://*/*", "http://*/*"], ["<all_urls>"]];
 const TUTORIAL_STEPS = ["badgeTapped", "activateTapped", "returned", "finished", "dismissed"];
 

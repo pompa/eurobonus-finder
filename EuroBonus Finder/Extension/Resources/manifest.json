@@ -36,7 +36,8 @@
       "js": [
         "match.js",
         "campaigns.js",
-        "content.js"
+        "content.js",
+        "dev-content.js"
       ],
       "run_at": "document_idle"
     }
