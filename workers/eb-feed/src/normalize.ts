@@ -132,12 +132,46 @@ export function buildKeys(list: DomainList, log: (msg: object) => void = () => {
   return keys;
 }
 
+/**
+ * Keys for hosts that list entries redirect to (outnorth.se → outnorth.com).
+ * Only the landing host is used, never its path: the path is often a
+ * geo-dependent locale. A landing host that the list already keys is left
+ * alone, and one that two shops land on is skipped as ambiguous.
+ */
+export function aliasKeys(
+  list: DomainList,
+  keys: Map<string, string>,
+  redirects: Record<string, string | null>,
+  log: (msg: object) => void = () => {},
+) {
+  const claimed = new Set([...keys.keys()].map((key) => key.split("/")[0]));
+  // Mirrors the extension's matchKey: a key on any parent domain already matches.
+  const isClaimed = (host: string) => {
+    const labels = host.split(".");
+    return labels.some((_, i) => i + 2 <= labels.length && claimed.has(labels.slice(i).join(".")));
+  };
+  const byTarget = new Map<string, Set<string>>();
+  for (const [raw, uuid] of Object.entries(list)) {
+    const target = redirects[raw.trim()];
+    if (!target || isClaimed(target)) continue;
+    byTarget.set(target, (byTarget.get(target) ?? new Set()).add(uuid));
+  }
+  const aliases = new Map<string, string>();
+  for (const [target, uuids] of byTarget) {
+    if (uuids.size === 1) aliases.set(target, [...uuids][0]!);
+    else log({ event: "ambiguous_redirect", target, uuids: [...uuids].sort() });
+  }
+  return aliases;
+}
+
 export function normalize(
   market: Market,
   list: DomainList,
   shops: UpstreamShop[],
   generatedAt: string,
   log: (msg: object) => void = () => {},
+  /** List entry → host it redirects to, from `redirects.ts`. */
+  redirects: Record<string, string | null> = {},
 ): Feed {
   const byUuid = new Map(shops.map((s) => [s.uuid, s]));
   const listed = new Set(Object.values(list));
@@ -151,6 +185,7 @@ export function normalize(
   }
   const data: Record<string, FeedEntry> = {};
   const keys = buildKeys(merged, log);
+  for (const [key, uuid] of aliasKeys(list, keys, redirects, log)) keys.set(key, uuid);
   for (const key of [...keys.keys()].sort()) {
     const shop = byUuid.get(keys.get(key)!);
     if (shop) data[key] = toEntry(market, shop);

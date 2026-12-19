@@ -22,3 +22,10 @@ test("any subdomain falls back to the partner's apex domain", () => {
   expect(matchKey("https://notapartner.se/", data)).toBe(null);
   expect(matchKey("not a url", data)).toBe(null);
 });
+
+test("a partner keyed by the host its domain redirects to matches under any path", () => {
+  // www.outnorth.se redirects to www.outnorth.com/se; the feed keys both hosts.
+  const feed = { "outnorth.se": {}, "outnorth.com": {} };
+  expect(matchKey("https://www.outnorth.com/se", feed)).toBe("outnorth.com");
+  expect(matchKey("https://www.outnorth.com/se/jackor", feed)).toBe("outnorth.com");
+});

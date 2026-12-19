@@ -1,10 +1,11 @@
 import { MARKETS, type DomainList, type Market, type UpstreamShop } from "./normalize.ts";
 
 const API = "https://onlineshopping.loyaltykey.com/api";
+export const USER_AGENT = "eb-feed (+https://eurobonus.pompa.se)";
 
 async function getJson<T>(url: string): Promise<T> {
   const res = await fetch(url, {
-    headers: { accept: "application/json", "user-agent": "eb-feed (+https://eurobonus.pompa.se)" },
+    headers: { accept: "application/json", "user-agent": USER_AGENT },
   });
   // Unknown locales come back as an HTML 404 page, not JSON.
   if (!res.ok || !res.headers.get("content-type")?.includes("application/json")) {
@@ -12,6 +13,9 @@ async function getJson<T>(url: string): Promise<T> {
   }
   return (await res.json()) as T;
 }
+
+export const fetchDomainList = (market: Market) =>
+  getJson<DomainList>(`${API}/browser-extension/sas/${MARKETS[market].locale}/shops`);
 
 export async function fetchSources(market: Market) {
   const { locale } = MARKETS[market];
@@ -25,7 +29,7 @@ export async function fetchSources(market: Market) {
   shopsUrl.searchParams.set("filter[amount]", "5000");
 
   const [list, shops] = await Promise.all([
-    getJson<DomainList>(`${API}/browser-extension/sas/${locale}/shops`),
+    fetchDomainList(market),
     getJson<{ data: UpstreamShop[] }>(shopsUrl.href),
   ]);
   return { list, shops: shops.data };
