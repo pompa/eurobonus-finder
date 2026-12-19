@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1797721842475,
+      "tag": "20261219231042_stiff_meggan",
+      "breakpoints": true
+    }
+  ]
+}

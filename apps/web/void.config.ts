@@ -14,4 +14,8 @@ export default defineConfig({
   worker: {
     compatibility_date: "2026-03-24",
   },
+  cloudflare: {
+    // Smart Placement: run the Worker near the database, not near the visitor.
+    placement: { mode: "smart" },
+  },
 });

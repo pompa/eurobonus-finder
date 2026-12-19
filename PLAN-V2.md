@@ -73,7 +73,7 @@ pages/[locale]/…                   website pages; each has a .server.ts loader
 pages/layout.tsx
 middleware/01.locale.ts            validates the Locale, loads its catalog
 db/schema.ts                       the Drizzle table, the Market enum, and the zod schemas derived from them
-db/migrations/, db/seed.ts
+db/migrations/
 workflows/campaigns.ts             the Campaigns workflow
 workflows/_campaigns/              its helpers: SAS client, upstream zod schemas, diff
 crons/campaigns.ts                 03:00 UTC, starts the workflow
