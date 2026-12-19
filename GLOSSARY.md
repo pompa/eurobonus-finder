@@ -61,9 +61,9 @@ _Avoid_: Extra domain, alias, override
 **Listing market**:
 The Market whose SAS list carries a Domain. It can differ from the Market of the Campaign we show: `outnorth.com` is listed in Denmark and also leads to the Swedish Campaign.
 
-**Resolve**:
-To find the Campaigns for a Domain: `GET /api/v1/campaigns?domain=…`.
-_Avoid_: Match (for the server side), lookup
+**Match**:
+To find the Campaign for a page or a Partner name, on the device, with the matching helper (`matchUrl`, `matchName`).
+_Avoid_: Resolve, lookup
 
 **Campaigns workflow**:
 The nightly job that reads the Upstream lists and makes the Campaigns in our database match them.

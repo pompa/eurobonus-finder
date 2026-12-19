@@ -17,7 +17,7 @@ do not cover; each is a short spike before the phase that needs it.
 | # | Decision | Default in this plan |
 |---|---|---|
 | 1 | What "Campaign" means | One row per Partner and Market: the points now, plus the Bonus (higher points until an end date). It is the only table. This follows how you use the word. |
-| 2 | Which pages call the API (section 7) | Only pages whose host is on a small Domain list kept on the device. Calling on every page would send all browsing to our server and use the Free quota at about 500 users. |
+| 2 | Where matching happens (section 7) | On the device. The extension fetches its Market's Campaigns about once a day and matches locally; no page visit reaches our server. |
 | 3 | Write endpoints (the C, U, D of CRUD) | Not in the first version. The table is rebuilt from SAS each night, so there is nothing to edit by hand. |
 | 4 | Cloudflare plan | Start on Workers Free and measure. Free allows 10 ms CPU per request; server-rendered pages may need Workers Paid (5 USD a month). |
 | 5 | Locale URL prefixes | Language codes: `/sv/`, `/nb/`, `/da/`, `/fi/`; English at `/`. `/no/` and `/dk/` redirect. |
@@ -43,8 +43,8 @@ gained.
 ```
 /                       package.json, pnpm-workspace.yaml, vite.config.ts
   apps/web/             the Void app (this plan)
-  apps/extension/       later, only when a shared package needs a build
-  packages/…            later: zod schemas and Domain matching shared by web and extension
+  apps/extension/       later, only if the extension gets a build
+  packages/match/       the matching helper: plain JS, no build, used by web and extension (section 7)
   EuroBonus Finder/     the Xcode project, unchanged
   workers/eb-feed/      Feed v0, untouched, outside the workspace, deleted later
 ```
@@ -68,7 +68,6 @@ Only the folders Void's Project Structure page names, used the way its guides do
 
 ```
 routes/api/v1/campaigns.ts         GET /api/v1/campaigns
-routes/api/v1/domains.ts           GET /api/v1/domains
 routes/api/v1/_middleware.ts       cors, etag, cache (Hono built-ins)
 pages/[locale]/…                   website pages; each has a .server.ts loader
 pages/layout.tsx
@@ -149,10 +148,10 @@ export const campaignSchema = createSelectSchema(campaigns, {
 - **No query string.** SAS lists none, and none decides a Partner.
 - **Paths are stored as SAS lists them**, with no guessing about which are
   Market paths. A Domain that only another Market lists is added without a path.
-- **Picking a Campaign for a page**, in this order: the user's Market before
-  other Markets; then an entry whose path the page is under, then an entry
-  without a path, then an entry with another path. So `outnorth.com/dk` and
-  `outnorth.com/` both find Outnorth, and `bokus.com/play` finds Bokus Play.
+- **Picking a Campaign for a page** is the matching helper's job (section 7):
+  an entry whose path the page is under, then an entry without a path, then
+  an entry with another path. So `outnorth.com/dk` and `outnorth.com/` both
+  find Outnorth, and `bokus.com/play` finds Bokus Play.
 
 **Points.**
 
@@ -176,10 +175,8 @@ Other points:
 - **No `partners` table.** A Partner is the rows that share a `partner_id`.
 - **Markets are defined once**, as the zod enum `Market` in `db/schema.ts`,
   reused by the table, the API query, the workflow and the SAS client.
-- **Cost of the JSON column:** SQLite cannot index inside it, so finding a
-  Domain reads all rows (about 1,100). The Free plan's 5 million rows a day
-  covers about 4,500 lookups that miss the cache. If that gets tight, the fix
-  is a `domains` table or Workers Paid.
+- **The JSON column has no index**, and needs none: the extension asks for a
+  whole Market, never for one Domain per page.
 
 ## 5. Campaigns workflow
 
@@ -214,21 +211,23 @@ plan's 50 per invocation. The chunk size stays inside the limit either way.
 
 ## 6. API
 
-Two read endpoints.
+One endpoint. The path names the collection; query parameters are filters.
 
 | Request | Returns | Used by |
 |---|---|---|
-| `GET /api/v1/campaigns?domain=outnorth.com&market=se` | The Campaigns for that Domain. We decide what goes in: the user's Market first, then other Markets. `domain` can be repeated (up to 20) for a search results page. An unknown Domain gives an empty list. When Campaigns share a host, all are returned with their Domains, and the device picks by the rule in section 4; the page's path is never sent. | extension |
-| `GET /api/v1/campaigns?market=se&bonus=true&partner=…` | Without `domain`: a list, filterable by Market, Bonus and Partner. | website, app |
-| `GET /api/v1/domains` | The hosts we know, as strings. | extension (section 7) |
+| `GET /api/v1/campaigns?market=se` | Every Campaign of the Market, each with its Domains. | extension (about once a day), app |
+| `GET /api/v1/campaigns?market=se&bonus=true` | Only Campaigns with a running Bonus. | website, app |
+| `GET /api/v1/campaigns?domain=outnorth.com` | Campaigns that have this Domain, in any Market. | website, debugging |
+| `GET /api/v1/campaigns?partner=01896307-…` | One Partner's Campaigns. | website, app |
+
+Filters combine. Without `market` the list covers all Markets.
 
 ```jsonc
-// GET /api/v1/campaigns?domain=outnorth.com&market=se
+// GET /api/v1/campaigns?market=se
 { "campaigns": [
   { "partnerId": "01896307-…", "market": "se", "name": "Outnorth", "url": "https://…", "logoUrl": "https://…",
     "kind": "variable", "basePoints": 15, "bonusPoints": 30, "bonusEndsOn": "2026-12-31",
-    "domains": [{ "domain": "outnorth.se" }, { "domain": "outnorth.com" }] },
-  { "partnerId": "01896307-…", "market": "no", "name": "Outnorth", … }
+    "domains": [{ "domain": "outnorth.se" }, { "domain": "outnorth.com" }] }
 ] }
 ```
 
@@ -236,98 +235,112 @@ Two read endpoints.
 // routes/api/v1/campaigns.ts
 export const GET = defineHandler.withValidator({
   query: z.object({
-    domain: z.union([Domain, z.array(Domain).max(20)]).optional(),
     market: Market.optional(),
-    bonus: z.stringbool().optional(),
+    domain: z.string().optional(),
     partner: z.string().optional(),
+    bonus: z.stringbool().optional(),
   }),
 })(async (c, { query }) => ({ campaigns: await findCampaigns(query) }));
 ```
 
 - **Input** is query parameters, validated with zod. Errors use Void's own
   shape, `{ "error": "…", "issues": […] }`.
-- **Preferences as headers**: none for now. A custom header on a cross-origin
-  request costs a second (preflight) request unless the extension holds a host
-  permission for our host. Section 7 adds that permission, so a header such as
-  `EB-Market` is possible later; the query is simpler and cacheable.
-- **Responses** are objects, never bare arrays, so fields can be added.
+- **No custom headers**, so no CORS preflight. Standard `If-None-Match` only.
+- **Responses** are objects, never bare arrays, so fields can be added. The
+  server decides what the list holds; Cross-market partners or more fields can
+  be added later without a new client.
 
 **Versioning.** The major version is the first path segment after `/api`:
 `/api/v1/…`, files under `routes/api/v1/`. One number for the whole API.
 
-- Stays in `v1`: new endpoints, new optional inputs, new response fields, new
+- Stays in `v1`: new endpoints, new optional filters, new response fields, new
   enum values. Clients ignore what they do not know.
 - Needs `v2`: a field removed or renamed, a type or meaning changed, a new
   required input, a changed default.
 - When `v2` ships, `v1` answers with `Deprecation` (RFC 9745) and `Sunset`
   (RFC 8594) headers until its end date. Nothing is built for this now.
 
-**Caching and placement**, all from existing parts:
+**Caching**, all from existing parts:
 
 | Part | What it does |
 |---|---|
-| Hono `etag()` | 304 with no body when nothing changed. |
-| Hono `cache()` | Keeps each response in Cloudflare's cache at that location for an hour, keyed on the full URL, so repeat lookups skip the database. Works on a custom domain. |
-| `Cache-Control: public, max-age=3600` | The device keeps the answer for an hour. |
-| `placement: { mode: 'smart' }` in `void.config.ts` | Runs the Worker near the database once traffic comes from several places. With Nordic users and a European database the gain is small; it costs nothing. |
+| Hono `etag()` | 304 with no body when nothing changed, which is most refreshes. |
+| Hono `cache()` | Keeps each response in Cloudflare's cache at that location for an hour, so repeat requests skip the database. Works on a custom domain. |
+| `Cache-Control: public, max-age=3600` | The device does not ask again within the hour. |
 
-A cached answer still counts as a Worker request; the cache saves database
-reads and time, not quota.
+A Market's list is about 20 KB gzipped (Sweden). A request reads that Market's
+rows once; there are no per-page queries, so the JSON column's lack of an
+index does not matter.
 
-## 7. How the extension uses the API
+## 7. Matching on the device
 
-The extension resolves through the API, as you prefer. The open point is which
-pages ask.
+The extension fetches `GET /api/v1/campaigns?market=…` about once a day and
+matches locally. No page visit reaches our server, the pill works offline, and
+the App Store label stays "Data Not Collected".
 
-| | Every page asks | **Only pages on the Domain list ask (recommended)** |
+**Storage**, two keys per Market:
+
+| Key | Holds | Read |
 |---|---|---|
-| Server sees | Every site the user visits | Visits to Partner sites |
-| Requests | One per page view: about 500 users fill the Free plan's 100,000 a day | A few per user per day |
-| On the device | Nothing | A list of about 1,000 Domains (5 KB gzipped), refreshed daily |
-| Non-Partner pages | A background call each | One small storage read, nothing else |
+| `hosts.{market}` | host → positions in the Campaign list (about 10 KB) | on every page |
+| `campaigns.{market}` | the Campaigns | only on a match, on Google, in the popup |
 
-Flow:
+**The helper**: `packages/match/match.js`, one plain JS file with no
+dependencies and no build, typed with JSDoc. The website imports it; the
+extension gets a copy in its Resources folder, and CI fails if the copy differs.
 
-1. The background script keeps the list from `GET /api/v1/domains`.
-2. A page checks its own host against the list. No match: nothing more happens.
-3. Match: after the page has loaded and is visible, it asks the background
-   script, which answers from its stored copy (kept one hour) or calls
-   `GET /api/v1/campaigns?domain=…&market=…`.
-4. The pill shows when the answer arrives. A search results page sends its
-   matching Domains in one call.
+| Function | Does |
+|---|---|
+| `normalizeHost(host)` | Lowercases, drops `www.`, and turns an international name into its ASCII form through `URL`. |
+| `buildIndex(campaigns)` | Builds the host map and the name map once, when a list is stored. |
+| `matchUrl(index, url)` | Finds the Campaign for a page. |
+| `matchName(index, name)` | Finds the Campaign for a Partner name. |
 
-On the two pages you linked:
+`matchUrl`, step by step:
 
-- **Host permissions.** Adding `host_permissions: ["https://eurobonus.pompa.se/*"]`
-  lets the background script call our API directly. This is the right place
-  for the call: a page's own security policy cannot block it.
-- **`declarativeContent`** shows or changes the toolbar button on matching
-  pages without reading them. Its action for injecting a script is
-  experimental and not in stable Chrome, and I could not confirm that Safari
-  supports the API at all. It cannot show the pill.
-- **A closer fit, later:** `scripting.registerContentScripts` (Safari 16.4+)
-  can register the content script for Partner Domains only, so no extension
-  code runs anywhere else. It changes how site access is granted in Safari, so
-  it is its own step after v1.
+1. Take the host, normalised. Look it up; if absent, drop the leftmost label
+   and try again, down to two labels (`a.shop.samsung.com` → `shop.samsung.com`
+   → `samsung.com`). The first host found wins, so a listed subdomain beats
+   its parent.
+2. Among that host's Campaigns, pick by path: an entry whose path the page is
+   under (longest first), then an entry without a path, then any other. A path
+   matches whole segments only: `/play` matches `/play/x`, not `/playground`.
+3. Return the Campaign, or nothing.
 
-What changes for privacy:
+`matchName`, for places that show a name and no usable link (some Google
+results, search in the app and popup):
 
-- The privacy text and the App Store label must say that visits to Partner
-  sites are sent to our server. Apple counts this as Browsing History unless
-  nothing is kept.
-- To keep nothing: Cloudflare's invocation logs off, no Domain in our own
-  logs, no cookies, no client id.
-- Using these calls to target a user would need consent. Targeting by Market
-  does not.
+1. Normalise both sides: lowercase, remove accents (`Åhléns` → `ahlens`),
+   remove everything but letters and digits, and drop a trailing country ending
+   or company form (`.se`, `.com`, `AB`, `AS`, `ApS`, `Oy`).
+2. Exact match on the normalised name only. No fuzzy or partial matching: a
+   wrong pill promises points the user cannot earn.
+3. If two Campaigns share a normalised name, return nothing.
 
-Risk: iOS Safari unloads the background script and sometimes fails to wake it.
-The stored answer covers repeat visits; a first visit shows no pill if the
-call fails.
+Never matched: IP addresses, `localhost`, and a bare top-level name.
+
+Cases the helper must pass (tests are deferred, so these are the checklist):
+
+| Input | Result |
+|---|---|
+| `https://www.outnorth.com/se/jackor` | Outnorth |
+| `https://m.shop.samsung.com/` with `shop.samsung.com` listed | Samsung |
+| `https://bokus.com/play/abc` | Bokus Play |
+| `https://bokus.com/playground` | Bokus |
+| `https://outnorth.com.evil.example/` | nothing |
+| `https://xn--hlens-iua.se/` with `åhlens.se` listed | Åhléns |
+| name `Åhléns`, name `ahlens.se` | Åhléns |
+| name `Out` | nothing |
+
+Later, not now: `scripting.registerContentScripts` (Safari 16.4+) could
+register the content script for listed hosts only, so no extension code runs
+elsewhere. `declarativeContent` cannot show the pill.
 
 ## 8. Abuse and rate limits
 
 The API is public and read-only. The risk is using up the Free plan's 100,000
-requests a day, which would also take the website down.
+requests a day, which would also take the website down. With local matching a
+user makes 1 to 4 requests a day, so that covers about 25,000 daily users.
 
 1. **Cloudflare first.** One rate limiting rule in the dashboard, no code:
    path starts with `/api/`, counted per IP over 10 seconds. It blocks before
@@ -337,37 +350,35 @@ requests a day, which would also take the website down.
    rate limiter. The third-party `hono-rate-limiter` exists, but Void's docs
    say its default store fails on Workers. Void's documented way is the
    Workers Rate Limiting binding: a `ratelimits` entry in `void.config.ts` and
-   one `c.env.LIMITER.limit({ key })` call in a middleware. Either way a
-   limited request has already been counted, so this protects the database,
-   not the quota.
+   one `c.env.LIMITER.limit({ key })` call in a middleware. A limited request
+   has already been counted, so this protects the database, not the quota.
 
 Hono built-ins we use instead of writing our own: `cors`, `etag`, `cache`,
 `secure-headers`, `timeout`.
-
-Also: zod rejects bad input before any database read, and unknown Domains are
-answered from the cache after the first time.
 
 ## 9. Keeping Safari fast
 
 The extension stays vanilla JS and CSS. Rules for phase 6:
 
 1. `run_at: document_idle`, top frame only.
-2. First action: one storage read of the Domain list and a host match. No
+2. First action: read `hosts.{market}` and run the host step of `matchUrl`. No
    match: no message, no DOM change, no observer, no timer, no network.
 3. On a match, wait for the `load` event and for the tab to be visible, then
-   ask the background script. (`requestIdleCallback` is not in released Safari.)
-4. Only the background script calls the API: one call per Domain at a time,
-   10-second timeout, low priority, no retry within a page view.
-5. An answer is stored per Domain for an hour and shown at once on the next
-   visit while it refreshes.
-6. A 429 or 5xx pauses calls for 15 minutes, doubling up to 6 hours.
-7. A Bonus past its end date is hidden on the device, whatever is stored.
+   read `campaigns.{market}` and show the pill. (`requestIdleCallback` is not
+   in released Safari.)
+4. A page never fetches and never waits for the background script.
+5. Refresh is lazy: a page that sees data older than 6 hours sends one
+   fire-and-forget message; the background script does one conditional GET
+   with a 10-second timeout and rebuilds both keys.
+6. A 429 or 5xx pauses refreshes for 15 minutes, doubling up to 6 hours.
+7. Stored data is used for up to 14 days offline.
+8. A Bonus past its end date is hidden on the device, whatever is stored.
 
 Today, by comparison, every page sends a message to the background script,
 reads the whole 341 KB feed and loops over all 985 Domains.
 
 Test: on a non-Partner page the extension makes 0 requests and sends 0
-messages.
+messages; on a Partner page the pill appears with the network off.
 
 ## 10. Website and localisation
 
@@ -399,7 +410,8 @@ Lingui, set up by following <https://lingui.dev/setup.md>:
 The Test page keeps its contract with the extension: host
 `eurobonus.pompa.se`, `main .hero`, `<html lang>`, and `test-extension.js`.
 
-Privacy text and the App Store label change as section 7 describes.
+Privacy text: only the paragraph that says "static file, no application
+server, no database" changes. The App Store label stays "Data Not Collected".
 
 Not documented, so phase 1 starts with a spike: the Lingui macro plugin next to
 Void's plugins, `.po` imports in the Worker bundle, and `routing.rewrites`
@@ -419,7 +431,7 @@ log.warn('guard.stopped', { market, wouldDelete, total });
 | Where | Events |
 |---|---|
 | Workflow | `run.started`, `market.fetched`, `diff.built` (with counts), `guard.stopped`, `run.finished`, `run.failed` |
-| API | `api.request` with route, Market, status, duration; never the Domain |
+| API | `api.request` with route, Market, status, duration |
 | Upstream | `upstream.invalid` with the zod issues |
 
 Cloudflare's own invocation logs record the full URL and the client IP for up
@@ -431,7 +443,7 @@ to 7 days. Turn them off (`observability.logs.invocation_logs = false`).
 |---|---|---|
 | Campaign history and a "new and ending soon" list | Needs a history table; not in the first data model. | later |
 | Write endpoints behind sign-in (Void has auth) | Completes CRUD; replaces editing in D1 Studio. | later |
-| Content script registered for Partner Domains only | No extension code on other sites. | later |
+| Content script registered for listed hosts only | No extension code on other sites. | later |
 | Public partners page per Market | Makes the site useful on its own; shows the cross-market reach. | phase 4 |
 | Partner logos | SAS provides them; the old feed dropped them. | phase 2 |
 | Failure alert when a Run fails or the guard stops it | Otherwise a failure is only a log line. | later |
@@ -460,15 +472,13 @@ to 7 days. Turn them off (`observability.logs.invocation_logs = false`).
 | 3 | API v1 routes with validation, cors, etag, cache | requests against the local server |
 | 4 | All website pages in five Locales, partners page | every URL in section 10 renders; Test page handshake |
 | 5 | Deploy, rate limiting rule, domain move, CI | section 13 |
-| 6 | Extension and app on API v1 by the rules in sections 7 and 9; privacy text; retire `workers/eb-feed` | separate change |
+| 6 | The matching helper; extension and app on API v1 by sections 7 and 9; retire `workers/eb-feed` | separate change |
 
 ## 15. Risks
 
 - **10 ms CPU on Workers Free.** A server-rendered React page or zod-parsing a
   shop list may exceed it. Measured in phases 1 and 2; the answer may be
   Workers Paid.
-- **iOS background script.** A first visit shows no pill if Safari fails to
-  wake it (section 7).
 - **Not documented in Void**: `vp create void`, Lingui with Void's rendering,
   Hono `etag` and `cache` on API routes, `db.batch()` counting. Each has a spike or a fallback above.
 - **No Worker previews**: the first real test is the workers.dev deploy.
@@ -479,7 +489,7 @@ to 7 days. Turn them off (`observability.logs.invocation_logs = false`).
 
 Three reviewers scored an earlier draft (caching 2, rate limiting 4, workflow
 4, privacy 4, Safari 4, data model 5, lookup 5, endpoints 6, naming 6, Lingui
-6, versioning 8, monorepo 8). Their corrections are applied. Two of their
-recommendations were then overruled by you: the data model is simpler than
-they proposed, and the extension resolves through the API instead of keeping
-all Market data on the device. Section 7 keeps the costs of that choice visible.
+6, versioning 8, monorepo 8). Their corrections are applied. One of their
+recommendations was then overruled by you: the data model is simpler than
+they proposed. Resolving each Partner visit through the API was tried in a
+later draft and dropped for matching on the device, as the reviewers advised.
