@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "source": {
+    "name": "eurobonus-finder",
+    "account_id": "9bb60f07285e4eae0c61d0a3db0e7fd7",
+    "placement": {
+      "mode": "smart"
+    }
+  },
+  "resolved": {
+    "name": "eurobonus-finder",
+    "account_id": "9bb60f07285e4eae0c61d0a3db0e7fd7",
+    "placement": {
+      "mode": "smart"
+    },
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "eurobonus-finder-db",
+        "database_id": "64a797c9-d20a-4516-a74a-7b398b7238a4",
+        "migrations_dir": "./db/migrations"
+      }
+    ]
+  },
+  "text": "{\n  \"name\": \"eurobonus-finder\",\n  \"account_id\": \"9bb60f07285e4eae0c61d0a3db0e7fd7\",\n  \"placement\": {\n    \"mode\": \"smart\"\n  },\n  \"d1_databases\": [\n    {\n      \"binding\": \"DB\",\n      \"database_name\": \"eurobonus-finder-db\",\n      \"database_id\": \"64a797c9-d20a-4516-a74a-7b398b7238a4\",\n      \"migrations_dir\": \"./db/migrations\"\n    }\n  ]\n}\n"
+}

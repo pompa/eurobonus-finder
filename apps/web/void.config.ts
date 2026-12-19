@@ -15,6 +15,8 @@ export default defineConfig({
     compatibility_date: '2026-03-24',
   },
   cloudflare: {
+    name: 'eurobonus-finder',
+    account_id: '9bb60f07285e4eae0c61d0a3db0e7fd7',
     // Smart Placement: run the Worker near the database, not near the visitor.
     placement: { mode: 'smart' },
   },
