@@ -9,8 +9,7 @@ const RETRY = {
   timeout: "2 minutes",
 } as const;
 
-// Edge and clients revalidate hourly; with a nightly job that's at most 1h stale,
-// so no purge (and no API token) is needed.
+// Clients revalidate hourly; with a nightly job that's at most 1h stale.
 const CACHE_CONTROL = "public, max-age=3600";
 
 /** Refuse to publish a file that shrinks more than this vs the live one. */
@@ -51,7 +50,35 @@ export class FeedWorkflow extends WorkflowEntrypoint<Env> {
   }
 }
 
+const MARKET_FILE = new RegExp(`^/(${Object.keys(MARKETS).join("|")})\\.json$`);
+
+/** The bucket object a request asks for, or null. */
+function objectKey(url: URL): string | null {
+  // The files as the bucket's own domain served them, for extensions released before /feed.
+  const legacy = MARKET_FILE.exec(url.pathname);
+  if (legacy) return `${legacy[1]}.json`;
+  if (url.pathname !== "/feed") return null;
+  // The client says which schema it reads; each schema keeps its file for as long as it's served.
+  const schema = url.searchParams.get("schema");
+  if (schema === "2") return "v2.json";
+  const market = url.searchParams.get("market") ?? "";
+  return schema === "1" && market in MARKETS ? `${market}.json` : null;
+}
+
 export default {
-  // ponytail: no HTTP surface; the Workflow runs on its cron schedule.
-  fetch: () => new Response(null, { status: 404 }),
+  // The one fixed address clients read the feed from: GET /feed?schema=2
+  async fetch(request, env) {
+    if (request.method !== "GET" && request.method !== "HEAD") {
+      return new Response(null, { status: 405, headers: { allow: "GET, HEAD" } });
+    }
+    const key = objectKey(new URL(request.url));
+    const object = key && (await env.FEED_BUCKET.get(key, { onlyIf: request.headers }));
+    if (!object) return new Response(null, { status: 404 });
+
+    const headers = new Headers({ etag: object.httpEtag, "access-control-allow-origin": "*" });
+    object.writeHttpMetadata(headers);
+    // No body: the client's copy (If-None-Match) is still current.
+    if (!("body" in object)) return new Response(null, { status: 304, headers });
+    return new Response(request.method === "HEAD" ? null : object.body, { headers });
+  },
 } satisfies ExportedHandler<Env>;

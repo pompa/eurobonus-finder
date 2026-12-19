@@ -6,7 +6,6 @@
     "dev": "vp dev",
     "build": "vp build",
     "build:local": "node scripts/build-local.ts",
-    "test": "vp test",
     "lint": "vp lint",
     "fmt": "vp fmt",
     "check": "wrangler types && vp check",

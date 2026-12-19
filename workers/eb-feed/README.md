@@ -60,16 +60,25 @@ Domains come from SAS's lists, plus `EXTRA_DOMAINS` in `src/normalize.ts`: a
 hand-kept table for partners SAS lists under a domain that only redirects to
 the real shop (`cosstores.com` → `cos.com`) or doesn't list at all.
 
-The bucket's custom domain compresses the file (341 KB, about 56 KB gzipped).
-To change the format again, publish a new file name next to this one; released
-extensions keep reading the name they were built with.
+## Serving
+
+The Worker is the one fixed address for every client version:
+
+| Request                        | Serves                                                   |
+| ------------------------------ | -------------------------------------------------------- |
+| `GET /feed?schema=2`           | `v2.json`                                                |
+| `GET /feed?schema=1&market=se` | `se.json` (v1)                                           |
+| `GET /se.json`                 | the same v1 file, for extensions released before `/feed` |
+
+A client names the schema it can read, so a new format gets a new number and
+old clients keep getting theirs. Responses carry an `ETag` (a matching
+`If-None-Match` gets a 304) and allow cross-origin reads.
 
 ## Develop
 
 ```sh
 vp install
 vpr build:local   # fetch + build v2.json and the v1 files into ./out (no upload)
-vpr test          # vp test
 vpr lint          # vp lint
 vpr fmt           # vp fmt
 vpr check         # vp check: format, lint, typecheck
@@ -114,21 +123,13 @@ the default bucket name `eb-feed`; replace both with your own.
    `pnpm exec wrangler deploy` (`npx` fails: the package pins pnpm) and build
    watch path `workers/eb-feed/*` (watch paths are relative to the repo root).
 
-4. **Serve the bucket.** Connect a custom domain (the zone ID is on the domain's
-   Overview page in the dashboard) and allow cross-origin `GET`s so the
-   extension can fetch the files:
+4. **Give the Worker an address.** Clients read the feed from the Worker, not
+   from the bucket. In the dashboard, add a custom domain to the `eb-feed`
+   Worker (Settings → Domains & Routes), for example `feed.example.com`. If
+   that host was the bucket's custom domain before, remove it from the bucket
+   first; the Worker also answers the old `/<market>.json` paths.
 
-   ```sh
-   vp exec wrangler r2 bucket domain add eb-feed --jurisdiction eu \
-     --domain feed.example.com --zone-id <your zone id>
-
-   echo '{"rules":[{"allowed":{"origins":["*"],"methods":["GET"]}}]}' > cors.json
-   vp exec wrangler r2 bucket cors set eb-feed --jurisdiction eu --file cors.json
-   ```
-
-   Then, in the dashboard, add a Cache Rule for the zone (Caching → Cache Rules)
-   matching `Hostname equals feed.example.com` with **Eligible for cache**.
-   Check it works: `curl -I https://feed.example.com/v2.json`.
+   Check it works: `curl -I "https://feed.example.com/feed?schema=2"`.
 
 5. **Point the app at it.** The feed host isn't committed; the build injects it
    from the `FEED_HOST` build setting into the extension's `feed.js`. Set it in
@@ -144,12 +145,6 @@ the default bucket name `eb-feed`; replace both with your own.
 
 ## Caching
 
-Objects are sent with `Cache-Control: public, max-age=3600`, so the edge and
-clients pick up a new nightly file within an hour — no cache purge needed.
-
-After a manual `workflows trigger`, the edge can keep the previous file for up
-to an hour. To serve the new one immediately, purge the URLs in the Cloudflare
-dashboard (the feed's zone → Caching → Configuration → Custom Purge) or via the
-[purge API](https://developers.cloudflare.com/api/resources/cache/methods/purge/)
-with a token that has Zone → Cache Purge. Installed extensions also keep their
-own copy for up to an hour.
+Files are sent with `Cache-Control: public, max-age=3600`, and installed
+extensions keep their own copy for up to an hour, so a new nightly file reaches
+clients within an hour or two.
