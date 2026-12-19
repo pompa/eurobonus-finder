@@ -18,7 +18,7 @@ do not cover; each is a short spike before the phase that needs it.
 |---|---|---|
 | 1 | What "Campaign" means | One row per Partner and Market: the points now, plus the Bonus (higher points until an end date). It is the only table. This follows how you use the word. |
 | 2 | Which pages call the API (section 7) | Only pages whose host is on a small Domain list kept on the device. Calling on every page would send all browsing to our server and use the Free quota at about 500 users. |
-| 3 | Write endpoints (the C, U, D of CRUD) | Not in the first version. The API is public, so writes need sign-in first. The table is rebuilt from SAS each night; the only hand edit is `disabled_at`, in D1 Studio. |
+| 3 | Write endpoints (the C, U, D of CRUD) | Not in the first version. The table is rebuilt from SAS each night, so there is nothing to edit by hand. |
 | 4 | Cloudflare plan | Start on Workers Free and measure. Free allows 10 ms CPU per request; server-rendered pages may need Workers Paid (5 USD a month). |
 | 5 | Locale URL prefixes | Language codes: `/sv/`, `/nb/`, `/da/`, `/fi/`; English at `/`. `/no/` and `/dk/` redirect. |
 | 6 | Long texts in nb, da, fi (privacy, disclaimer) | I draft them; they fall back to English until you approve them. |
@@ -105,6 +105,12 @@ import { z } from 'zod';
 export const Market = z.enum(['se', 'no', 'dk', 'fi']);
 export type Market = z.infer<typeof Market>;
 
+export const Domain = z.object({
+  domain: z.string(),                    // host: 'outnorth.com', 'shop.samsung.com'
+  path: z.string().startsWith('/').optional(),   // '/dk', '/play'
+});
+export type Domain = z.infer<typeof Domain>;
+
 export const campaigns = sqliteTable('campaigns', {
   partnerId: text().notNull(),                       // SAS shop id, the same in every Market
   market: text({ enum: Market.options }).notNull(),
@@ -112,60 +118,68 @@ export const campaigns = sqliteTable('campaigns', {
   url: text().notNull(),                             // the Partner's page on SAS Online Shopping
   logoUrl: text(),
   kind: text({ enum: ['variable', 'fixed'] }).notNull(),
-  points: integer().notNull(),
-  bonusPoints: integer(),                            // set while a Bonus runs
+  basePoints: integer().notNull(),
+  bonusPoints: integer(),                            // points while a Bonus runs; replaces basePoints, is not added to it
   bonusEndsOn: text(),                               // 'YYYY-MM-DD'
-  domains: text({ mode: 'json' }).$type<string[]>().notNull(),  // hosts that lead to this Campaign: 'outnorth.com', 'shop.samsung.com'
-  paths: text({ mode: 'json' }).$type<string[]>(),   // only when the Campaign covers part of a host: ['/play']
-  disabledAt: text(),                                // set by hand to stop showing it
+  domains: text({ mode: 'json' }).$type<Domain[]>().notNull(),
 }, (t) => [primaryKey({ columns: [t.partnerId, t.market] })]);
 
 export const campaignSchema = createSelectSchema(campaigns, {
-  domains: z.array(z.string()),
-  paths: z.array(z.string().startsWith('/')).nullable(),
+  domains: z.array(Domain),
   bonusEndsOn: z.iso.date().nullable(),
 });
 ```
 
-Answers to your review questions:
+**Domains: one column.** Each entry is a host and, when SAS lists one, a path:
 
-- **No `partners` table.** Its only columns were the name and logo, and the
-  name already differs per Market for 30 Partners. A Partner is the rows that
-  share a `partner_id`. What we give up: a foreign key, and one place to
-  switch a Partner off in all Markets (it is one `UPDATE … WHERE partner_id`).
-- **`isHidden` becomes `disabledAt`.** It is not archiving: it is our switch
-  to stop showing a Campaign that SAS still lists, for example when points do
-  not track. A timestamp says when it was set; empty means shown. The workflow
-  never writes it.
-- **Domains are a JSON list on the row**, not a table. The workflow fills it
-  with every Domain that leads to this Campaign, including Domains that only
-  another Market's list carries (`outnorth.com` for Sweden). So a plain list
-  is enough; no per-Market structure is needed.
-- **A Domain is always a host.** It includes a subdomain when there is one;
-  `www` and the bare domain count as the same and are stored without `www`.
-  No path is ever part of a Domain.
-- **Paths are explicit.** `paths` is empty for almost every row. It is set
-  only when two Campaigns share a host: Bokus has `domains: ['bokus.com']`,
-  and Bokus Play has `domains: ['bokus.com']` with `paths: ['/play']`. Today
-  one Domain of 985 needs it. Market paths that SAS lists, such as
-  `outnorth.com/dk`, are dropped as before.
-- **`source` is gone.** Manual domains stay as a short list in the workflow's
-  code and are merged in on every Run, as `EXTRA_DOMAINS` is today. They are
-  then versioned in git, and the table is fully rebuilt from SAS plus that list.
-- **Markets are defined once**, as the zod enum `Market` at the top of
-  `db/schema.ts`. It is reused by the table, the API query, the workflow
-  params and the SAS client, all of which already import from `@schema`.
-  `env.ts` is for environment variables, and the Lingui config lists Locales,
-  which are not Markets (`nb` is a Locale, `no` is a Market).
+```jsonc
+// Outnorth, market dk            // Outnorth, market se
+[{ "domain": "outnorth.com", "path": "/dk" }]
+                                  [{ "domain": "outnorth.se" }, { "domain": "outnorth.com" }]
+// Bokus Play, market se          // Bokus, market se
+[{ "domain": "bokus.com", "path": "/play" }]
+                                  [{ "domain": "bokus.com" }]
+```
 
-Cost of the JSON list: SQLite cannot index inside it, so finding a Domain
-reads all rows (about 1,100). The Free plan allows 5 million rows read a day,
-which is about 4,500 lookups that miss the cache. That is enough before
-launch; if it gets tight, the fix is a `domains` table or Workers Paid.
+- **No `market` inside an entry.** The row already is one Market, so every
+  entry belongs to that Market. Repeating it would only allow contradictions.
+- **No separate `subdomain`.** A Domain is the full host, subdomain included;
+  `www` is dropped. Splitting a host into subdomain and domain needs the
+  public suffix list (`co.uk`), and nothing uses the parts.
+- **No query string.** SAS lists none, and none decides a Partner.
+- **Paths are stored as SAS lists them**, with no guessing about which are
+  Market paths. A Domain that only another Market lists is added without a path.
+- **Picking a Campaign for a page**, in this order: the user's Market before
+  other Markets; then an entry whose path the page is under, then an entry
+  without a path, then an entry with another path. So `outnorth.com/dk` and
+  `outnorth.com/` both find Outnorth, and `bokus.com/play` finds Bokus Play.
 
-zod 4 practices used: one `z.enum` as the source for values and type
-(`Market.options`), `z.iso.date()` for dates, `z.stringbool()` for boolean
-query input, and schemas derived from the table instead of written twice.
+**Points.**
+
+| Column | Meaning |
+|---|---|
+| `basePoints` | The normal points. |
+| `bonusPoints` | The points while a Bonus runs. SAS gives the raised total (15 becomes 30), not an extra amount, so "additional" would be wrong. |
+| `bonusEndsOn` | The Bonus's last day. Named for the Bonus because the row itself does not expire; `On` because SAS gives a date, not a time. |
+
+**Only valid data is kept.** There is no disabled or hidden flag.
+
+- A Campaign that SAS no longer lists is deleted by the next Run.
+- A Bonus that has ended is cleared by the next Run, and the API leaves out a
+  Bonus whose end date has passed.
+- The table is rebuilt from SAS plus the Manual domains in the workflow's
+  code. There is nothing to edit by hand; to stop showing a Partner, add it
+  to a short skip list in that code.
+
+Other points:
+
+- **No `partners` table.** A Partner is the rows that share a `partner_id`.
+- **Markets are defined once**, as the zod enum `Market` in `db/schema.ts`,
+  reused by the table, the API query, the workflow and the SAS client.
+- **Cost of the JSON column:** SQLite cannot index inside it, so finding a
+  Domain reads all rows (about 1,100). The Free plan's 5 million rows a day
+  covers about 4,500 lookups that miss the cache. If that gets tight, the fix
+  is a `domains` table or Workers Paid.
 
 ## 5. Campaigns workflow
 
@@ -204,16 +218,16 @@ Two read endpoints.
 
 | Request | Returns | Used by |
 |---|---|---|
-| `GET /api/v1/campaigns?domain=outnorth.com&market=se` | The Campaigns for that Domain. We decide what goes in: the user's Market first, then other Markets. `domain` can be repeated (up to 20) for a search results page. An unknown Domain gives an empty list. When Campaigns share a host, all are returned with their `paths`, and the device picks the one whose path matches; the page's path is never sent. | extension |
+| `GET /api/v1/campaigns?domain=outnorth.com&market=se` | The Campaigns for that Domain. We decide what goes in: the user's Market first, then other Markets. `domain` can be repeated (up to 20) for a search results page. An unknown Domain gives an empty list. When Campaigns share a host, all are returned with their Domains, and the device picks by the rule in section 4; the page's path is never sent. | extension |
 | `GET /api/v1/campaigns?market=se&bonus=true&partner=…` | Without `domain`: a list, filterable by Market, Bonus and Partner. | website, app |
-| `GET /api/v1/domains` | The Domains we know, as strings. | extension (section 7) |
+| `GET /api/v1/domains` | The hosts we know, as strings. | extension (section 7) |
 
 ```jsonc
 // GET /api/v1/campaigns?domain=outnorth.com&market=se
 { "campaigns": [
   { "partnerId": "01896307-…", "market": "se", "name": "Outnorth", "url": "https://…", "logoUrl": "https://…",
-    "kind": "variable", "points": 15, "bonusPoints": 30, "bonusEndsOn": "2026-12-31",
-    "domains": ["outnorth.se", "outnorth.com"], "paths": null },
+    "kind": "variable", "basePoints": 15, "bonusPoints": 30, "bonusEndsOn": "2026-12-31",
+    "domains": [{ "domain": "outnorth.se" }, { "domain": "outnorth.com" }] },
   { "partnerId": "01896307-…", "market": "no", "name": "Outnorth", … }
 ] }
 ```

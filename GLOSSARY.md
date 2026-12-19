@@ -40,19 +40,19 @@ _Avoid_: Foreign partner, partner elsewhere
 ### Partner data
 
 **Campaign**:
-What a Partner gives in one Market now: its points, and its Bonus when one runs. A Partner has at most one Campaign per Market. A Variable campaign gives points per 100 of the currency spent; a Fixed campaign gives a set number of points, usually to a new customer.
+What a Partner gives in one Market now: its base points, and its Bonus when one runs. A Partner has at most one Campaign per Market. A Variable campaign gives points per 100 of the currency spent; a Fixed campaign gives a set number of points, usually to a new customer.
 _Avoid_: Offer, deal, rate, commission, promotion
 
 **Bonus**:
-Higher points on a Campaign until an end date.
-_Avoid_: Boost, campaign (for the raised points only)
+Raised points on a Campaign until an end date. The bonus points replace the base points; they are not added to them.
+_Avoid_: Boost, additional points, campaign (for the raised points only)
 
 **Domain**:
-A host that leads to a Partner: `outnorth.com`, `shop.samsung.com`. It includes a subdomain when there is one. `www` and the bare domain are the same and are written without `www`. A Domain never contains a path.
-_Avoid_: URL, site, host (for the stored value), domain key
+An address that leads to a Campaign: a host (`outnorth.com`, `shop.samsung.com`) and, when SAS lists one, a Path. The host includes a subdomain when there is one. `www` and the bare domain are the same and are written without `www`.
+_Avoid_: URL, site, domain key
 
 **Path**:
-A path prefix that limits a Campaign to part of a host, used only when two Campaigns share a Domain (`/play` on `bokus.com`). Set per Campaign, so per Market.
+The optional path prefix of a Domain (`/dk`, `/play`). It makes a Campaign the better match for pages under it; it does not exclude other pages of the host.
 
 **Manual domain**:
 A Domain we added by hand, in the workflow's code, because SAS lists the Partner under an address that only redirects to the real shop, or does not list one.
@@ -81,10 +81,6 @@ The check that stops a Run before it writes, when a Market comes back empty or m
 **Dry run**:
 A Run that works out the changes and writes nothing.
 
-**Disabled campaign**:
-A Campaign that SAS lists and we chose not to show (`disabled_at`), for example when points do not track. The Campaigns workflow never changes this.
-_Avoid_: Hidden, archived, deleted
-
 **Partner id**:
 SAS's shop id. It is the same in every Market.
 
@@ -105,10 +101,9 @@ One table, `campaigns`; a row is a Campaign.
 |---|---|
 | Partner | `partner_id`; a Partner is the rows that share it |
 | Campaign | key (`partner_id`, `market`); `kind` is `variable` or `fixed` |
+| Base points | `base_points` |
 | Bonus | `bonus_points`, `bonus_ends_on` |
-| Domain | an entry in `domains` |
-| Path | an entry in `paths` |
-| Disabled campaign | `disabled_at` |
+| Domain | an entry in `domains`: `{ domain, path? }` |
 | Market | `market`: `se`, `no`, `dk`, `fi`; defined once as `Market` in `db/schema.ts` |
 | Locale | `en`, `sv`, `nb`, `da`, `fi` (`fi` is both a Market and a Locale) |
 
