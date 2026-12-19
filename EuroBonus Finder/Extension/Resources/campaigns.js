@@ -10,6 +10,21 @@ globalThis.EBCampaigns = (() => {
   const APP_URL = "__APP_URL_SCHEME__://";
   const SAS_URL = "https://onlineshopping.flysas.com/";
   const MARKETS = ["se", "no", "dk", "fi"];
+  // Shared by the background script, the content script and the popup.
+  const config = {
+    devBuild: "__CONFIGURATION__" === "Debug",
+    sasShoppingHost: "onlineshopping.flysas.com",
+    // Loyalty Key runs the platform behind SAS Online Shopping.
+    loyaltyKeyApi: "https://onlineshopping.loyaltykey.com/api/v1",
+    // Finland only exists there in English.
+    loyaltyKeyLocales: {
+      se: { language: "sv", country: "SE" },
+      no: { language: "nb", country: "NO" },
+      dk: { language: "da", country: "DK" },
+      fi: { language: "en", country: "FI" },
+    },
+    affiliateCookie: /^(awc|_aw_(sn|m)_\d+|IR_\d+|at_gd|tduid.*)$/i,
+  };
   const DEFAULT_MARKET = "se";
   const MINUTE_MS = 60 * 1000;
   const HOUR_MS = 60 * MINUTE_MS;
@@ -150,6 +165,7 @@ globalThis.EBCampaigns = (() => {
 
   return {
     appURL: (path) => APP_URL + path,
+    config,
     MARKETS,
     FETCH_TIMEOUT_MS,
     getMarket,

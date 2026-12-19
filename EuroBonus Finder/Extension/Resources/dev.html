@@ -22,16 +22,16 @@
       <button class="btn btn-primary btn-block" type="button" data-message="reset">Reset (app + extension)</button>
       <small>Last reset: <span id="last-reset"></span></small>
       <strong>Activation diagnostics</strong>
-      <label><input id="diagnostics-enabled" type="checkbox" /> Keep my SAS Online Shopping login in memory</label>
       <div>
-        <button class="btn btn-secondary" type="button" data-diagnose="shoppingLogin">SAS Online Shopping login</button>
-        <button class="btn btn-secondary" type="button" data-diagnose="pageCookies">Page cookies (writes a test cookie)</button>
+        <button class="btn btn-secondary" type="button" data-check="login">SAS Online Shopping login</button>
+        <button class="btn btn-secondary" type="button" data-check="cookies">Affiliate cookies</button>
       </div>
-      <small>Partner on this tab: <span id="diagnose-partner">…</span></small>
-      <button class="btn btn-secondary btn-block" type="button" data-diagnose="click" disabled>Create click and follow link (records a click)</button>
-      <pre id="diagnostics"></pre>
+      <small>Partner on this tab: <span id="partner"></span></small>
+      <button class="btn btn-secondary btn-block" type="button" data-check="click">Create click (records a click)</button>
+      <pre id="check-result"></pre>
     </main>
-    <script src="feed.js"></script>
+    <script src="match.js"></script>
+    <script src="campaigns.js"></script>
     <script src="dev.js"></script>
   </body>
 </html>

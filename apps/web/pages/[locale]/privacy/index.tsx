@@ -128,9 +128,10 @@ export default function PrivacyPage() {
           Tapping <strong>Log in & earn</strong> opens SAS's own website in Safari. From that moment
           you are on a SAS page, and{' '}
           <a href="https://www.sas.se/legal/privacy-policy/">SAS's privacy policy</a> applies to
-          what happens there. EuroBonus Finder does not follow you, and cannot see whether you
-          signed in or what you bought. We never receive your EuroBonus number, your points balance,
-          or your purchases.
+          what happens there. EuroBonus Finder does not follow you, and cannot see what you bought.
+          On SAS Online Shopping the extension reads your login there and keeps it in Safari's
+          memory until Safari closes; it is not written to disk and is not sent to us. We never
+          receive your EuroBonus number, your points balance, or your purchases.
         </Trans>
       </p>
 

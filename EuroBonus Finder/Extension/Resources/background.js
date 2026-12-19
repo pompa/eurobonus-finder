@@ -2,10 +2,7 @@ importScripts("match.js", "campaigns.js");
 
 const api = globalThis.browser || globalThis.chrome;
 
-// Dev only, and optional: a build without the file must still start.
-try {
-  importScripts("dev-background.js");
-} catch (e) {}
+const { config } = EBCampaigns;
 
 const ALL_SITES_PATTERNS = [["*://*/*"], ["https://*/*", "http://*/*"], ["<all_urls>"]];
 const TUTORIAL_STEPS = ["badgeTapped", "activateTapped", "returned", "finished", "dismissed"];
@@ -43,6 +40,7 @@ const stampTutorial = async (step) => {
 };
 
 const wipe = async (lastResetAt) => {
+  await api.storage.session.clear();
   await api.storage.local.clear();
   await api.storage.local.set({ lastResetAt });
 };
@@ -71,6 +69,44 @@ const refreshCampaigns = (market, force) =>
     ? EBCampaigns.refresh(market, true)
     : (refreshes[market] ??= EBCampaigns.refresh(market).finally(() => delete refreshes[market]));
 
+// The SAS Online Shopping login is kept in memory only, never on disk.
+const keepShoppingToken = (shoppingToken) =>
+  shoppingToken ? api.storage.session.set({ shoppingToken }) : api.storage.session.remove("shoppingToken");
+
+const readShoppingToken = async () => (await api.storage.session.get("shoppingToken")).shoppingToken;
+
+const tokenExpiry = (token) => JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).exp * 1000;
+
+const shoppingLogin = async () => {
+  const token = await readShoppingToken();
+  return token ? { expiresAt: tokenExpiry(token) } : null;
+};
+
+const requestClick = (token, shopId, market) => {
+  const { language, country } = config.loyaltyKeyLocales[market];
+  const body = new FormData();
+  body.append("filter[shop_uuid]", shopId);
+  body.append("filter[country]", country);
+  body.append("filter[language]", language);
+  body.append("filter[channel]", "SAS");
+  return fetch(`${config.loyaltyKeyApi}/clicks/generate`, {
+    method: "POST",
+    credentials: "omit",
+    headers: { Authorization: `Bearer ${token}`, "Idempotency-Key": crypto.randomUUID(), Accept: "application/json" },
+    body,
+  });
+};
+
+// The landing is where the affiliate link's HTTP redirects end: the partner's
+// own page, carrying the parameters its tracking reads.
+const createClick = async ({ shopId, market }) => {
+  const response = await requestClick(await readShoppingToken(), shopId, market);
+  if (!response.ok) return { status: response.status };
+  const link = (await response.json()).data[0].affiliate_url;
+  const landing = await fetch(link, { credentials: "omit" });
+  return { status: response.status, link, landing: landing.url };
+};
+
 const handlers = {
   "refresh-campaigns": ({ market, force }) => refreshCampaigns(market, force),
   "report-permissions": ({ origin, force }) => void reportGrantsToApp(origin, force),
@@ -79,6 +115,9 @@ const handlers = {
   "stamp-tutorial": ({ step }) => stampTutorial(step),
   "reset-tutorial": () => setTutorial({}),
   reset: resetAppAndExtension,
+  "keep-shopping-token": ({ token }) => void keepShoppingToken(token),
+  "shopping-login": shoppingLogin,
+  "create-click": createClick,
 };
 
 api.runtime.onMessage.addListener((message) => handlers[message?.type]?.(message));

@@ -174,7 +174,8 @@ targets:
     # truth for both the app and the extension), so it's never hard-coded in the
     # committed JSON. The API host and the app's URL scheme are likewise build
     # settings: campaigns.js carries __API_HOST__ / __APP_URL_SCHEME__ placeholders
-    # filled from $(API_HOST) / $(APP_URL_SCHEME) (Config/Build.xcconfig). manifest.json and campaigns.js are excluded
+    # filled from $(API_HOST) / $(APP_URL_SCHEME) (Config/Build.xcconfig), and __CONFIGURATION__
+    # (Debug or Release), which decides whether the popup links to the Dev page. manifest.json and campaigns.js are excluded
     # from the resource copy above; this phase generates the bundled copies. It also writes match.js:
     # packages/utils/match.js without its `export` keywords, because content
     # scripts are not modules. Declared
@@ -199,6 +200,7 @@ targets:
           sed -E -e 's/("version"[[:space:]]*:[[:space:]]*")[^"]+(")/\1'"${MARKETING_VERSION}"'\2/' \
             "$SCRIPT_INPUT_FILE_0" > "$SCRIPT_OUTPUT_FILE_0"
           sed -e "s/__API_HOST__/${API_HOST}/g" -e "s/__APP_URL_SCHEME__/${APP_URL_SCHEME}/g" \
+            -e "s/__CONFIGURATION__/${CONFIGURATION}/g" \
             "$SCRIPT_INPUT_FILE_1" > "$SCRIPT_OUTPUT_FILE_1"
           sed -e 's/^export //' "$SCRIPT_INPUT_FILE_2" > "$SCRIPT_OUTPUT_FILE_2"
         inputFiles:

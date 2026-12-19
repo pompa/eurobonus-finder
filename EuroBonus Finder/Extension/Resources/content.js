@@ -1,9 +1,8 @@
 (async function () {
   const api = globalThis.browser || globalThis.chrome;
-  const { t } = EBCampaigns;
+  const { t, config } = EBCampaigns;
 
   const TEST_PAGE_HOST = "eurobonus.pompa.se";
-  const SAS_HOST = "onlineshopping.flysas.com";
   const SAS_SHOP_BUTTON = "section.info-section div.info-wrapper button.button";
   const SAS_CONSENT_DIALOG_ID = "cookiescript_injected";
   const AFFILIATE_PARAMS = ["irclickid", "irgwc", "irpid", "awc", "awinmid", "awinaffid", "at_gd", "tap_a", "tap_s", "tduid", "afsrc"];
@@ -37,7 +36,18 @@
   const sendToBackground = (message) => api.runtime.sendMessage(message).catch(() => undefined);
   const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+  const cookieNames = () => document.cookie.split("; ").map((cookie) => cookie.split("=")[0]);
+  const shoppingToken = () => document.cookie.match(/(?:^|;\s*)TOKEN=([^;]+)/)?.[1];
+
   sendToBackground({ type: "report-permissions", origin: location.origin, force: openedBySetup });
+  if (location.hostname === config.sasShoppingHost) {
+    sendToBackground({ type: "keep-shopping-token", token: shoppingToken() });
+  }
+  api.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+    if (message?.type === "ebfinder-affiliate-cookies") {
+      sendResponse(cookieNames().filter((name) => config.affiliateCookie.test(name)));
+    }
+  });
 
   if (location.hostname === TEST_PAGE_HOST) {
     const grants = await sendToBackground({ type: "get-permissions" });
@@ -416,7 +426,7 @@
 
     const SHOP_BUTTON_WAIT_MS = 10000;
     const CONSENT_WAIT_MS = 60000;
-    const loggedIn = /(?:^|;\s*)TOKEN=/.test(document.cookie);
+    const loggedIn = !!shoppingToken();
     const consentOpen = () => !!document.getElementById(SAS_CONSENT_DIALOG_ID);
     const step = { step: 3, title: t("coachSasTitle"), body: t("coachSasBody"), caption: t("coachCookieCaption") };
 
@@ -506,7 +516,7 @@
     return;
   }
 
-  if (location.hostname === SAS_HOST) return coachSasPartnerPage();
+  if (location.hostname === config.sasShoppingHost) return coachSasPartnerPage();
 
   if (matchUrl(index, location.href) < 0) return;
 
