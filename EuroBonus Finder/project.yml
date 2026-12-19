@@ -185,7 +185,7 @@ targets:
         script: |
           set -euo pipefail
           if [ -z "${FEED_HOST:-}" ]; then
-            echo "error: FEED_HOST is not set. Add 'FEED_HOST = feed.example.com' to Config/Build.local.xcconfig (see CONTRIBUTING.md)."
+            echo "error: FEED_HOST is not set. Add 'FEED_HOST = feed.example.com' to Config/Build.local.xcconfig."
             exit 1
           fi
           # A stray byte after the closing brace makes Safari drop the whole

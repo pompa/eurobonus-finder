@@ -2,7 +2,6 @@ import { defineConfig } from 'vite-plus';
 
 const ignorePatterns = [
   'EuroBonus Finder/**',
-  'workers/**',
   'docs/**',
   'fastlane/**',
   '**/.void/**',

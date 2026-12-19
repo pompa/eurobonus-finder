@@ -46,14 +46,14 @@ gained.
   apps/extension/       later, only if the extension gets a build
   packages/utils/       shared helpers: matching, formatters. Plain JS, no build, used by web and extension (section 7)
   EuroBonus Finder/     the Xcode project, unchanged
-  workers/eb-feed/      Feed v0, untouched, outside the workspace, deleted later
+  (workers/eb-feed/ is deleted. The deployed worker keeps serving Feed v0; its code is in the history of `main`.)
 ```
 
 - Root `pnpm-workspace.yaml`: `packages: [apps/*, packages/*]`, plus the
   `catalog`, `overrides` and `allowBuilds` blocks copied from
-  `workers/eb-feed/pnpm-workspace.yaml` (Vite+ 0.3.2 pins).
+  the root `pnpm-workspace.yaml`.
 - Root `vite.config.ts`: `defaultPackage: './apps/web'`, and lint and format
-  ignore patterns for `EuroBonus Finder/**`, `workers/**`, `docs/**`, `fastlane/**`.
+  ignore patterns for `EuroBonus Finder/**`, `docs/**`, `fastlane/**`.
 - Root `.gitignore` gets `node_modules/`, `dist/`, `.wrangler/`, `.dev.vars`.
 - Create the app with `vp create void` in `apps/` (mentioned in the Void docs,
   not documented). Fallback from the quickstart: `vp add -D void`, then
@@ -474,8 +474,8 @@ to 7 days. Turn them off (`observability.logs.invocation_logs = false`).
 2. Start the workflow once; compare counts with today's feed (727 Partners).
 3. Move `eurobonus.pompa.se`: remove it from GitHub Pages, confirm the
    `github.io` DNS record is gone, `void domain add eurobonus.pompa.se`.
-4. Delete `.github/workflows/pages.yml`, `scripts/build-site.mjs`, `docs/`.
-5. Keep the old `eb-feed` worker until no released build reads it.
+4. Done on this branch: `.github/workflows/pages.yml`, `scripts/build-site.mjs`, the page sources and `docs/template.html` are deleted. `docs/` keeps the icons and the Test page script until phase 4 moves them.
+5. Keep the deployed `eb-feed` worker until no released build reads it. Tag `main` before this branch replaces it.
 
 ## 14. Order of work
 
@@ -486,7 +486,7 @@ to 7 days. Turn them off (`observability.logs.invocation_logs = false`).
 | 3 | API v1 routes with validation, cors, etag, cache | requests against the local server |
 | 4 | All website pages in five Locales, partners page | every URL in section 10 renders; Test page handshake |
 | 5 | Deploy, rate limiting rule, domain move, CI | section 13 |
-| 6 | The matching helper; extension and app on API v1 by sections 7 and 9; retire `workers/eb-feed` | separate change |
+| 6 | The matching helper; extension and app on API v1 by sections 7 and 9; delete the deployed `eb-feed` worker | separate change |
 
 ## 15. Risks
 
