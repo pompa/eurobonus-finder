@@ -50,8 +50,7 @@ gained.
 ```
 
 - Root `pnpm-workspace.yaml`: `packages: [apps/*, packages/*]`, plus the
-  `catalog`, `overrides` and `allowBuilds` blocks copied from
-  the root `pnpm-workspace.yaml`.
+  `catalog`, `overrides` and `allowBuilds` blocks.
 - Root `vite.config.ts`: `defaultPackage: './apps/web'`, and lint and format
   ignore patterns for `EuroBonus Finder/**`, `docs/**`, `fastlane/**`.
 - Root `.gitignore` gets `node_modules/`, `dist/`, `.wrangler/`, `.dev.vars`.
