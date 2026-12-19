@@ -263,7 +263,7 @@ export const GET = defineHandler.withValidator({
 | Part | What it does |
 |---|---|
 | Hono `etag()` | 304 with no body when nothing changed, which is most refreshes. |
-| Hono `cache()` | Keeps each response in Cloudflare's cache at that location for an hour, so repeat requests skip the database. Works on a custom domain. |
+| `Cache-Control: max-age=3600` | The device keeps a list for an hour. There is no cache at the edge: Hono `cache()` served lists from before a Run for up to an hour, so it is removed. |
 | `Cache-Control: public, max-age=3600` | The device does not ask again within the hour. |
 
 A Market's list is about 20 KB gzipped (Sweden). A request reads that Market's

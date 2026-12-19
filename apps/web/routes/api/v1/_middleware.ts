@@ -1,6 +1,6 @@
 // API v1: one `api.request` log line per request, open to every origin (GET
-// only), ETag for 304 answers, and one hour of caching at the edge and on the device.
-import { cache } from 'hono/cache';
+// only), ETag for 304 answers, and one hour of caching on the device. There is
+// no cache at the edge: a Run shows at once.
 import { every } from 'hono/combine';
 import { cors } from 'hono/cors';
 import { etag } from 'hono/etag';
@@ -20,11 +20,14 @@ const logRequest = defineMiddleware(async (c, next) => {
   });
 });
 
+const cacheOnDevice = defineMiddleware(async (c, next) => {
+  await next();
+  if (c.res.ok) c.header('Cache-Control', 'max-age=3600');
+});
+
 export default every(
   logRequest,
   cors({ origin: '*', allowMethods: ['GET'] }),
   etag(),
-  // Keeps each response in Cloudflare's cache at that location for an hour, and
-  // tells the device not to ask again within the hour.
-  cache({ cacheName: 'api-v1', cacheControl: 'public, max-age=3600' }),
+  cacheOnDevice,
 );

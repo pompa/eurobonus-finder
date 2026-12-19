@@ -6,6 +6,7 @@
     "dev": "vp dev",
     "build": "vp build",
     "preview": "vp preview",
+    "deploy": "void deploy --platform cloudflare",
     "check": "vp check",
     "lint": "vp lint",
     "format": "vp fmt",
