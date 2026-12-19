@@ -1,159 +1,82 @@
-/* =============================================================================
-   POPUP — the toolbar popover (popup.html). Loaded after styles.css.
-   Surfaces: status card, primary CTA, match list, footer. The page has no
-   background of its own — `color-scheme` (styles.css) drives the canvas so
-   light/dark follow the system appearance.
-   ============================================================================= */
-body.eb-popup {
+body {
   margin: 0;
-  font: var(--text-body);
-  /* Fill the iPhone sheet; never narrower than 340px in an iPad/Mac popover. */
   min-width: 340px;
-  /* Dynamic viewport height tracks the sheet as it moves between detents. */
   min-height: 100dvh;
-  color: var(--label);
   display: flex;
   flex-direction: column;
+  font: -apple-system-body;
+  color: -apple-system-label;
 }
-
-/* Scrollable content: status, match list, CTA. */
-.content {
+a {
+  color: var(--primary);
+  text-decoration: none;
+}
+main {
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding: 16px 16px 0;
+  gap: 12px;
+  padding: 16px;
 }
-
-/* Status = inset-grouped card: [icon] [title + description]. popup.js sets
-   .status + .match / .empty. */
-.status {
+strong {
+  display: block;
+  font: -apple-system-headline;
+  color: -apple-system-label;
+}
+.card,
+.empty {
+  font: -apple-system-subheadline;
+  color: -apple-system-secondary-label;
+}
+.card {
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 12px 14px;
-  border-radius: var(--radius-card);
-  background: var(--background-grouped-secondary);
-  color: var(--label);
-  margin-bottom: 12px;
-  font: var(--text-subheadline);
+  border-radius: 16px;
+  background: -apple-system-secondary-grouped-background;
 }
-.status-icon {
-  display: block;
-  flex-shrink: 0;
-  color: var(--secondary-label);
-  line-height: 0;
-}
-.status-body {
-  min-width: 0;
-}
-.status strong {
-  display: block;
-  margin-bottom: 2px;
-  font: var(--text-headline);
-}
-.status.match .status-icon {
-  color: var(--system-green);
-}
-/* Empty state (searching, no partners, errors): no card, centered. */
-.status.empty {
+.empty {
   flex: 1;
-  flex-direction: column;
-  justify-content: center;
-  text-align: center;
-  gap: 6px;
-  margin: 0;
-  padding: 16px;
-  background: none;
-  color: var(--secondary-label);
-}
-.status.empty strong {
-  color: var(--label);
-}
-
-/* "Finish setup" notice — a status card that links to the host app. */
-.setup-notice {
-  text-decoration: none;
-}
-
-.cta-btn {
-  margin-bottom: 12px;
-}
-
-/* Match list — inset-grouped rows: [name / points] … [›]. */
-.match-list {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 12px;
-  display: none;
-  flex-direction: column;
-  gap: 4px;
-  max-height: 280px;
-  overflow-y: auto;
-}
-.match-list.visible {
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
 }
-.match-list li {
+#match-list {
+  list-style: none;
   margin: 0;
+  padding: 0;
 }
-.match-list li > a {
-  text-decoration: none;
-  color: inherit;
-  display: block;
-}
-.item {
+#match-list a {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
-  border-radius: var(--radius-card);
+  justify-content: space-between;
+  padding: 10px 0;
+  color: inherit;
 }
-.item:hover {
-  background: var(--fill-quaternary);
+#match-list small {
+  display: block;
+  font: -apple-system-subheadline;
+  color: -apple-system-secondary-label;
 }
-.item-content {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-.item-title {
-  font: var(--text-body);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.item-desc {
-  font: var(--text-subheadline);
-  color: var(--secondary-label);
-}
-.item-actions {
-  flex-shrink: 0;
-  color: var(--tertiary-label);
-}
-
-/* Footer (region, credit, social links) — pinned to the bottom of the popup. */
-.footer {
+footer {
   position: sticky;
   bottom: 0;
   padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+  border-top: 1px solid -apple-system-separator;
   background: Canvas;
-  box-shadow: 0 -1px 0 var(--fill-tertiary);
-}
-.credit {
-  margin: 0;
+  font: -apple-system-footnote;
+  color: -apple-system-secondary-label;
   text-align: center;
-  font: var(--text-footnote);
-  color: var(--secondary-label);
 }
-.credit a {
-  color: var(--primary);
-  text-decoration: none;
+footer p {
+  margin: 0 0 8px;
 }
-.social {
+footer nav {
   display: flex;
   justify-content: center;
   gap: 8px;
-  margin-top: 8px;
-}
-.social .btn {
-  color: var(--secondary-label);
 }

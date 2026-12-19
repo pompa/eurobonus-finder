@@ -9,7 +9,7 @@
   },
   "bannerTitle": {
     "message": "{name} on EuroBonus-kumppani",
-    "description": "Banner/popup title. {name} = shop name."
+    "description": "Popup title. {name} = shop name."
   },
   "earn": {
     "message": "Ansaitse {points} {suffix}",
@@ -37,11 +37,11 @@
   },
   "cta": {
     "message": "Kirjaudu & ansaitse",
-    "description": "Banner/popup button."
+    "description": "EB pill/popup button."
   },
   "activate": {
     "message": "Aktivoi",
-    "description": "Banner button: shop via SAS."
+    "description": "EB pill: shop via SAS."
   },
   "close": {
     "message": "Sulje",
@@ -75,11 +75,11 @@
     "message": "EB-merkki näkyy EuroBonus-kumppaneina toimivien kauppojen vieressä. Vieraile kumppanin sivustolla, niin näytämme, miltä se näyttää.",
     "description": "Tutorial Coachmark."
   },
-  "coachBannerTitle": {
-    "message": "Banneri",
-    "description": "Tutorial Coachmark."
+  "coachPillTitle": {
+    "message": "EB-painike",
+    "description": "Tutorial Coachmark: the EB pill, the blue Activate button above Safari's bar."
   },
-  "coachBannerBody": {
+  "coachPillBody": {
     "message": "Se ilmestyy, kun vierailet aktiivisen kumppanin sivulla. Napauta Aktivoi ja kerää pisteitä ostoksesta.",
     "description": "Tutorial Coachmark."
   },
@@ -93,7 +93,7 @@
   },
   "hintActivate": {
     "message": "Napauta Aktivoi",
-    "description": "Tutorial Hint on the Banner's Activate."
+    "description": "Tutorial Hint on the EB pill."
   },
   "hintShop": {
     "message": "Napauta Osta nyt",
@@ -105,7 +105,7 @@
   },
   "coachCookieCaption": {
     "message": "Hyväksy evästeet tällä sivustolla, jotta ostos rekisteröityy.",
-    "description": "Tutorial Coachmark caption (Banner + SAS)."
+    "description": "Tutorial Coachmark caption (EB pill + SAS)."
   },
   "coachSasTitle": {
     "message": "Aktivoi pisteet",

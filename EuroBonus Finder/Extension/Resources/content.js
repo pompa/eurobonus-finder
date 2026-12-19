@@ -1,939 +1,486 @@
-// The Test page (eurobonus.pompa.se/test-extension, opened by the
-// app's Setup): tell the page whether we run here and with what access; its own
-// script draws the result, and handles the "extension never ran" case (then
-// neither do we). Setup opens it with #ebfSetup, which forces a fresh ping.
-const TEST_PAGE_HOST = "eurobonus.pompa.se";
-// Declared before the IIFE below: it runs synchronously up to its first await.
-
 (async function () {
   const api = globalThis.browser || globalThis.chrome;
-  if (!api || !api.storage) return;
-
-  // Tutorial: the app's Tutorial card opens its Google search with #ebfTutorial.
-  // Capture it synchronously now, before Google's SERP JS can rewrite the URL.
-  const fromTutorialCard = /[#&]ebfTutorial\b/.test(window.location.hash || "");
-  // Setup: the app's verify step opens the Test page with #ebfSetup.
-  const fromSetup = /[#&]ebfSetup\b/.test(window.location.hash || "");
-
-  reportHostPermission(api, fromSetup);
-
   const { t } = EBFeed;
 
-  if (window.location.hostname === TEST_PAGE_HOST) {
-    await markTestPage(api);
-    return;
-  }
-  EBFeed.refreshMarket();
-  const market = await EBFeed.getMarket();
+  const TEST_PAGE_HOST = "eurobonus.pompa.se";
+  const SAS_HOST = "onlineshopping.flysas.com";
+  const SAS_SHOP_BUTTON = "section.info-section div.info-wrapper button.button";
+  const SAS_CONSENT_DIALOG_ID = "cookiescript_injected";
+  const AFFILIATE_PARAMS = ["irclickid", "irgwc", "irpid", "awc", "awinmid", "awinaffid", "at_gd", "tap_a", "tap_s", "tduid", "afsrc"];
+  const AFFILIATE_SOURCES = /impact|awin|adtraction|tradedoubler|cobiro|loyaltykey/;
 
-  // Lives in the page's own sessionStorage, shared with the site — hence the prefix.
-  const SESSION_KEY = "ebfinder.bannerClosed";
-  const ROOT_ID = "ebfinder-root";
-  const DECORATED_ATTR = "data-ebfinder-decorated";
-  const BADGE_CLASS = "ebfinder-badge";
-  const PENDING_KEY_PREFIX = "pendingSasShoppingReturn.";
-  const PENDING_TTL_MS = 60 * 60 * 1000;
+  const PILL_ROOT_ID = "ebfinder-pill-root";
   const COACH_ROOT_ID = "ebfinder-coach-root";
   const HINT_ROOT_ID = "ebfinder-hint-root";
+  const BADGE_CLASS = "ebfinder-badge";
+  const DECORATED_ATTR = "data-ebfinder-decorated";
+  const GOOGLE_VENDOR_LABEL = '[aria-label^="From "],[aria-label^="Från "],[aria-label^="Fra "]';
 
-  const detectedMatches = new Set();
+  const SAFARI_BARS_MINIMIZED_GROWTH = 20;
+  const PILL_RISE_MS = 320;
+  const STYLESHEET_TIMEOUT_MS = 5000;
+  const TUTORIAL_STEP_COUNT = 4;
+  const COACH_GUTTER = 12;
+  const COACH_ARROW_REACH = 18;
+  const COACH_ARROW_INSET = 34;
+  const SPOTLIGHT_PADDING = 6;
+  const SPOTLIGHT_RADIUS = 16;
 
-  if (api.runtime && api.runtime.onMessage) {
-    api.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
-      if (msg && msg.type === "ebfinder-detected") {
-        sendResponse({ matches: Array.from(detectedMatches) });
-      }
-    });
+  const STYLES_URL = api.runtime.getURL("styles.css");
+  const EB_ICON_URL = api.runtime.getURL("images/icon-128.png");
+  const EB_MARK =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M13.1001 16.2001V7.40015H15.9222C16.4548 7.40015 16.8975 7.50072 17.25 7.70186C17.6054 7.89881 17.8703 8.1691 18.0448 8.51272C18.2235 8.85718 18.3126 9.24689 18.3119 9.68186C18.3119 10.0406 18.2543 10.3469 18.1391 10.6008C18.0233 10.8523 17.8685 11.0576 17.675 11.2168C17.4764 11.375 17.2557 11.4899 17.0232 11.5563V11.6417C17.2846 11.6585 17.5354 11.7541 17.7756 11.9284C18.0187 12.1002 18.2165 12.3441 18.3691 12.66C18.5231 12.9743 18.6001 13.3552 18.6001 13.8028C18.6001 14.2579 18.5075 14.6673 18.3224 15.031C18.1381 15.3914 17.8597 15.6763 17.4874 15.8859C17.1158 16.0954 16.6481 16.2001 16.0843 16.2001H13.1001ZM14.4354 14.8676H15.8713C16.3566 14.8676 16.706 14.7574 16.9194 14.5369C17.0239 14.4315 17.1072 14.2997 17.1633 14.1511C17.2194 14.0026 17.2469 13.841 17.2436 13.6783C17.2465 13.4284 17.1894 13.1826 17.0791 12.9696C16.9688 12.7566 16.8098 12.5852 16.6205 12.4752C16.3989 12.3461 16.1542 12.2827 15.9073 12.2904H14.4354V14.8676ZM14.4354 11.1427H15.7568C15.9872 11.1427 16.1945 11.0924 16.3789 10.9918C16.5603 10.9001 16.7143 10.7459 16.8209 10.549C16.9275 10.3522 16.9817 10.1219 16.9766 9.88803C16.9805 9.73009 16.9556 9.57301 16.9034 9.42761C16.8513 9.2822 16.7732 9.15193 16.6746 9.04575C16.4753 8.82533 16.1786 8.71512 15.7844 8.71512H14.4354V11.1427Z"/><path fill-rule="evenodd" d="M5.3999 7.40015V16.2001H10.8999V14.8638H6.92231V12.4627H10.5833V11.1251H6.92231V8.73649H10.8661V7.40015H5.3999Z"/><path fill-rule="evenodd" d="M3.42 3H20.58C21.2218 3 21.8374 3.25496 22.2912 3.7088C22.745 4.16264 23 4.77818 23 5.42V18.18C23 18.8218 22.745 19.4374 22.2912 19.8912C21.8374 20.345 21.2218 20.6 20.58 20.6H3.42C2.77818 20.6 2.16264 20.345 1.7088 19.8912C1.25496 19.4374 1 18.8218 1 18.18V5.42C1 4.77818 1.25496 4.16264 1.7088 3.7088C2.16264 3.25496 2.77818 3 3.42 3ZM3.42 4.65C3.21578 4.65 3.01993 4.73112 2.87553 4.87553C2.73112 5.01993 2.65 5.21578 2.65 5.42V18.18C2.65 18.3842 2.73112 18.5801 2.87553 18.7245C3.01993 18.8689 3.21578 18.95 3.42 18.95H20.58C20.7842 18.95 20.9801 18.8689 21.1245 18.7245C21.2689 18.5801 21.35 18.3842 21.35 18.18V5.42C21.35 5.21578 21.2689 5.01993 21.1245 4.87553C20.9801 4.73112 20.7842 4.65 20.58 4.65H3.42Z"/></svg>';
+
+  const openedByTutorialCard = /[#&]ebfTutorial\b/.test(location.hash);
+  const openedBySetup = /[#&]ebfSetup\b/.test(location.hash);
+
+  const sendToBackground = (message) => api.runtime.sendMessage(message).catch(() => undefined);
+  const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  sendToBackground({ type: "report-permissions", origin: location.origin, force: openedBySetup });
+
+  if (location.hostname === TEST_PAGE_HOST) {
+    const grants = await sendToBackground({ type: "get-permissions" });
+    document.documentElement.dataset.ebfinderAccess = grants && grants.hasAllUrls ? "all" : "partial";
+    return;
   }
 
-  const normalizeUrl = (urlStr) => {
-    if (!urlStr) return "";
-    try {
-      const url = new URL(urlStr);
-      return (url.hostname + url.pathname)
-        .toLowerCase()
-        .trim()
-        .replace(/^www\./, "")
-        .replace(/\/$/, "");
-    } catch (e) {
-      return urlStr
-        .toLowerCase()
-        .trim()
-        .replace(/^https?:\/\//, "")
-        .replace(/^www\./, "")
-        .replace(/\/$/, "");
-    }
+  const market = await EBFeed.getMarket();
+  const shops = await EBFeed.loadFeed(market);
+  if (!shops) return;
+
+  const earnText = (shop) =>
+    t("earn", { points: t("points", { count: EBFeed.effectivePoints(shop) }), suffix: EBFeed.suffix(shop, market) });
+
+  const visitPartner = (host) => {
+    location.href = `https://${host}`;
   };
 
-  const cleanHost = (s) =>
-    (s || "")
-      .toString()
-      .trim()
-      .toLowerCase()
-      .replace(/^https?:\/\//, "")
-      .split("/")[0];
-
-  const storePendingReturn = (originalUrl, shopUuid) => {
-    try {
-      return api.storage.local.set({
-        [`${PENDING_KEY_PREFIX}${shopUuid}`]: {
-          originalUrl,
-          timestamp: Date.now(),
-        },
-      });
-    } catch (e) {
-      return Promise.resolve();
-    }
-  };
-
-  const looksLikePostSasLanding = (url) => {
-    try {
-      const u = new URL(url);
-      const p = u.searchParams;
-      if (p.has("irclickid") || p.has("irgwc") || p.has("irpid")) return true;
-      if (p.has("awc") || p.has("awinmid") || p.has("awinaffid")) return true;
-      if (p.has("at_gd") || p.has("tap_a") || p.has("tap_s")) return true;
-      if (p.has("tduid")) return true;
-      if (p.has("afsrc")) return true;
-      const utmSource = (p.get("utm_source") || "").toLowerCase();
-      if (
-        /impact|awin|adtraction|tradedoubler|cobiro|loyaltykey/.test(utmSource)
-      ) {
-        return true;
-      }
-      const utmCampaign = (p.get("utm_campaign") || "").toLowerCase();
-      if (
-        utmCampaign.includes("sas") &&
-        utmCampaign.includes("onlineshopping")
-      ) {
-        return true;
-      }
-      return false;
-    } catch (e) {
-      return false;
-    }
-  };
-
-  const buildReturnUrl = (originalUrl, sasLandingUrl) => {
-    try {
-      const original = new URL(originalUrl);
-      const sas = new URL(sasLandingUrl);
-      for (const [key, value] of sas.searchParams) {
-        original.searchParams.set(key, value);
-      }
-      return original.toString();
-    } catch (e) {
-      return originalUrl;
-    }
-  };
-
-  const handlePendingReturn = async (matchedId) => {
-    const key = `${PENDING_KEY_PREFIX}${matchedId}`;
-    let stored;
-    try {
-      stored = await api.storage.local.get([key]);
-    } catch (e) {
-      return false;
-    }
-    const pending = stored[key];
-    if (!pending) return false;
-
-    if (Date.now() - pending.timestamp > PENDING_TTL_MS) {
-      try {
-        await api.storage.local.remove([key]);
-      } catch (e) {}
-      return false;
-    }
-
-    const currentUrl = window.location.href;
-    if (!looksLikePostSasLanding(currentUrl)) return false;
-
-    // Landed on the origin itself: nothing to replace, but it is a return.
-    if (normalizeUrl(currentUrl) === normalizeUrl(pending.originalUrl)) {
-      try {
-        await api.storage.local.remove([key]);
-      } catch (e) {}
-      await stampTutorial("returned");
-      return false;
-    }
-
-    const returnUrl = buildReturnUrl(pending.originalUrl, currentUrl);
-    try {
-      await api.storage.local.remove([key]);
-    } catch (e) {}
-    // The done dialog shows on the page we replace to (see showDoneDialog).
-    await stampTutorial("returned");
-    location.replace(returnUrl);
-    return true;
-  };
-
-  // Button material: "flat" (HIG fills) or "glass" (Liquid Glass) — a class on
-  // each surface, see styles.css.
-  const BUTTON_STYLE = "flat";
-
-  // Shadow-DOM surfaces (banner, coachmark) pull styles.css (tokens, primitives,
-  // banner + coachmark) — NOT the popup stylesheet — so host pages
-  // only download the CSS the injected UI actually uses.
-  const SHADOW_STYLESHEETS = ["styles.css"];
-  const attachShadowStyles = (shadow) => {
-    for (const href of SHADOW_STYLESHEETS) {
-      const link = document.createElement("link");
-      link.rel = "stylesheet";
-      link.href = api.runtime.getURL(href);
-      shadow.appendChild(link);
-    }
-  };
-
-  const buildBanner = (key, shopList) => {
-    const data = shopList[key];
-    if (!data) return null;
-
-    const root = document.createElement("div");
-    root.id = ROOT_ID;
-
-    const shadow = root.attachShadow({ mode: "open" });
-    attachShadowStyles(shadow);
-
-    const container = document.createElement("div");
-    container.className = `banner ${BUTTON_STYLE}`;
-
-    // Campaign: strike the regular points, then the campaign points in red.
-    const campaign = !!(data.campaign && data.campaignPoints);
-    const oldPoints = campaign
-      ? `<s class="points-old">${EBFeed.formatPoints(data.points)}</s> `
-      : "";
-    const pointsSpan = `${oldPoints}<span class="points-highlight${campaign ? " is-campaign" : ""}">${t("points", { count: EBFeed.effectivePoints(data) })}</span>`;
-    const desc = t("earn", {
-      points: pointsSpan,
-      suffix: EBFeed.suffix(data, market),
-    });
-
-    container.innerHTML = `
-      <button class="btn btn-icon btn-sm btn-ghost tap banner-close" type="button" aria-label="${t("close")}">${XMARK}</button>
-      <span class="eb-glyph">${ebIcon(40)}</span>
-      <div class="banner-body">
-        <div class="banner-title">${data.name || ""}</div>
-        <div class="banner-desc">${desc}</div>
-      </div>
-      <a href="${data.url}" class="btn btn-primary btn-sm tap cta-btn">${t("activate")}</a>`;
-    shadow.appendChild(container);
-
-    // Same tab, so the SAS Shopping return lands back here. Persist first: a
-    // storage write racing the unload could be lost.
-    const ctaLink = shadow.querySelector(".cta-btn");
-    if (ctaLink) {
-      ctaLink.addEventListener("click", async (e) => {
-        e.preventDefault();
-        removeHint();
-        await Promise.all([
-          storePendingReturn(window.location.href, key),
-          stampTutorial("activateTapped"),
-        ]);
-        window.location.href = data.url;
-      });
-    }
-
-    const closeBtn = shadow.querySelector(".banner-close");
-    if (closeBtn) {
-      closeBtn.addEventListener("click", () => {
-        removeHint();
-        // Fade out, then tear down once the transition finishes.
-        container.classList.remove("is-visible");
-        let done = false;
-        const cleanup = () => {
-          if (done) return;
-          done = true;
-          root.remove();
-          document.documentElement.style.marginTop = "";
-          document
-            .querySelectorAll('[data-ebfinder-pushed="true"]')
-            .forEach((el) => {
-              el.style.top = el.dataset.ebfinderPrevTop || "";
-            });
-        };
-        container.addEventListener("transitionend", cleanup, { once: true });
-        setTimeout(cleanup, 450); // fallback if transitionend never fires
-        try {
-          sessionStorage.setItem(SESSION_KEY, "true");
-        } catch (e) {}
-      });
-    }
-    return root;
-  };
-
-  const showTopBanner = (key, shopList) => {
-    if (document.getElementById(ROOT_ID)) return;
-    const banner = buildBanner(key, shopList);
-    if (!banner) return;
-    document.documentElement.prepend(banner);
-
-    const bannerEl = banner.shadowRoot.querySelector(".banner");
-    if (!bannerEl) return;
-
-    document.querySelectorAll("*").forEach((el) => {
-      if (el.id === ROOT_ID) return;
-      const s = window.getComputedStyle(el);
-      if (s.position === "fixed" && s.top === "0px") {
-        el.dataset.ebfinderPrevTop = el.style.top || "";
-        el.dataset.ebfinderPushed = "true";
-      }
-    });
-
-    const syncOffset = () => {
-      const h = bannerEl.offsetHeight;
-      if (h <= 0) return;
-      document.documentElement.style.setProperty(
-        "margin-top",
-        `${h}px`,
-        "important",
-      );
-      document
-        .querySelectorAll('[data-ebfinder-pushed="true"]')
-        .forEach((el) => {
-          el.style.setProperty("top", `${h}px`, "important");
-        });
-    };
-
-    syncOffset();
-    new ResizeObserver(syncOffset).observe(bannerEl);
-
-    // Double rAF: let the initial opacity:0 paint before flipping to visible so
-    // the opacity transition actually runs (fades the banner in).
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => bannerEl.classList.add("is-visible"));
-    });
-  };
-
-  // Button glyphs — the standard Unicode characters (xmark / checkmark /
-  // arrow.forward) in the system font, with our own SVG as backup when the
-  // font has no glyph for them (detected against the .notdef width once).
-  const GLYPH_FONT = "17px -apple-system, system-ui, sans-serif";
-  const hasGlyph = (char) => {
-    try {
-      const ctx = document.createElement("canvas").getContext("2d");
-      ctx.font = GLYPH_FONT;
-      return ctx.measureText(char).width !== ctx.measureText("\ue000").width;
-    } catch (e) {
-      return false;
-    }
-  };
-  const glyph = (char, svg) =>
-    hasGlyph(char)
-      ? `<span class="glyph" aria-hidden="true">${char}</span>`
-      : `<span class="glyph" aria-hidden="true">${svg}</span>`;
-  const XMARK = glyph(
-    "\u00d7",
-    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>',
-  );
-  const CHECKMARK = glyph(
-    "\u2713",
-    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.5l3.5 3.5 7.5-8"/></svg>',
-  );
-  const ARROW_FORWARD = glyph(
-    "\u2192",
-    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg>',
-  );
-
-  // EB icon — the extension's own app icon PNG (flat artwork, reads well
-  // small). One 128px asset serves the badge, banner and coachmark; the
-  // manifest lists images/ as web-accessible so host pages may load it.
-  const EB_ICON_URL = api.runtime.getURL("images/icon-128.png");
-  const ebIcon = (size) =>
-    `<img src="${EB_ICON_URL}" alt="" width="${size}" height="${size}" draggable="false" style="display:block;width:${size}px;height:${size}px">`;
-
-  // The badge lives in Google's DOM (no shadow root): inline !important keeps
-  // host-page CSS from disturbing its box. The span keeps an 18px layout box
-  // so Google's rows don't reflow; the 20px icon is absolutely centred on it
-  // and simply overflows.
-  const BADGE_STYLE = [
-    "display:inline-block !important",
-    "width:18px !important",
-    "height:18px !important",
-    "overflow:visible !important",
-    "vertical-align:middle !important",
-    "background:transparent !important",
-    "margin:0 0 0 6px !important",
-    "padding:0 !important",
-    "border:0 !important",
-    "line-height:0 !important",
-    "cursor:pointer !important",
-    "user-select:none !important",
-    "position:relative !important",
-    "z-index:2147483646 !important",
-    "opacity:1 !important",
-  ].join(";");
-  const BADGE_IMG_STYLE =
-    "position:absolute !important;top:50% !important;left:50% !important;translate:-50% -50% !important;" +
-    "display:block !important;width:20px !important;height:20px !important;max-width:none !important;border-radius:4px !important";
-
-  const injectBadge = (target, matchedKey, shopList) => {
-    const entry = shopList[matchedKey];
-    if (!target || !target.parentNode) return;
-    if (target.classList && target.classList.contains(BADGE_CLASS)) return;
-    const next = target.nextElementSibling;
-    if (next && next.classList && next.classList.contains(BADGE_CLASS)) return;
-
-    const badge = document.createElement("span");
-    badge.className = BADGE_CLASS;
-    badge.dataset.ebHost = EBFeed.hostOfKey(matchedKey);
-    badge.innerHTML = ebIcon(20);
-    badge.firstChild.style.cssText = BADGE_IMG_STYLE;
-    badge.title = t("badgeTitle", {
-      name: entry.name,
-      points: t("points", { count: EBFeed.effectivePoints(entry) }),
-      suffix: EBFeed.suffix(entry, market),
-    });
-    badge.setAttribute("role", "link");
-    badge.setAttribute("aria-label", t("badgeAria"));
-    badge.setAttribute("tabindex", "0");
-    badge.style.cssText = BADGE_STYLE;
-
-    // To the partner site (same tab), where the Banner takes over.
-    const activate = async (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      if (typeof e.stopImmediatePropagation === "function")
-        e.stopImmediatePropagation();
-      removeHint();
-      await stampTutorial("badgeTapped");
-      visitPartner(badge.dataset.ebHost);
-    };
-
-    const swallow = (e) => {
-      e.stopPropagation();
-      if (typeof e.stopImmediatePropagation === "function")
-        e.stopImmediatePropagation();
-    };
-
-    badge.addEventListener("click", activate);
-    badge.addEventListener("mousedown", swallow);
-    badge.addEventListener("pointerdown", swallow);
-    badge.addEventListener("touchstart", swallow, { passive: true });
-    badge.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") activate(e);
-    });
-
-    target.parentNode.insertBefore(badge, target.nextSibling);
-  };
-
-  const matchVendorString = (raw, shopList) => {
-    if (!raw) return null;
-    const trimmed = raw.trim().toLowerCase();
-    let key = EBFeed.matchKey(`https://${trimmed}/`, shopList);
-    if (key) return key;
-    if (!trimmed.includes(".")) {
-      // Market codes double as their country TLDs (.se, .no, .dk, .fi).
-      for (const tld of [`.${market}`, ".com"]) {
-        key = EBFeed.matchKey(`https://${trimmed}${tld}/`, shopList);
-        if (key) return key;
-      }
-    }
-    return null;
-  };
-
-  const ariaVendorSelector =
-    '[aria-label^="From "],[aria-label^="Från "],[aria-label^="Fra "]';
-
-  const decorateGooglePartners = (shopList) => {
-    // Primary signal: Google's `data-dtld` ("displayed top-level domain") attribute,
-    // present on both shopping card containers and the URL chip in organic results.
-    const dtldElements = document.querySelectorAll(
-      `[data-dtld]:not([${DECORATED_ATTR}])`,
-    );
-    for (const el of dtldElements) {
-      el.setAttribute(DECORATED_ATTR, "1");
-      const domain = el.getAttribute("data-dtld");
-      if (!domain) continue;
-      const matchedKey = matchVendorString(domain, shopList);
-      if (!matchedKey) continue;
-      detectedMatches.add(matchedKey);
-      // Prefer the visible vendor-name display inside the card (aria-label="From X")
-      const vendorEl = el.querySelector(ariaVendorSelector);
-      const target = vendorEl && el.contains(vendorEl) ? vendorEl : el;
-      injectBadge(target, matchedKey, shopList);
-    }
-
-    // Fallback: aria-label="From X" elements outside of any [data-dtld] container
-    // (e.g. variant cards, alternate Shopping layouts).
-    const ariaElements = document.querySelectorAll(
-      `${ariaVendorSelector}:not([${DECORATED_ATTR}])`,
-    );
-    for (const el of ariaElements) {
-      el.setAttribute(DECORATED_ATTR, "1");
-      const label = el.getAttribute("aria-label") || "";
-      const m = label.match(/^(?:From|Från|Fra)\s+(.+?)$/i);
-      if (!m) continue;
-      const matchedKey = matchVendorString(m[1], shopList);
-      if (!matchedKey) continue;
-      detectedMatches.add(matchedKey);
-      injectBadge(el, matchedKey, shopList);
-    }
-  };
-
-  // ===========================================================================
-  // TUTORIAL — coaches, in order: the Badge (Google), the Banner (partner
-  // site), the Shop button (SAS Online Shopping), then a done dialog back on
-  // the partner site. Progress is one `tutorial` object of stamps (see
-  // background.js); a step is stamped by the real tap, never by closing a
-  // Coachmark — closing swaps it for a Hint pointing at the thing to tap.
-  // Tutorial mode is on until `finished` or `dismissed`.
-  // ===========================================================================
-
-  // Applies a pending Reset from the app first (capped: native messaging can be
-  // slow), so a fresh start isn't coached from stale progress.
   const getTutorial = async () => {
-    try {
-      await Promise.race([
-        api.runtime.sendMessage({ type: "sync-reset" }),
-        new Promise((resolve) => setTimeout(resolve, 1000)),
-      ]);
-      const r = await api.storage.local.get(["tutorial"]);
-      return r.tutorial || {};
-    } catch (e) {
-      return {};
-    }
+    await Promise.race([sendToBackground({ type: "sync-reset" }), delay(1000)]);
+    const { tutorial = {} } = await api.storage.local.get(["tutorial"]).catch(() => ({}));
+    return { ...tutorial, active: !(tutorial.finished || tutorial.dismissed) };
   };
-  const tutorialActive = (tutorial) => !(tutorial.finished || tutorial.dismissed);
+  const stampTutorial = (step) => sendToBackground({ type: "stamp-tutorial", step });
 
-  const stampTutorial = async (step) => {
-    // ponytail: always logs; gate on a dev build once the extension has a build step (Vite).
-    console.info(`[EuroBonus Finder] tutorial: ${step}`);
-    try {
-      await api.runtime.sendMessage({ type: "stamp-tutorial", step });
-    } catch (e) {}
+  const createShadowSurface = (id) => {
+    const root = document.createElement("div");
+    root.id = id;
+    const shadow = root.attachShadow({ mode: "open" });
+    const stylesheet = document.createElement("link");
+    stylesheet.rel = "stylesheet";
+    stylesheet.href = STYLES_URL;
+    const styled = new Promise((resolve) => {
+      stylesheet.addEventListener("load", () => resolve(true), { once: true });
+      stylesheet.addEventListener("error", () => resolve(false), { once: true });
+      setTimeout(() => resolve(false), STYLESHEET_TIMEOUT_MS);
+    });
+    shadow.appendChild(stylesheet);
+    document.documentElement.appendChild(root);
+    return { root, shadow, styled };
   };
 
-  // Calls onFound once `find()` returns something: now, or on the first DOM
-  // mutation where it does (Google and SAS both hydrate async). No polling; one
-  // observer, gone when found or after limitMs.
-  const waitFor = (find, onFound, limitMs = 10000) => {
+  const whenFound = (find, onFound, limitMs) => {
     const found = find();
     if (found) return onFound(found);
-    let timer;
     const observer = new MutationObserver(() => {
       const el = find();
       if (!el) return;
       observer.disconnect();
-      clearTimeout(timer);
       onFound(el);
     });
     observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true });
-    timer = setTimeout(() => observer.disconnect(), limitMs);
+    setTimeout(() => observer.disconnect(), limitMs);
   };
 
-  // A known EuroBonus-partner origin to fall back to when results show no badge.
-  const partnerHostFromShops = (shopList) => {
-    const prefer = [
-      "webhallen.com",
-      `komplett.${market}`,
-      `proshop.${market}`,
-    ];
-    for (const h of prefer) if (shopList[h]) return cleanHost(h);
-    const first = Object.keys(shopList)[0];
-    return first ? cleanHost(first) : null;
+  const viewportCenterAnchor = () => new DOMRect(innerWidth / 2, 72, 0, 0);
+
+  const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
+
+  const spotlightPath = (rect) => {
+    const x1 = rect.left - SPOTLIGHT_PADDING;
+    const y1 = rect.top - SPOTLIGHT_PADDING;
+    const x2 = rect.right + SPOTLIGHT_PADDING;
+    const y2 = rect.bottom + SPOTLIGHT_PADDING;
+    const r = Math.min(SPOTLIGHT_RADIUS, (x2 - x1) / 2, (y2 - y1) / 2);
+    const arc = `A${r} ${r} 0 0 1`;
+    return (
+      `path(evenodd, "M0 0H${innerWidth}V${innerHeight}H0Z` +
+      `M${x1 + r} ${y1}H${x2 - r}${arc} ${x2} ${y1 + r}V${y2 - r}${arc} ${x2 - r} ${y2}` +
+      `H${x1 + r}${arc} ${x1} ${y2 - r}V${y1 + r}${arc} ${x1 + r} ${y1}Z")`
+    );
   };
 
-  const TUTORIAL_STEP_COUNT = 4;
+  const anchorCard = ({ card, arrow, overlay, getRect }) => {
+    const rect = getRect();
+    const width = card.offsetWidth;
+    const height = card.offsetHeight;
+    const gap = COACH_ARROW_REACH + (rect.width ? SPOTLIGHT_PADDING : 0);
+    const fitsBelow = rect.bottom + gap + height <= innerHeight - COACH_GUTTER;
+    const fitsAbove = rect.top - gap - height > COACH_GUTTER;
+    const above = !fitsBelow && fitsAbove;
+    const centerX = rect.left + rect.width / 2;
+    const left = clamp(centerX - width / 2, COACH_GUTTER, innerWidth - width - COACH_GUTTER);
+    card.dataset.placement = above ? "top" : "bottom";
+    card.style.left = `${Math.round(left)}px`;
+    card.style.top = `${Math.round(above ? rect.top - gap - height : rect.bottom + gap)}px`;
+    arrow.style.left = `${Math.round(clamp(centerX - left, COACH_ARROW_INSET, width - COACH_ARROW_INSET))}px`;
+    if (overlay) overlay.style.clipPath = rect.width ? spotlightPath(rect) : "none";
+  };
 
-  // Anchor for the unanchored Coachmarks (no-Badge, done): whole page blurred.
-  const centerRect = () => ({
-    left: window.innerWidth / 2,
-    top: 72,
-    right: window.innerWidth / 2,
-    bottom: 72,
-    width: 0,
-    height: 0,
-  });
-
-  // Coachmark: an anchored popover for the Tutorial on a blurred overlay with a
-  // rounded spotlight cut around the anchor. Own Shadow DOM (like the banner) so
-  // host-page CSS can't reach it; position + spotlight track a live getRect().
-  // Self-guards on COACH_ROOT_ID so the Google MutationObserver can't duplicate it.
-  // `hint`: the same card stripped to one line — no overlay, glyph, title,
-  // close or footer — that points at the thing the user should tap next.
-  const createCoachmark = ({
-    getRect,
-    step,
-    title,
-    body,
-    caption,
-    ctaLabel,
-    onCta,
-    onClose,
-    showGlyph,
-    hideSkip,
-    hint,
-  }) => {
-    const rootId = hint ? HINT_ROOT_ID : COACH_ROOT_ID;
+  const showAnchoredCard = ({ rootId, getRect, html, dimPage }) => {
     if (document.getElementById(rootId)) return null;
-
-    const root = document.createElement("div");
-    root.id = rootId;
-    const shadow = root.attachShadow({ mode: "open" });
-    attachShadowStyles(shadow);
-
-    const overlay = document.createElement("div");
-    overlay.className = "coach-overlay";
-    if (!hint) shadow.appendChild(overlay);
-
+    const { root, shadow } = createShadowSurface(rootId);
+    const overlay = dimPage ? document.createElement("div") : null;
+    if (overlay) {
+      overlay.className = "coach-overlay";
+      shadow.appendChild(overlay);
+    }
     const card = document.createElement("div");
-    card.className = `coach-card ${BUTTON_STYLE}${hint ? " coach-hint" : ""}`;
-    const glyph = showGlyph ? `<span class="eb-glyph coach-glyph">${ebIcon(56)}</span>` : "";
-    const dots = Array.from({ length: TUTORIAL_STEP_COUNT }, (_, i) => {
-      const cls = i + 1 === step ? "is-active" : i + 1 < step ? "is-done" : "";
-      return `<i class="${cls}"></i>`;
-    }).join("");
-    card.innerHTML = hint
-      ? `<span class="coach-arrow"></span><p class="coach-body">${body}</p>`
-      : `
-      <span class="coach-arrow"></span>
-      <button class="btn btn-icon btn-sm btn-secondary tap coach-close" type="button" aria-label="${t("close")}">${XMARK}</button>
-      ${glyph}
-      <p class="coach-title">${title}</p>
-      <p class="coach-body">${body}</p>
-      ${caption ? `<p class="coach-caption">${caption}</p>` : ""}
-      <div class="coach-footer">
-        <span class="coach-dots" aria-hidden="true">${dots}</span>
-        ${hideSkip ? "" : `<button class="btn btn-ghost coach-skip" type="button">${t("coachSkip")}</button>`}
-        <button class="btn btn-primary coach-cta" type="button">${ctaLabel}</button>
-      </div>`;
+    card.className = dimPage ? "coach-card" : "coach-card coach-hint";
+    card.innerHTML = `<span class="coach-arrow"></span>${html}`;
     shadow.appendChild(card);
+    const parts = { card, overlay, arrow: card.firstChild, getRect };
 
-    const arrow = card.querySelector(".coach-arrow");
-
-    const reposition = () => {
-      const rect = getRect();
-      if (!rect) return;
-      const m = 12; // matches --gutter in styles.css
-      // Layout size (offset*), not getBoundingClientRect(): the hidden card is
-      // scaled 0.95, which would skew centring by a few px.
-      const cw = card.offsetWidth || 300;
-      const ch = card.offsetHeight || 120;
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-
-      // Spotlight = anchor + padding; the card sits off the spotlight's edge
-      // with room for the arrow tip (a rotated 14px square protrudes ~10px)
-      // plus a visible gap, so nothing touches.
-      const pad = rect.width ? 6 : 0;
-      const gap = pad + 10 + 8;
-
-      // Prefer below the anchor; flip above only if it would overflow the bottom.
-      let placement = "bottom";
-      let top = rect.bottom + gap;
-      if (top + ch > vh - m && rect.top - gap - ch > m) {
-        placement = "top";
-        top = rect.top - gap - ch;
-      }
-      // Center on the anchor, clamped to the viewport. The arrow's centre
-      // tracks the anchor's centre (CSS translates it by -50%), kept clear of
-      // the card's 24px rounded corners.
-      const cx = rect.left + rect.width / 2;
-      const left = Math.max(m, Math.min(cx - cw / 2, vw - cw - m));
-      card.dataset.placement = placement;
-      card.style.left = `${Math.round(left)}px`;
-      card.style.top = `${Math.round(top)}px`;
-      const inset = hint ? 20 : 34; // corner radius + arrow half-diagonal
-      arrow.style.left = `${Math.round(Math.max(inset, Math.min(cx - left, cw - inset)))}px`;
-      if (hint) return;
-
-      // Spotlight: an evenodd path punches a rounded, padded hole around the
-      // anchor (a zero-size rect = no hole, the whole page blurs).
-      const x1 = rect.left - pad, y1 = rect.top - pad;
-      const x2 = rect.right + pad, y2 = rect.bottom + pad;
-      const r = Math.min(10, (x2 - x1) / 2, (y2 - y1) / 2);
-      const arc = `A${r} ${r} 0 0 1`;
-      overlay.style.clipPath =
-        `path(evenodd, "M0 0H${vw}V${vh}H0Z` +
-        `M${x1 + r} ${y1}H${x2 - r}${arc} ${x2} ${y1 + r}V${y2 - r}${arc} ${x2 - r} ${y2}` +
-        `H${x1 + r}${arc} ${x1} ${y2 - r}V${y1 + r}${arc} ${x1 + r} ${y1}Z")`;
+    let frame = 0;
+    const reanchor = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => anchorCard(parts));
     };
+    const cardResize = new ResizeObserver(reanchor);
+    cardResize.observe(card);
+    addEventListener("scroll", reanchor, true);
+    addEventListener("resize", reanchor);
 
-    let raf = 0;
-    const schedule = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(reposition);
+    const setVisible = (visible) => {
+      card.classList.toggle("is-visible", visible);
+      if (overlay) overlay.classList.toggle("is-visible", visible);
     };
-
-    document.documentElement.appendChild(root);
-
-    let ro;
-    const remove = () => {
-      window.removeEventListener("scroll", schedule, true);
-      window.removeEventListener("resize", schedule);
-      if (ro) ro.disconnect();
-      cancelAnimationFrame(raf);
-      // Fade out, then tear down once the transition finishes.
-      overlay.classList.remove("is-visible");
-      card.classList.remove("is-visible");
-      let done = false;
-      const cleanup = () => {
-        if (done) return;
-        done = true;
-        root.remove();
-      };
-      card.addEventListener("transitionend", cleanup, { once: true });
-      setTimeout(cleanup, 400);
-    };
-
-    if (!hint) {
-      card.querySelector(".coach-cta").addEventListener("click", async () => {
-        try {
-          if (onCta) await onCta();
-        } finally {
-          remove();
-        }
-      });
-      card.querySelector(".coach-close").addEventListener("click", () => {
-        remove();
-        if (onClose) onClose();
-      });
-      const skip = card.querySelector(".coach-skip");
-      if (skip)
-        skip.addEventListener("click", () => {
-          remove();
-          stampTutorial("dismissed");
-        });
-    }
-
-    window.addEventListener("scroll", schedule, true);
-    window.addEventListener("resize", schedule);
-    if (typeof ResizeObserver === "function") {
-      ro = new ResizeObserver(schedule);
-      ro.observe(card);
-    }
-
-    // Measure once laid out (rect is valid even at opacity:0), then fade in.
     requestAnimationFrame(() => {
-      reposition();
-      requestAnimationFrame(() => {
-        overlay.classList.add("is-visible");
-        card.classList.add("is-visible");
-      });
+      anchorCard(parts);
+      requestAnimationFrame(() => setVisible(true));
     });
 
-    return { remove };
+    const remove = async () => {
+      root.removeAttribute("id");
+      removeEventListener("scroll", reanchor, true);
+      removeEventListener("resize", reanchor);
+      cardResize.disconnect();
+      cancelAnimationFrame(frame);
+      setVisible(false);
+      await delay(320);
+      root.remove();
+    };
+    return { card, remove };
   };
 
-  // One Hint at a time; the tap it asks for (or the banner closing) removes it.
   let currentHint = null;
-  const showHint = (getRect, text) => {
-    removeHint();
-    currentHint = createCoachmark({ hint: true, getRect, body: text });
-  };
   const removeHint = () => {
     if (currentHint) currentHint.remove();
     currentHint = null;
   };
-
-  // Visit the partner in the same tab so the Banner (and its Coachmark) appear
-  // on the page we land on.
-  const visitPartner = (host) => {
-    if (host) window.location.href = "https://" + cleanHost(host);
+  const showHint = (getRect, text) => {
+    removeHint();
+    currentHint = showAnchoredCard({ rootId: HINT_ROOT_ID, getRect, html: `<p>${text}</p>` });
   };
 
-  // Step 1: the Badge. Closing points a Hint at it; tapping it stamps `badgeTapped`.
-  const showBadgeCoachmark = (badge) => {
-    const icon = badge.firstElementChild || badge;
-    const getRect = () => icon.getBoundingClientRect();
-    const hint = () => showHint(getRect, t("hintBadge"));
-    createCoachmark({
+  const showCoachmark = ({ getRect, step, title, body, caption, ctaLabel, onCta, onClose, onSkip, withIcon, canSkip = true }) => {
+    const dots = Array.from({ length: TUTORIAL_STEP_COUNT }, (_, i) => {
+      const state = i + 1 === step ? "is-active" : i + 1 < step ? "is-done" : "";
+      return `<i class="${state}"></i>`;
+    }).join("");
+    const coachmark = showAnchoredCard({
+      rootId: COACH_ROOT_ID,
       getRect,
-      step: 1,
-      title: t("coachSearchTitle"),
-      body: t("coachSearchBody"),
-      ctaLabel: t("coachGotIt"),
-      showGlyph: true,
-      onCta: hint,
-      onClose: hint,
+      dimPage: true,
+      html: `
+        <button class="btn btn-icon btn-secondary coach-close" type="button" aria-label="${t("close")}">×</button>
+        ${withIcon ? `<img class="eb-icon" src="${EB_ICON_URL}" alt="" width="56" height="56">` : ""}
+        <p class="coach-title">${title}</p>
+        <p>${body}</p>
+        ${caption ? `<p class="coach-caption">${caption}</p>` : ""}
+        <div class="coach-footer">
+          <span class="coach-dots" aria-hidden="true">${dots}</span>
+          ${canSkip ? `<button class="btn btn-ghost coach-skip" type="button">${t("coachSkip")}</button>` : ""}
+          <button class="btn btn-primary coach-cta" type="button">${ctaLabel}</button>
+        </div>`,
     });
-    // inline: "center" also centers it inside Google's horizontal product carousel.
-    badge.scrollIntoView({ block: "center", inline: "center", behavior: "smooth" });
+    if (!coachmark) return false;
+    const onTap = (selector, action) => {
+      const button = coachmark.card.querySelector(selector);
+      if (!button) return;
+      button.addEventListener("click", async () => {
+        if (action) await action();
+        coachmark.remove();
+      });
+    };
+    onTap(".coach-cta", onCta);
+    onTap(".coach-close", onClose);
+    onTap(".coach-skip", async () => {
+      if (onSkip) onSkip();
+      await stampTutorial("dismissed");
+    });
+    return true;
   };
 
-  // No Badge showed up on the Tutorial card's search: point at a known partner
-  // instead. Stamps nothing — the user still hasn't tapped a Badge.
-  const showNoBadgeCoachmark = (shopList) => {
-    const host = partnerHostFromShops(shopList);
-    createCoachmark({
-      getRect: centerRect,
+  const showCoachmarkThenHint = ({ getRect, hintText, ...coachmark }) => {
+    const hint = () => showHint(getRect, hintText);
+    return showCoachmark({ getRect, ctaLabel: t("coachGotIt"), onCta: hint, onClose: hint, ...coachmark });
+  };
+
+  const activate = async (shopKey, shop) => {
+    removeHint();
+    await Promise.all([EBFeed.storePendingReturn(shopKey, location.href), stampTutorial("activateTapped")]);
+    location.href = shop.url;
+  };
+
+  const showPill = async (shopKey, shop) => {
+    if (document.getElementById(PILL_ROOT_ID)) return null;
+    const { root, shadow, styled } = createShadowSurface(PILL_ROOT_ID);
+    if (!(await styled) || !root.isConnected) {
+      root.remove();
+      return null;
+    }
+
+    const pill = document.createElement("a");
+    pill.className = "eb-pill";
+    pill.popover = "manual";
+    pill.href = shop.url;
+    pill.setAttribute("aria-label", `${t("activate")}: ${shop.name}. ${earnText(shop)}`);
+    pill.innerHTML = `${EB_MARK}<span>${t("activate")}</span>`;
+    pill.addEventListener("click", (e) => {
+      e.preventDefault();
+      activate(shopKey, shop);
+    });
+
+    const smallViewport = document.createElement("div");
+    smallViewport.className = "small-viewport-probe";
+    shadow.append(pill, smallViewport);
+    pill.showPopover();
+
+    let heightWithBarsShown = Infinity;
+    const hideWithSafariBars = () => {
+      pill.classList.toggle("is-minimized", innerHeight > heightWithBarsShown + SAFARI_BARS_MINIMIZED_GROWTH);
+    };
+    const measureSmallViewport = () => {
+      heightWithBarsShown = smallViewport.offsetHeight;
+      hideWithSafariBars();
+    };
+    measureSmallViewport();
+    addEventListener("scroll", hideWithSafariBars, { passive: true });
+    addEventListener("resize", measureSmallViewport, { passive: true });
+    return pill;
+  };
+
+  const coachPill = async (pill) => {
+    const unpin = () => pill.classList.remove("is-pinned");
+    pill.classList.add("is-pinned");
+    await delay(PILL_RISE_MS);
+    const coached = showCoachmarkThenHint({
+      onSkip: unpin,
+      getRect: () => pill.getBoundingClientRect(),
+      hintText: t("hintActivate"),
+      step: 2,
+      title: t("coachPillTitle"),
+      body: t("coachPillBody"),
+      caption: t("coachCookieCaption"),
+    });
+    if (!coached) unpin();
+  };
+
+  const BADGE_STYLE =
+    "display:inline-block;width:18px;height:18px;overflow:visible;vertical-align:middle;background:transparent;" +
+    "margin:0 0 0 6px;padding:0;border:0;line-height:0;cursor:pointer;user-select:none;position:relative;z-index:2147483646;opacity:1";
+  const BADGE_ICON_STYLE =
+    "position:absolute;top:50%;left:50%;translate:-50% -50%;display:block;width:20px;height:20px;max-width:none;border-radius:4px";
+  const important = (style) => style.replaceAll(";", " !important;") + " !important";
+
+  const addBadge = (target, shopKey) => {
+    const isBadge = (el) => el && el.classList.contains(BADGE_CLASS);
+    if (!target.parentNode || isBadge(target) || isBadge(target.nextElementSibling)) return;
+    const shop = shops[shopKey];
+    const badge = document.createElement("span");
+    badge.className = BADGE_CLASS;
+    badge.style.cssText = important(BADGE_STYLE);
+    badge.title = t("badgeTitle", {
+      name: shop.name,
+      points: t("points", { count: EBFeed.effectivePoints(shop) }),
+      suffix: EBFeed.suffix(shop, market),
+    });
+    badge.role = "link";
+    badge.ariaLabel = t("badgeAria");
+    badge.tabIndex = 0;
+    badge.innerHTML = `<img src="${EB_ICON_URL}" alt="" draggable="false" style="${important(BADGE_ICON_STYLE)}">`;
+
+    const keepFromGoogle = (e) => e.stopImmediatePropagation();
+    const openPartner = async (e) => {
+      e.preventDefault();
+      keepFromGoogle(e);
+      removeHint();
+      await stampTutorial("badgeTapped");
+      visitPartner(EBFeed.hostOfKey(shopKey));
+    };
+    badge.addEventListener("click", openPartner);
+    badge.addEventListener("keydown", (e) => (e.key === "Enter" || e.key === " ") && openPartner(e));
+    for (const type of ["mousedown", "pointerdown", "touchstart"]) {
+      badge.addEventListener(type, keepFromGoogle, { passive: true });
+    }
+    target.after(badge);
+  };
+
+  const shopKeyForVendor = (vendor) => {
+    const name = vendor.trim().toLowerCase();
+    const hosts = name.includes(".") ? [name] : [name, `${name}.${market}`, `${name}.com`];
+    return hosts.map((host) => EBFeed.matchKey(`https://${host}/`, shops)).find(Boolean) || null;
+  };
+
+  const googlePartnersOnPage = new Set();
+  const badgeGooglePartners = () => {
+    const undecorated = (selector) => {
+      const elements = document.querySelectorAll(`:is(${selector}):not([${DECORATED_ATTR}])`);
+      for (const el of elements) el.setAttribute(DECORATED_ATTR, "");
+      return elements;
+    };
+    const badge = (target, vendor) => {
+      const shopKey = vendor && shopKeyForVendor(vendor);
+      if (!shopKey) return;
+      googlePartnersOnPage.add(shopKey);
+      addBadge(target, shopKey);
+    };
+    for (const el of undecorated("[data-dtld]")) {
+      badge(el.querySelector(GOOGLE_VENDOR_LABEL) || el, el.dataset.dtld);
+    }
+    for (const el of undecorated(GOOGLE_VENDOR_LABEL)) {
+      badge(el, el.ariaLabel.replace(/^\S+\s+/, ""));
+    }
+  };
+
+  const coachGoogleSearch = async () => {
+    const tutorial = await getTutorial();
+    if (!tutorial.active || tutorial.badgeTapped) return;
+    const BADGE_WAIT_MS = 4000;
+    let badgeFound = false;
+    whenFound(
+      () => document.querySelector(`.${BADGE_CLASS}`),
+      (badge) => {
+        badgeFound = true;
+        showCoachmarkThenHint({
+          getRect: () => badge.firstElementChild.getBoundingClientRect(),
+          hintText: t("hintBadge"),
+          step: 1,
+          title: t("coachSearchTitle"),
+          body: t("coachSearchBody"),
+          withIcon: true,
+        });
+        badge.scrollIntoView({ block: "center", inline: "center", behavior: "smooth" });
+      },
+      BADGE_WAIT_MS,
+    );
+    if (!openedByTutorialCard) return;
+    await delay(BADGE_WAIT_MS);
+    const knownPartner = ["webhallen.com", `komplett.${market}`, `proshop.${market}`].find((key) => shops[key]) || Object.keys(shops)[0];
+    if (badgeFound || !knownPartner) return;
+    showCoachmark({
+      getRect: viewportCenterAnchor,
       step: 1,
       title: t("coachEmptyTitle"),
       body: t("coachEmptyBody"),
-      ctaLabel: t("coachSearchCta") + ARROW_FORWARD,
-      showGlyph: true,
-      onCta: () => visitPartner(host),
+      ctaLabel: `${t("coachSearchCta")} →`,
+      withIcon: true,
+      onCta: () => visitPartner(EBFeed.hostOfKey(knownPartner)),
     });
   };
 
-  // Step 2: the Banner. Closing points a Hint at Activate; tapping it stamps `activateTapped`.
-  const showBannerCoachmark = () => {
-    const bannerRoot = document.getElementById(ROOT_ID);
-    const shadow = bannerRoot && bannerRoot.shadowRoot;
-    const banner = shadow && shadow.querySelector(".banner");
-    const cta = shadow && shadow.querySelector(".cta-btn");
-    if (!banner || !cta) return;
-    const hint = () => showHint(() => cta.getBoundingClientRect(), t("hintActivate"));
-    createCoachmark({
-      getRect: () => banner.getBoundingClientRect(),
-      step: 2,
-      title: t("coachBannerTitle"),
-      body: t("coachBannerBody"),
-      caption: t("coachCookieCaption"),
-      ctaLabel: t("coachGotIt"),
-      onCta: hint,
-      onClose: hint,
-    });
-  };
-
-  // Step 4: back on the partner site after the SAS Shopping return.
-  const showDoneDialog = () => {
-    createCoachmark({
-      getRect: centerRect,
-      step: 4,
-      title: t("coachDoneTitle"),
-      body: t("coachDoneBody"),
-      ctaLabel: CHECKMARK + t("coachDoneCta"),
-      showGlyph: true,
-      hideSkip: true,
-      onCta: () => stampTutorial("finished"),
-      onClose: () => stampTutorial("finished"),
-    });
-  };
-
-  // On a Google results page, coach the first Badge while `badgeTapped` is open.
-  // With no Badge, only the Tutorial card's own search falls back to the no-Badge Coachmark.
-  const maybeShowSearchCoachmark = async (shopList) => {
+  const coachSasShopPage = async () => {
+    const shopId = location.pathname.split("/").filter(Boolean).pop();
+    const shopKey = Object.keys(shops).find((key) => (shops[key].url || "").endsWith(`/${shopId}`));
+    if (!shopKey || !(await EBFeed.getPendingReturn(shopKey))) return;
     const tutorial = await getTutorial();
-    if (!tutorialActive(tutorial) || tutorial.badgeTapped) return;
-    let found = false;
-    waitFor(
-      () => document.querySelector("." + BADGE_CLASS),
-      (badge) => {
-        found = true;
-        showBadgeCoachmark(badge);
-      },
-      4000,
-    );
-    if (fromTutorialCard)
-      setTimeout(() => {
-        if (!found) showNoBadgeCoachmark(shopList);
-      }, 4000);
-  };
+    if (!tutorial.active || tutorial.returned) return;
 
-  // Step 3: SAS Online Shopping's shop page, reached from the Banner (a fresh
-  // pending return for this shop's uuid, which ends the URL). Logged out (no
-  // TOKEN cookie): Coachmark, then a Hint that Shop now logs in; the site sends
-  // them back here afterwards. Logged in: just the Hint. Waits for the shop
-  // button to hydrate and CookieScript's consent banner to close.
-  const SAS_HOST = "onlineshopping.flysas.com";
-  const SAS_SHOP_BUTTON = "section.info-section div.info-wrapper button.button";
-  const maybeCoachSasShopPage = async (shopList) => {
-    const uuid = location.pathname.split("/").filter(Boolean).pop();
-    const key = Object.keys(shopList).find((k) => (shopList[k].url || "").endsWith("/" + uuid));
-    if (!key) return;
-    const stored = await api.storage.local.get([`${PENDING_KEY_PREFIX}${key}`]);
-    const pending = stored[`${PENDING_KEY_PREFIX}${key}`];
-    if (!pending || Date.now() - pending.timestamp > PENDING_TTL_MS) return;
-    const tutorial = await getTutorial();
-    if (!tutorialActive(tutorial) || tutorial.returned) return;
-
+    const SHOP_BUTTON_WAIT_MS = 10000;
+    const CONSENT_WAIT_MS = 60000;
     const loggedIn = /(?:^|;\s*)TOKEN=/.test(document.cookie);
-    const consentOpen = () => !!document.getElementById("cookiescript_injected");
-    waitFor(
+    const consentOpen = () => !!document.getElementById(SAS_CONSENT_DIALOG_ID);
+    const step = { step: 3, title: t("coachSasTitle"), body: t("coachSasBody"), caption: t("coachCookieCaption") };
+
+    whenFound(
       () => !consentOpen() && document.querySelector(SAS_SHOP_BUTTON),
       (button) => {
         const getRect = () => (document.querySelector(SAS_SHOP_BUTTON) || button).getBoundingClientRect();
-        const hint = () => showHint(getRect, t(loggedIn ? "hintShop" : "hintShopLogin"));
-        if (loggedIn) return hint();
-        createCoachmark({
-          getRect,
-          step: 3,
-          title: t("coachSasTitle"),
-          body: t("coachSasBody"),
-          caption: t("coachCookieCaption"),
-          ctaLabel: t("coachGotIt"),
-          onCta: hint,
-          onClose: hint,
-        });
+        if (loggedIn) showHint(getRect, t("hintShop"));
+        else showCoachmarkThenHint({ getRect, hintText: t("hintShopLogin"), ...step });
       },
-      60000,
+      CONSENT_WAIT_MS,
     );
-    // Consent answered but no button after 10s (markup changed): coach
-    // unanchored so the text still lands. Consent still open: the observer
-    // above keeps waiting, so nothing covers the consent banner.
-    setTimeout(() => {
-      if (consentOpen() || document.getElementById(COACH_ROOT_ID) || document.getElementById(HINT_ROOT_ID)) return;
-      createCoachmark({
-        getRect: centerRect,
-        step: 3,
-        title: t("coachSasTitle"),
-        body: t("coachSasBody"),
-        caption: t("coachCookieCaption"),
-        ctaLabel: t("coachGotIt"),
-        showGlyph: true,
-      });
-    }, 10000);
+    await delay(SHOP_BUTTON_WAIT_MS);
+    if (consentOpen() || document.getElementById(HINT_ROOT_ID)) return;
+    showCoachmark({ getRect: viewportCenterAnchor, ctaLabel: t("coachGotIt"), withIcon: true, ...step });
   };
 
-  const shops = await EBFeed.loadFeed(market);
-  if (!shops) return;
+  const isAffiliateLanding = () => {
+    const params = new URL(location.href).searchParams;
+    const campaign = (params.get("utm_campaign") || "").toLowerCase();
+    return (
+      AFFILIATE_PARAMS.some((name) => params.has(name)) ||
+      AFFILIATE_SOURCES.test((params.get("utm_source") || "").toLowerCase()) ||
+      (campaign.includes("sas") && campaign.includes("onlineshopping"))
+    );
+  };
 
-  if (window.location.hostname.includes("google.")) {
-    decorateGooglePartners(shops);
-    let timer;
-    const observer = new MutationObserver(() => {
-      clearTimeout(timer);
-      timer = setTimeout(() => decorateGooglePartners(shops), 200);
+  const pageOf = (href) => {
+    const url = new URL(href);
+    return (url.hostname + url.pathname).toLowerCase().replace(/^www\./, "").replace(/\/$/, "");
+  };
+
+  const returnToOriginalPage = async (shopKey) => {
+    const pending = await EBFeed.getPendingReturn(shopKey);
+    if (!pending || !isAffiliateLanding()) return false;
+    await EBFeed.clearPendingReturn(shopKey);
+    await stampTutorial("returned");
+    if (pageOf(location.href) === pageOf(pending.originalUrl)) return false;
+    const original = new URL(pending.originalUrl);
+    for (const [name, value] of new URL(location.href).searchParams) original.searchParams.set(name, value);
+    location.replace(original);
+    return true;
+  };
+
+  const showDoneDialog = () => {
+    const finish = () => stampTutorial("finished");
+    showCoachmark({
+      getRect: viewportCenterAnchor,
+      step: 4,
+      title: t("coachDoneTitle"),
+      body: t("coachDoneBody"),
+      ctaLabel: `✓ ${t("coachDoneCta")}`,
+      withIcon: true,
+      canSkip: false,
+      onCta: finish,
+      onClose: finish,
     });
-    observer.observe(document.body, { childList: true, subtree: true });
-    // Only a results page (not the consent interstitial / home) is coached.
-    if (location.pathname.startsWith("/search"))
-      await maybeShowSearchCoachmark(shops);
+  };
+
+  if (location.hostname.includes("google.")) {
+    api.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+      if (message && message.type === "ebfinder-detected") sendResponse({ matches: [...googlePartnersOnPage] });
+    });
+    badgeGooglePartners();
+    let debounce;
+    new MutationObserver(() => {
+      clearTimeout(debounce);
+      debounce = setTimeout(badgeGooglePartners, 200);
+    }).observe(document.body, { childList: true, subtree: true });
+    if (location.pathname.startsWith("/search")) coachGoogleSearch();
     return;
   }
 
-  if (window.location.hostname === SAS_HOST) {
-    await maybeCoachSasShopPage(shops);
-    return;
-  }
+  if (location.hostname === SAS_HOST) return coachSasShopPage();
 
-  const matchedId = EBFeed.matchKey(window.location.href, shops);
-  if (!matchedId) return;
-
-  if (await handlePendingReturn(matchedId)) return;
+  const shopKey = EBFeed.matchKey(location.href, shops);
+  if (!shopKey || (await returnToOriginalPage(shopKey))) return;
 
   const tutorial = await getTutorial();
-  const active = tutorialActive(tutorial);
-  if (active && tutorial.returned && !tutorial.finished) showDoneDialog();
-  // While `activateTapped` is open, show the Banner even if closed earlier this
-  // session, and coach it.
-  const coachBanner = active && !tutorial.activateTapped;
-  if (!coachBanner) {
-    try {
-      if (sessionStorage.getItem(SESSION_KEY) === "true") return;
-    } catch (e) {}
-  }
-
-  showTopBanner(matchedId, shops);
-  if (coachBanner) showBannerCoachmark();
+  if (tutorial.active && tutorial.returned) showDoneDialog();
+  const pill = await showPill(shopKey, shops[shopKey]);
+  if (pill && tutorial.active && !tutorial.activateTapped) coachPill(pill);
 })();
-
-function reportHostPermission(api, force = false) {
-  // Ask the background script to ping the host app on every page load so it can
-  // live-verify Safari's website-access grant (content scripts can't read
-  // permissions). Fire-and-forget. `force` re-pings even when nothing changed.
-  if (!api.runtime || !api.runtime.sendMessage) return;
-  Promise.resolve(
-    api.runtime.sendMessage({ type: "report-permissions", origin: location.origin, force })
-  ).catch(() => {});
-}
-
-// See TEST_PAGE_HOST at the top of the file.
-async function markTestPage(api) {
-  let hasAllUrls = false;
-  try {
-    ({ hasAllUrls } = await api.runtime.sendMessage({ type: "get-permissions" }));
-  } catch (e) {}
-  document.documentElement.dataset.ebfinderAccess = hasAllUrls ? "all" : "partial";
-}

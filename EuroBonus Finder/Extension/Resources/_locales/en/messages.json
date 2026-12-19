@@ -9,7 +9,7 @@
   },
   "bannerTitle": {
     "message": "{name} is a EuroBonus partner",
-    "description": "Banner/popup title. {name} = shop name."
+    "description": "Popup title. {name} = shop name."
   },
   "earn": {
     "message": "Earn {points} {suffix}",
@@ -37,11 +37,11 @@
   },
   "cta": {
     "message": "Log in & earn",
-    "description": "Banner/popup button."
+    "description": "EB pill/popup button."
   },
   "activate": {
     "message": "Activate",
-    "description": "Banner button: shop via SAS."
+    "description": "EB pill: shop via SAS."
   },
   "close": {
     "message": "Close",
@@ -75,11 +75,11 @@
     "message": "The EB badge appears next to shops that are EuroBonus partners. Visit a partner and we'll show you what it looks like.",
     "description": "Tutorial Coachmark."
   },
-  "coachBannerTitle": {
-    "message": "The banner",
-    "description": "Tutorial Coachmark."
+  "coachPillTitle": {
+    "message": "The EB pill",
+    "description": "Tutorial Coachmark: the EB pill, the blue Activate button above Safari's bar."
   },
-  "coachBannerBody": {
+  "coachPillBody": {
     "message": "It shows up when you visit an active partner. Tap Activate to earn points on your purchase.",
     "description": "Tutorial Coachmark."
   },
@@ -93,7 +93,7 @@
   },
   "hintActivate": {
     "message": "Tap Activate",
-    "description": "Tutorial Hint on the Banner's Activate."
+    "description": "Tutorial Hint on the EB pill."
   },
   "hintShop": {
     "message": "Tap Shop now",
@@ -105,7 +105,7 @@
   },
   "coachCookieCaption": {
     "message": "Accept cookies on this site so your purchase is tracked.",
-    "description": "Tutorial Coachmark caption (Banner + SAS)."
+    "description": "Tutorial Coachmark caption (EB pill + SAS)."
   },
   "coachSasTitle": {
     "message": "Activate the points",

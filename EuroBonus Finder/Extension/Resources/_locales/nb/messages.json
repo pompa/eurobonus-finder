@@ -9,7 +9,7 @@
   },
   "bannerTitle": {
     "message": "{name} er en EuroBonus-partner",
-    "description": "Banner/popup title. {name} = shop name."
+    "description": "Popup title. {name} = shop name."
   },
   "earn": {
     "message": "Tjen {points} {suffix}",
@@ -37,11 +37,11 @@
   },
   "cta": {
     "message": "Logg inn & tjen",
-    "description": "Banner/popup button."
+    "description": "EB pill/popup button."
   },
   "activate": {
     "message": "Aktiver",
-    "description": "Banner button: shop via SAS."
+    "description": "EB pill: shop via SAS."
   },
   "close": {
     "message": "Lukk",
@@ -75,12 +75,12 @@
     "message": "EB-merket vises ved siden av butikker som er EuroBonus-partnere. Besøk en partner, så viser vi hvordan det ser ut.",
     "description": "Tutorial Coachmark."
   },
-  "coachBannerTitle": {
-    "message": "Banneret",
-    "description": "Tutorial Coachmark."
+  "coachPillTitle": {
+    "message": "EB-knappen",
+    "description": "Tutorial Coachmark: the EB pill, the blue Activate button above Safari's bar."
   },
-  "coachBannerBody": {
-    "message": "Det dukker opp når du besøker en aktiv partner. Trykk på Aktiver for å tjene poeng på kjøpet.",
+  "coachPillBody": {
+    "message": "Den dukker opp når du besøker en aktiv partner. Trykk på Aktiver for å tjene poeng på kjøpet.",
     "description": "Tutorial Coachmark."
   },
   "coachGotIt": {
@@ -93,7 +93,7 @@
   },
   "hintActivate": {
     "message": "Trykk på Aktiver",
-    "description": "Tutorial Hint on the Banner's Activate."
+    "description": "Tutorial Hint on the EB pill."
   },
   "hintShop": {
     "message": "Trykk på Shop nå",
@@ -105,7 +105,7 @@
   },
   "coachCookieCaption": {
     "message": "Godta informasjonskapsler på dette nettstedet så kjøpet blir registrert.",
-    "description": "Tutorial Coachmark caption (Banner + SAS)."
+    "description": "Tutorial Coachmark caption (EB pill + SAS)."
   },
   "coachSasTitle": {
     "message": "Aktiver poengene",
