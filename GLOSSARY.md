@@ -34,18 +34,18 @@ The language of text we show: `en`, `sv`, `nb`, `da`, `fi`. A Locale is not a Ma
 _Avoid_: Language code `no` or `dk` (those are Markets)
 
 **Cross-market partner**:
-A Partner that has no Offer in the user's Market but has one in another Market.
+A Partner that has no Campaign in the user's Market but has one in another Market.
 _Avoid_: Foreign partner, partner elsewhere
 
 ### Partner data
 
-**Offer**:
-What a Partner gives in one Market. A Variable offer gives points per 100 of the currency spent; a Fixed offer gives a set number of points, usually to a new customer. A Partner has at most one Offer per Market.
-_Avoid_: Deal, rate, commission
-
 **Campaign**:
-A period in which a Partner's Offer in one Market gives more points than usual. It has an end date. An Offer can have had many Campaigns; at most one is open at a time.
-_Avoid_: Promotion, boost, deal
+What a Partner gives in one Market now: its points, and its Bonus when one runs. A Partner has at most one Campaign per Market. A Variable campaign gives points per 100 of the currency spent; a Fixed campaign gives a set number of points, usually to a new customer.
+_Avoid_: Offer, deal, rate, commission, promotion
+
+**Bonus**:
+Higher points on a Campaign until an end date.
+_Avoid_: Boost, campaign (for the raised points only)
 
 **Domain**:
 A website address that leads to a Partner in a Market: a host without `www.`, with a first path segment only when two Partners share the host (`bokus.com/play`).
@@ -56,24 +56,24 @@ A Domain we added by hand because SAS lists the Partner under an address that on
 _Avoid_: Extra domain, alias, override
 
 **Listing market**:
-The Market whose SAS list carries a Domain. It can differ from the Market of the Offer we show: `outnorth.com` is listed in Denmark and also leads to the Swedish Offer.
+The Market whose SAS list carries a Domain. It can differ from the Market of the Campaign we show: `outnorth.com` is listed in Denmark and also leads to the Swedish Campaign.
 
 **Resolve**:
-To find the Partner, Offer and Campaign for a Domain in a Market.
+To find the Campaigns for a Domain: `GET /api/v1/campaigns?domain=…`.
 _Avoid_: Match (for the server side), lookup
 
 **Campaigns workflow**:
-The nightly job that reads the Upstream lists, works out Offers and Campaigns, and updates Partners, Offers, Domains and Campaigns in our database.
+The nightly job that reads the Upstream lists and makes Partners, Campaigns and Domains in our database match them.
 _Avoid_: Sync, feed job, reconcile job, scraper
 
 **Upstream**:
 SAS's two public lists per Market: the domain list (domain → shop id) and the shop list. One upstream shop is one Partner; "shop" is used only for this upstream data.
 
 **Run**:
-One execution of the Campaigns workflow, with its counts and result.
+One execution of the Campaigns workflow. Its record is its structured logs and the workflow instance on Cloudflare; we keep no table of Runs.
 
 **Guard**:
-The check that stops a Run before it writes, when a Market comes back empty or more than half its Partners would be Retired.
+The check that stops a Run before it writes, when a Market comes back empty or more than half its Partners would be deleted.
 
 **Dry run**:
 A Run that works out the changes and writes nothing.
@@ -83,10 +83,6 @@ A Partner we chose not to show (`is_hidden`). The Campaigns workflow never chang
 
 **Partner id**:
 SAS's shop id. It is the same in every Market.
-
-**Retired**:
-A Partner, Offer or Domain that SAS no longer lists. We keep the row and mark it; we do not delete it.
-_Avoid_: Deleted, removed, inactive
 
 **API v1**:
 The versioned JSON API under `/api/v1/` on the API host. A new number is used only for a breaking change.
@@ -102,11 +98,9 @@ The JSON files the old `eb-feed` worker publishes for released app versions. New
 | Term | Table | Key or column |
 |---|---|---|
 | Partner | `partners` | `partner_id` |
-| Offer | `offers` | (`partner_id`, `market`); `kind` is `variable` or `fixed` |
+| Campaign | `campaigns` | (`partner_id`, `market`); `kind` is `variable` or `fixed` |
+| Bonus | `campaigns` | `bonus_points`, `bonus_ends_on` |
 | Domain | `domains` | `domain`; `source` is `sas` or `manual` |
-| Campaign | `campaigns` | open while `ended_at` is empty |
-| Run | `runs` | `id` |
-| Retired | – | `retired_at` |
 | Market | – | `market`: `se`, `no`, `dk`, `fi` |
 | Locale | – | `en`, `sv`, `nb`, `da`, `fi` (`fi` is both a Market and a Locale) |
 

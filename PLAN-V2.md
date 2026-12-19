@@ -2,7 +2,7 @@
 
 One Cloudflare Worker, built with [Void](https://void.cloud/guide/quickstart.md) and
 Vite+, that serves the website at `eurobonus.pompa.se` and a versioned JSON API,
-with Partners, Offers and Campaigns stored in D1. It replaces the GitHub Pages
+with Partners and Campaigns stored in D1. It replaces the GitHub Pages
 site and the `eb-feed` worker. The repo becomes a monorepo with this app as its
 first package. This plan covers the API and the website first. Names follow
 [GLOSSARY.md](GLOSSARY.md).
@@ -16,12 +16,13 @@ do not cover; each is a short spike before the phase that needs it.
 
 | # | Decision | Default in this plan |
 |---|---|---|
-| 1 | How the extension finds a Partner (section 7) | The user's Market data stays on the device. `resolve` exists in the API but the extension does not call it on page views. This differs from your suggestion; section 7 says why. |
-| 2 | Cloudflare plan | Start on Workers Free and measure. Free allows 10 ms CPU per request; server-rendered React pages may need Workers Paid (5 USD a month). |
-| 3 | Preferences as headers | Only standard headers (`Accept-Language`, `If-None-Match`). No custom `EB-*` header: it forces a CORS preflight, which doubles the requests. Market and other inputs go in the query. |
-| 4 | Locale URL prefixes | Language codes: `/sv/`, `/nb/`, `/da/`, `/fi/`; English at `/`. `/no/` and `/dk/` redirect. |
-| 5 | Long texts in nb, da, fi (privacy, disclaimer) | I draft them; they fall back to English until you approve them. |
-| 6 | Lingui's setup page asks to install its agent skill (`npx skills add lingui/skills`) | I ask you before running it. |
+| 1 | What "Campaign" means | One record per Partner and Market: the points now, plus the Bonus (higher points until an end date). It replaces the separate Offer. This follows how you use the word; say if you want Offer and Campaign kept apart. |
+| 2 | Which pages call the API (section 7) | Only pages whose host is on a small Domain list kept on the device. Calling on every page would send all browsing to our server and use the Free quota at about 500 users. |
+| 3 | Write endpoints (the C, U, D of CRUD) | Not in the first version. The API is public, so writes need sign-in first; until then you edit rows in D1 Studio (`void db studio`). |
+| 4 | Cloudflare plan | Start on Workers Free and measure. Free allows 10 ms CPU per request; server-rendered pages may need Workers Paid (5 USD a month). |
+| 5 | Locale URL prefixes | Language codes: `/sv/`, `/nb/`, `/da/`, `/fi/`; English at `/`. `/no/` and `/dk/` redirect. |
+| 6 | Long texts in nb, da, fi (privacy, disclaimer) | I draft them; they fall back to English until you approve them. |
+| 7 | Lingui's setup page asks to install its agent skill (`npx skills add lingui/skills`) | I ask you before running it. |
 
 ## 2. Monorepo
 
@@ -63,244 +64,272 @@ gained.
 
 ## 3. App layout (`apps/web`)
 
+Only the folders Void's Project Structure page names, used the way its guides do:
+
 ```
-routes/api/v1/offers.ts            GET /api/v1/offers
-routes/api/v1/resolve.ts           GET /api/v1/resolve
+routes/api/v1/campaigns.ts         GET /api/v1/campaigns
+routes/api/v1/domains.ts           GET /api/v1/domains
 routes/api/v1/partners/index.ts    GET /api/v1/partners
 routes/api/v1/partners/[id].ts     GET /api/v1/partners/:id
-routes/api/v1/status.ts            GET /api/v1/status
-routes/api/v1/_middleware.ts       CORS, ETag, request log
-pages/[locale]/…                   website pages (TSX + Lingui)
+routes/api/v1/_middleware.ts       cors, etag, cache (Hono built-ins)
+pages/[locale]/…                   website pages; each has a .server.ts loader
 pages/layout.tsx
 middleware/01.locale.ts            validates the Locale, loads its catalog
-db/schema.ts, db/migrations/, db/seed.ts
+db/schema.ts                       Drizzle tables and the zod schemas derived from them
+db/migrations/, db/seed.ts
 workflows/campaigns.ts             the Campaigns workflow
-workflows/_campaigns/              its step helpers (the _ prefix keeps them unregistered)
+workflows/_campaigns/              its helpers: SAS client, upstream zod schemas, diff
 crons/campaigns.ts                 03:00 UTC, starts the workflow
-src/partners/                      zod schemas, SAS client, pure diff logic
+public/                            icons, test-extension.js
 src/locales/{locale}/messages.po   Lingui catalogs
 lingui.config.ts, void.config.ts, vite.config.ts, env.ts
 ```
 
+- **zod schemas** live next to the tables in `db/schema.ts`, derived with
+  `createSelectSchema` and `createInsertSchema` from `void/drizzle-zod`, as in
+  Void's database guide. Routes import them from `@schema`.
+- **Typed fetch client**: pages call the API with `fetch` from `void/client`,
+  which infers the response type from the handler. The extension is vanilla JS
+  and uses the browser's `fetch`.
+- **Handlers** are `defineHandler.withValidator({ query })`, return plain
+  objects, and query with `db` from `void/db`. No service layer.
+
 ## 4. Data model
 
-Conventions:
+Three tables. Drizzle gives the row types; zod schemas are derived from the
+tables, so nothing is typed twice.
 
-- A table is the plural of its glossary term: `partners`, `offers`, `domains`,
-  `campaigns`, `runs`.
-- `snake_case` in the database, camelCase in TypeScript, through
-  `database: { casing: 'snake_case' }` in `void.config.ts`.
-- Foreign keys are `<term>_id`; booleans start with `is_`; timestamps are
-  ISO-8601 UTC text ending in `_at`; dates end in `_on`.
-- Enumerations are `text({ enum })` checked by zod at the write boundary, not
-  SQL `CHECK` (a `CHECK` forces a table rebuild when a Market is added).
-- Rows are Retired (`retired_at`), not deleted. Every API query filters
-  `retired_at IS NULL` through one helper.
-- No `last_seen_at` or `updated_at`: a nightly touch of every row would make
-  "a second run changes nothing" false. `runs` says when data was last checked.
+```ts
+// db/schema.ts
+import { integer, primaryKey, sqliteTable, text } from 'void/schema-d1';
+import { createInsertSchema, createSelectSchema } from 'void/drizzle-zod';
 
-| Table | One row is | Columns | Key |
-|---|---|---|---|
-| `partners` | a Partner | `id` (SAS uuid, the same in every Market), `name`, `is_hidden`, `note`, `first_seen_at`, `retired_at` | `id` |
-| `offers` | a Partner's Offer in one Market | `partner_id`, `market`, `name` (localised), `slug`, `kind` (`variable`/`fixed`), `points`, `currency`, `logo_url`, `category_id`, `retired_at` | (`partner_id`, `market`) |
-| `domains` | a Domain in the Market whose SAS list carries it | `domain`, `market`, `partner_id`, `source` (`sas`/`manual`), `note`, `retired_at` | (`domain`, `market`); index on `partner_id` |
-| `campaigns` | one Campaign period of an Offer | `id`, `partner_id`, `market`, `points`, `started_at`, `ends_on`, `ended_at` | `id`; unique (`partner_id`, `market`) where `ended_at` is null |
-| `runs` | one Run | `id` (workflow instance id), `started_at`, `finished_at`, `status`, `summary` (JSON counts), `error` | `id` |
+export const MARKETS = ['se', 'no', 'dk', 'fi'] as const;
 
-Rules the tables encode:
+export const partners = sqliteTable('partners', {
+  id: text().primaryKey(),                    // SAS shop id, the same in every Market
+  name: text().notNull(),
+  logoUrl: text(),
+  isHidden: integer({ mode: 'boolean' }).notNull().default(false),
+});
 
-- **Manual domains** replace the `EXTRA_DOMAINS` table in code. The workflow
-  writes only `source = 'sas'` rows. If SAS starts to list a Domain that exists
-  as a manual row, the manual row stays and the Run logs a warning.
-- **Hand edits survive.** The workflow never writes `is_hidden`, `note` or
-  manual rows.
-- **Resolving across Markets.** A Domain listed only in Denmark still resolves
-  for a Swedish user when the Partner has a Swedish Offer (`outnorth.com`). The
-  query takes the Domain's rows in any Market, prefers the row of the requested
-  Market, and joins the Offer of the requested Market.
-- **Campaign history** is kept; a single "current campaign" field could not.
+export const campaigns = sqliteTable('campaigns', {
+  partnerId: text().notNull().references(() => partners.id),
+  market: text({ enum: MARKETS }).notNull(),
+  name: text().notNull(),                     // the Partner's name in this Market
+  url: text().notNull(),                      // its page on SAS Online Shopping
+  kind: text({ enum: ['variable', 'fixed'] }).notNull(),
+  points: integer().notNull(),
+  bonusPoints: integer(),                     // set while a Bonus runs
+  bonusEndsOn: text(),                        // 'YYYY-MM-DD'
+}, (t) => [primaryKey({ columns: [t.partnerId, t.market] })]);
 
-New fields from SAS that the old feed dropped: `currency`, `logo`, `categoryId`.
+export const domains = sqliteTable('domains', {
+  domain: text().notNull(),                   // 'outnorth.com' or 'bokus.com/play'
+  market: text({ enum: MARKETS }).notNull(),  // the Market whose SAS list carries it
+  partnerId: text().notNull().references(() => partners.id),
+  source: text({ enum: ['sas', 'manual'] }).notNull().default('sas'),
+}, (t) => [primaryKey({ columns: [t.domain, t.market] })]);
+
+export const campaignSchema = createSelectSchema(campaigns);
+export const insertCampaignSchema = createInsertSchema(campaigns);
+```
+
+- `database: { casing: 'snake_case' }` in `void.config.ts` gives `snake_case`
+  columns from the camelCase keys.
+- **Hand edits survive.** The workflow never writes `is_hidden` or
+  `source = 'manual'` rows. Manual domains replace the `EXTRA_DOMAINS` table
+  in code.
+- **Rows that SAS drops are deleted.** The guard in section 5 stops a bad
+  night from deleting much.
+- **Left out on purpose**, to add when a feature needs them: Campaign history,
+  a runs table, retired markers, notes, categories.
 
 ## 5. Campaigns workflow
 
 `workflows/campaigns.ts`, written new. It reads SAS's domain lists and shop
-lists, works out Offers and Campaigns, and applies the difference to D1.
+lists and makes the three tables match them.
 
 ```ts
 export default defineWorkflow({
-  params: z.object({ markets: z.array(Market).default(MARKETS), dryRun: z.boolean().default(false) }),
+  params: z.object({ markets: z.array(z.enum(MARKETS)).default([...MARKETS]), dryRun: z.boolean().default(false) }),
   async run({ payload }, step) { … },
 });
 ```
 
-1. **fetch** (`fetch-se` … `fetch-fi`, one step per Market, with retries): each
-   response is parsed with zod and the step returns only the fields we keep
-   (about 100 KB per Market; step results are limited to 1 MiB). A changed
-   upstream format throws `NonRetryableError`, so it fails once, clearly.
-2. **plan** (one step): reads the current rows from D1 and runs the pure
-   `diff(old, new)`: Partners added, changed, Retired; Offers changed; Domains
-   added or Retired; Campaigns started, changed, ended.
-3. **guard** (in the run body, not a step): stop if a Market is empty or more
-   than half its Partners would be Retired.
-4. **apply** (`apply-<table>-<n>` steps of at most 40 statements, in the order
-   partners, offers, domains, campaigns, retirements; skipped when `dryRun`):
-   every statement is an upsert, so a retried step is safe. A normal night
-   writes a handful of rows.
-5. **record**: write the `runs` row; revalidate the website's partners page.
-6. Any failure writes a `failed` Run in a last step.
+1. **fetch** (one step per Market, with retries): parse each response with a
+   zod schema and return only the fields we keep. A changed upstream format
+   throws `NonRetryableError`, so it fails once, clearly.
+2. **diff** (one step): read the current rows, compare, return the rows to
+   upsert and delete.
+3. **guard** (in the run body): stop if a Market is empty or more than half
+   its Partners would be deleted.
+4. **apply** (steps of at most 40 statements; skipped when `dryRun`): upserts,
+   then deletes. A retried step is safe.
 
-The cron file starts it with a date-based id (`campaigns-2026-12-19`), so a
-double fire starts one instance. The first fill of an empty database goes
-through `db/seed.ts`, which reuses the same `diff`.
+There is no runs table. Each Run writes structured logs (section 11), and
+Cloudflare keeps every workflow instance with its steps, result and errors.
+The cron file starts the workflow with a date-based id (`campaigns-2026-12-19`),
+so a double fire starts one instance.
 
 Not documented: whether `db.batch()` counts as one query against the Free
-plan's 50 per invocation. The chunk size above stays inside the limit either way.
+plan's 50 per invocation. The chunk size stays inside the limit either way.
 
 ## 6. API
 
-**Versioning.** The major version is the first path segment after `/api`:
-`/api/v1/…`, files under `routes/api/v1/`. No minor versions; the whole API
-shares one number. This matches Google's API guidelines; it is also the only
-form Cloudflare's free rate limiting rule can match on.
-
-- Stays in `v1`: new endpoints, new optional inputs, new response fields, new
-  enum values. Clients ignore unknown fields and treat unknown enum values as
-  "other".
-- Needs `v2`: a field removed or renamed, a type or meaning changed, a field
-  made nullable, a new required input, a changed default.
-- When `v2` ships, `routes/api/v1/_middleware.ts` adds `Deprecation`
-  (RFC 9745) and `Sunset` (RFC 8594) to every `v1` response; after the sunset
-  date `v1` answers 410. Nothing is built for this now.
-- The old `eb-feed` worker is Feed v0, on its own host, frozen.
+Four read endpoints. The extension needs only the first two.
 
 | Request | Returns | Used by |
 |---|---|---|
-| `GET /api/v1/offers?market=se` | Everything the extension needs for one Market: Domains → Partner, each Partner's Offer and open Campaigns, and which Domains belong to Cross-market partners. | extension, app |
-| `GET /api/v1/resolve?domain=outnorth.com&market=se` | The matches for one Domain, requested Market first, then other Markets. Always 200; `matches` is empty for an unknown Domain. | website, app, extension on a user tap |
-| `GET /api/v1/partners?market=se&campaign=open` | Partner records, filterable. | website, app |
-| `GET /api/v1/partners/[id]` | One Partner with Offers, Domains, Campaigns. | website, app |
-| `GET /api/v1/status` | The latest Run: status and counts, no error text. | us |
-
-Shapes (top-level objects, never bare arrays, so fields can be added):
+| `GET /api/v1/campaigns?domain=outnorth.com&market=se` | The Campaigns for that Domain. We decide what goes in: the user's Market first, then other Markets. `domain` can be repeated (up to 20) for a search results page. An unknown Domain gives an empty list. | extension |
+| `GET /api/v1/campaigns?market=se&bonus=true` | Without `domain`: a list, filterable. | website, app |
+| `GET /api/v1/domains` | The Domains we know, as strings. | extension (section 7) |
+| `GET /api/v1/partners`, `GET /api/v1/partners/[id]` | Partners with their Campaigns and Domains. | website, app |
 
 ```jsonc
-// GET /api/v1/offers?market=se
-{ "market": "se", "updatedAt": "2026-12-19T03:00:12Z",
-  "domains":   { "outnorth.com": "01896307-…" },
-  "partners":  { "01896307-…": { "name": "Outnorth", "kind": "variable", "points": 15, "currency": "SEK",
-                                  "url": "https://…", "campaigns": [{ "points": 30, "endsOn": "2026-12-31" }] } },
-  "elsewhere": { "3.dk": ["dk"] } }
-
-// GET /api/v1/resolve?domain=outnorth.com&market=se
-{ "domain": "outnorth.com", "market": "se",
-  "matches": [{ "partner": { "id": "01896307-…", "name": "Outnorth" }, "market": "se",
-                "offer": { … }, "campaigns": [ … ] }] }
+// GET /api/v1/campaigns?domain=outnorth.com&market=se
+{ "campaigns": [
+  { "domain": "outnorth.com", "partnerId": "01896307-…", "market": "se", "name": "Outnorth",
+    "url": "https://…", "kind": "variable", "points": 15, "bonusPoints": 30, "bonusEndsOn": "2026-12-31" },
+  { "domain": "outnorth.com", "partnerId": "01896307-…", "market": "no", "name": "Outnorth", … }
+] }
 ```
-
-Input is validated with zod, as in the Void guides. Errors use Void's own
-shape, `{ "error": "…" }` plus `issues` on a 400:
 
 ```ts
+// routes/api/v1/campaigns.ts
 export const GET = defineHandler.withValidator({
-  query: z.object({ market: Market }),
-})(async (c, { query }) => offersFor(query.market));
+  query: z.object({
+    domain: z.union([Domain, z.array(Domain).max(20)]).optional(),
+    market: z.enum(MARKETS).optional(),
+    bonus: z.stringbool().optional(),
+  }),
+})(async (c, { query }) => ({ campaigns: await findCampaigns(query) }));
 ```
 
-**Caching.** The earlier draft was wrong here: Void never caches `/api`, and a
-Worker runs before Cloudflare's cache, so every API request is a Worker
-request whatever we cache. So:
+- **Input** is query parameters, validated with zod. Errors use Void's own
+  shape, `{ "error": "…", "issues": […] }`.
+- **Preferences as headers**: none for now. A custom header on a cross-origin
+  request costs a second (preflight) request unless the extension holds a host
+  permission for our host. Section 7 adds that permission, so a header such as
+  `EB-Market` is possible later; the query is simpler and cacheable.
+- **Responses** are objects, never bare arrays, so fields can be added.
 
-- The cache that matters is on the device. `offers` answers with an `ETag`
-  (Hono's `etag()` middleware) and `Cache-Control: public, max-age=3600`.
-- No server-side cache, no KV copy. One request is a few indexed D1 reads; the
-  Free plan allows 5 million rows read a day.
-- The website's partners page is a Void page, which Void does cache
-  (`export const revalidate` in its `.server.ts`).
+**Versioning.** The major version is the first path segment after `/api`:
+`/api/v1/…`, files under `routes/api/v1/`. One number for the whole API.
 
-**CORS.** `Access-Control-Allow-Origin: *` on `/api/*`, GET only, no custom
-request headers, `credentials: 'omit'`.
+- Stays in `v1`: new endpoints, new optional inputs, new response fields, new
+  enum values. Clients ignore what they do not know.
+- Needs `v2`: a field removed or renamed, a type or meaning changed, a new
+  required input, a changed default.
+- When `v2` ships, `v1` answers with `Deprecation` (RFC 9745) and `Sunset`
+  (RFC 8594) headers until its end date. Nothing is built for this now.
 
-## 7. How the extension finds a Partner
+**Caching and placement**, all from existing parts:
 
-You asked whether to resolve each visit through the API. The review compared
-four ways:
+| Part | What it does |
+|---|---|
+| Hono `etag()` | 304 with no body when nothing changed. |
+| Hono `cache()` | Keeps each response in Cloudflare's cache at that location for an hour, keyed on the full URL, so repeat lookups skip the database. Works on a custom domain. |
+| `Cache-Control: public, max-age=3600` | The device keeps the answer for an hour. |
+| `placement: { mode: 'smart' }` in `void.config.ts` | Runs the Worker near the database once traffic comes from several places. With Nordic users and a European database the gain is small; it costs nothing. |
 
-| | A. Today | B. API on every page | C. Hybrid: Domain list on device, API on a Partner page | **D. Market data on device, lean (recommended)** |
-|---|---|---|---|---|
-| Server learns | Nothing | Every site visited | Visits to Partner sites | Nothing |
-| App Store label | Data Not Collected | Browsing History | Browsing History unless nothing at all is retained | Data Not Collected |
-| Requests per user per day | up to 24 | one per page view | list + one per Partner visit | at most 4, mostly empty 304s |
-| Read on every page | 341 KB | – | 13 KB | 7–13 KB |
-| The pill depends on | storage | network + background script | network + background script | storage only |
-| More Campaigns, more Markets | bigger file | yes | yes | added fields in a 20 KB gzipped file |
+A cached answer still counts as a Worker request; the cache saves database
+reads and time, not quota.
 
-Why D and not C or B:
+## 7. How the extension uses the API
 
-- **The data is small.** Sweden is 20 KB gzipped with every Offer. Today's cost
-  is the storage layout (one 341 KB key read on every page), not the approach.
-- **iOS Safari unloads the background script** and sometimes fails to wake it.
-  Today the pill does not depend on it; under B or C it would.
-- **Google badges, the popup and the SAS page** need Offers without a page
-  visit. Five Partners in a result page would be five calls.
-- **Privacy.** Sending the Partner sites a user opens, with their IP address,
-  is browsing history under Apple's definitions and personal data under GDPR.
-  Using those calls for targeting would need consent.
+The extension resolves through the API, as you prefer. The open point is which
+pages ask.
 
-What you still get: the server decides what is in `offers`, so several
-Campaigns, other Markets and a "show Partners in other Markets" setting are
-added fields, not a new client. `resolve` is there for the website, the app,
-and anything the user taps.
+| | Every page asks | **Only pages on the Domain list ask (recommended)** |
+|---|---|---|
+| Server sees | Every site the user visits | Visits to Partner sites |
+| Requests | One per page view: about 500 users fill the Free plan's 100,000 a day | A few per user per day |
+| On the device | Nothing | A list of about 1,000 Domains (5 KB gzipped), refreshed daily |
+| Non-Partner pages | A background call each | One small storage read, nothing else |
 
-Move to C later only if data must be fresher than hours, the payload passes
-about 1 MB, or you want per-user targeting with consent.
+Flow:
+
+1. The background script keeps the list from `GET /api/v1/domains`.
+2. A page checks its own host against the list. No match: nothing more happens.
+3. Match: after the page has loaded and is visible, it asks the background
+   script, which answers from its stored copy (kept one hour) or calls
+   `GET /api/v1/campaigns?domain=…&market=…`.
+4. The pill shows when the answer arrives. A search results page sends its
+   matching Domains in one call.
+
+On the two pages you linked:
+
+- **Host permissions.** Adding `host_permissions: ["https://eurobonus.pompa.se/*"]`
+  lets the background script call our API directly. This is the right place
+  for the call: a page's own security policy cannot block it.
+- **`declarativeContent`** shows or changes the toolbar button on matching
+  pages without reading them. Its action for injecting a script is
+  experimental and not in stable Chrome, and I could not confirm that Safari
+  supports the API at all. It cannot show the pill.
+- **A closer fit, later:** `scripting.registerContentScripts` (Safari 16.4+)
+  can register the content script for Partner Domains only, so no extension
+  code runs anywhere else. It changes how site access is granted in Safari, so
+  it is its own step after v1.
+
+What changes for privacy:
+
+- The privacy text and the App Store label must say that visits to Partner
+  sites are sent to our server. Apple counts this as Browsing History unless
+  nothing is kept.
+- To keep nothing: Cloudflare's invocation logs off, no Domain in our own
+  logs, no cookies, no client id.
+- Using these calls to target a user would need consent. Targeting by Market
+  does not.
+
+Risk: iOS Safari unloads the background script and sometimes fails to wake it.
+The stored answer covers repeat visits; a first visit shows no pill if the
+call fails.
 
 ## 8. Abuse and rate limits
 
-The API is public and read-only. Nothing can be stolen; the risk is using up
-the Free plan's 100,000 requests a day, which would also take the website
-down. An extension cannot hold a secret, so we do not pretend to authenticate it.
+The API is public and read-only. The risk is using up the Free plan's 100,000
+requests a day, which would also take the website down.
 
-| Layer | What it does |
-|---|---|
-| One Cloudflare rate limiting rule (dashboard, no code): path starts with `/api/`, per IP, 10-second window | Stops a flood from one address before the Worker runs. These are the Free plan's fixed limits. |
-| Client behaviour (section 9) | At most 4 requests a day per user, so 100,000 a day covers about 25,000 daily users. |
-| zod validation | Bad Markets and malformed Domains get a 400 before any database read. |
-| `resolve` checks the Domain against the known set first | A guessed Domain costs no database read. |
-| Logs | Daily request count, with an alert at 70,000. |
+1. **Cloudflare first.** One rate limiting rule in the dashboard, no code:
+   path starts with `/api/`, counted per IP over 10 seconds. It blocks before
+   the Worker runs, so blocked requests cost nothing. These are the Free
+   plan's fixed settings.
+2. **In the Worker, only if the rule is not enough.** Hono has no built-in
+   rate limiter. The third-party `hono-rate-limiter` exists, but Void's docs
+   say its default store fails on Workers. Void's documented way is the
+   Workers Rate Limiting binding: a `ratelimits` entry in `void.config.ts` and
+   one `c.env.LIMITER.limit({ key })` call in a middleware. Either way a
+   limited request has already been counted, so this protects the database,
+   not the quota.
 
-Not used, and why: the Workers Rate Limiting binding (a limited request has
-already been counted against the quota, and without a user id the only key is
-the IP, which Cloudflare advises against), and `cpu_ms` limits (Free is already
-10 ms). A patient attacker with several addresses can still exhaust the Free
-quota; the fix then is Workers Paid, not more code.
+Hono built-ins we use instead of writing our own: `cors`, `etag`, `cache`,
+`secure-headers`, `timeout`.
+
+Also: zod rejects bad input before any database read, and unknown Domains are
+answered from the cache after the first time.
 
 ## 9. Keeping Safari fast
 
 The extension stays vanilla JS and CSS. Rules for phase 6:
 
 1. `run_at: document_idle`, top frame only.
-2. First action: one storage read of the Market's Domain list (7–13 KB) and a
-   match of the page's host. On no match the script ends: no message, no DOM
-   change, no observer, no timer, no network.
+2. First action: one storage read of the Domain list and a host match. No
+   match: no message, no DOM change, no observer, no timer, no network.
 3. On a match, wait for the `load` event and for the tab to be visible, then
-   read the Offers and show the pill. (`requestIdleCallback` is not in released
-   Safari.)
-4. A page never fetches and never waits for the background script.
-5. Refresh is lazy: a page that sees data older than 6 hours sends one
-   fire-and-forget message; the background script does one conditional GET
-   with a 10-second timeout.
-6. A 429 or 5xx pauses refreshes for 15 minutes, doubling up to 6 hours. No
-   retry within a page view.
-7. Stored data is used for up to 14 days offline.
-8. A Campaign past its end date is hidden on the device, whatever is stored.
+   ask the background script. (`requestIdleCallback` is not in released Safari.)
+4. Only the background script calls the API: one call per Domain at a time,
+   10-second timeout, low priority, no retry within a page view.
+5. An answer is stored per Domain for an hour and shown at once on the next
+   visit while it refreshes.
+6. A 429 or 5xx pauses calls for 15 minutes, doubling up to 6 hours.
+7. A Bonus past its end date is hidden on the device, whatever is stored.
 
 Today, by comparison, every page sends a message to the background script,
-reads the whole 341 KB feed, loops over all 985 Domains, and fetches from the
-page when the copy is over an hour old.
+reads the whole 341 KB feed and loops over all 985 Domains.
 
 Test: on a non-Partner page the extension makes 0 requests and sends 0
-messages; on a Partner page the pill appears with the network off.
+messages.
 
 ## 10. Website and localisation
 
@@ -332,9 +361,7 @@ Lingui, set up by following <https://lingui.dev/setup.md>:
 The Test page keeps its contract with the extension: host
 `eurobonus.pompa.se`, `main .hero`, `<html lang>`, and `test-extension.js`.
 
-Privacy text: under option D only the paragraph that says "static file, no
-application server, no database" changes, and the App Store label stays "Data
-Not Collected".
+Privacy text and the App Store label change as section 7 describes.
 
 Not documented, so phase 1 starts with a spike: the Lingui macro plugin next to
 Void's plugins, `.po` imports in the Worker bundle, and `routing.rewrites`
@@ -342,33 +369,34 @@ together with `routing.trailingSlash`.
 
 ## 11. Observability
 
-`void/log`, one JSON line per event, read in Cloudflare Workers Logs:
+`void/log`, one JSON line per event, read in Cloudflare Workers Logs. This is
+the record of a Run; there is no runs table.
 
 ```ts
-const log = logger.child({ component: 'workflow.campaigns', runId });
+const log = logger.child({ component: 'workflow.campaigns', instanceId });
 log.info('market.fetched', { market, shops, domains });
-log.warn('guard.stopped', { market, wouldRetire, total });
+log.warn('guard.stopped', { market, wouldDelete, total });
 ```
 
 | Where | Events |
 |---|---|
-| Workflow | `run.started`, `market.fetched`, `plan.built` (with counts), `guard.stopped`, `domain.manual_shadowed`, `run.finished`, `run.failed` |
-| API | `api.request` with route, Market, status, duration |
+| Workflow | `run.started`, `market.fetched`, `diff.built` (with counts), `guard.stopped`, `run.finished`, `run.failed` |
+| API | `api.request` with route, Market, status, duration; never the Domain |
 | Upstream | `upstream.invalid` with the zod issues |
 
 Cloudflare's own invocation logs record the full URL and the client IP for up
-to 7 days. Turn them off (`observability.logs.invocation_logs = false`) so the
-policy's "no record" stays true. The old `eb-feed` worker has them enabled
-today; that is a follow-up outside this plan.
+to 7 days. Turn them off (`observability.logs.invocation_logs = false`).
 
 ## 12. Other improvements worth including
 
 | Improvement | Why | When |
 |---|---|---|
-| Campaign history and a "new and ending soon" list | Falls out of the `campaigns` table. | phase 4 |
+| Campaign history and a "new and ending soon" list | Needs a history table; not in the first data model. | later |
+| Write endpoints behind sign-in (Void has auth) | Completes CRUD; replaces editing in D1 Studio. | later |
+| Content script registered for Partner Domains only | No extension code on other sites. | later |
 | Public partners page per Market | Makes the site useful on its own; shows the cross-market reach. | phase 4 |
-| Partner logos and categories | SAS provides them; the old feed dropped them. | phase 2 |
-| Failure alert when a Run fails or the guard stops it | Today a failure is only a log line. | phase 2 |
+| Partner logos | SAS provides them; the old feed dropped them. | phase 2 |
+| Failure alert when a Run fails or the guard stops it | Otherwise a failure is only a log line. | later |
 | Dry run of the workflow | Test against live SAS data without writing. | phase 2 |
 | Security headers and CSP | Void has a guide; cheap. | phase 4 |
 | Rename `FEED_HOST` to `API_HOST` in the Xcode config | Matches the glossary. | phase 6 |
@@ -379,7 +407,7 @@ today; that is a follow-up outside this plan.
 ## 13. Deploy and cutover
 
 1. `void deploy --platform cloudflare`: builds, creates D1, applies migrations.
-2. Seed, then start the workflow once; compare counts with today's feed (727 Partners).
+2. Start the workflow once; compare counts with today's feed (727 Partners).
 3. Move `eurobonus.pompa.se`: remove it from GitHub Pages, confirm the
    `github.io` DNS record is gone, `void domain add eurobonus.pompa.se`.
 4. Delete `.github/workflows/pages.yml`, `scripts/build-site.mjs`, `docs/`.
@@ -390,38 +418,30 @@ today; that is a follow-up outside this plan.
 | Phase | Result | Verified by |
 |---|---|---|
 | 1 | Monorepo root, `apps/web` scaffold, the Lingui spike: one page rendered on the server in two Locales | dev server; `vp check`; CPU time of a page render |
-| 2 | Schema, migration, seed, Campaigns workflow with logging | local run fills D1; a second run writes nothing |
-| 3 | API v1 routes, validation, ETag, CORS | requests against the local server |
+| 2 | Schema, migration, Campaigns workflow with logging | local run fills D1; a second run writes nothing |
+| 3 | API v1 routes with validation, cors, etag, cache | requests against the local server |
 | 4 | All website pages in five Locales, partners page | every URL in section 10 renders; Test page handshake |
 | 5 | Deploy, rate limiting rule, domain move, CI | section 13 |
-| 6 | Extension and app on API v1 by the rules in section 9; retire `workers/eb-feed` | separate change |
+| 6 | Extension and app on API v1 by the rules in sections 7 and 9; privacy text; retire `workers/eb-feed` | separate change |
 
 ## 15. Risks
 
 - **10 ms CPU on Workers Free.** A server-rendered React page or zod-parsing a
   shop list may exceed it. Measured in phases 1 and 2; the answer may be
   Workers Paid.
+- **iOS background script.** A first visit shows no pill if Safari fails to
+  wake it (section 7).
 - **Not documented in Void**: `vp create void`, Lingui with Void's rendering,
-  ETag on API routes, `db.batch()` counting. Each has a spike or a fallback above.
+  Hono `etag` and `cache` on API routes, `db.batch()` counting. Each has a spike or a fallback above.
 - **No Worker previews**: the first real test is the workers.dev deploy.
 - **Translations**: three new languages of legal text need a human check.
 - **Hostname move**: the site is briefly down during the switch.
 
-## 16. Review of the previous draft
+## 16. Review history
 
-Three reviewers scored the draft from 1 to 10. Their findings are applied above.
-
-| Area | Score | Main finding, now fixed |
-|---|---|---|
-| Versioning | 8 | Right choice; the rules for "breaking" were too narrow. |
-| Monorepo | 8 | Right choice; the root files and the Xcode Cloud limits were missing. |
-| Endpoint design | 6 | `resolve` returned one Partner and a 404; now a list, always 200. |
-| Naming and glossary | 6 | Tables and events did not follow the glossary. |
-| Lingui with Void | 6 | Locale must travel as props; no `Accept-Language` redirect. |
-| Data model | 5 | Nightly timestamps, redundant columns, missing SAS fields. |
-| Hybrid lookup | 5 | Put the pill behind the least reliable part of iOS Safari. |
-| Workflow | 4 | Unbounded batch sizes; reads outside steps; wrong use of `revalidate`. |
-| Privacy | 4 | Default Cloudflare logs would keep URL and IP. |
-| Safari specifics | 4 | Relied on `requestIdleCallback`, which Safari does not ship. |
-| Rate limiting | 4 | The Worker-side limiter protects nothing on the Free plan. |
-| Caching | 2 | Void never caches `/api`; server-side caching removed. |
+Three reviewers scored an earlier draft (caching 2, rate limiting 4, workflow
+4, privacy 4, Safari 4, data model 5, lookup 5, endpoints 6, naming 6, Lingui
+6, versioning 8, monorepo 8). Their corrections are applied. Two of their
+recommendations were then overruled by you: the data model is simpler than
+they proposed, and the extension resolves through the API instead of keeping
+all Market data on the device. Section 7 keeps the costs of that choice visible.
