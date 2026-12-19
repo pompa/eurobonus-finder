@@ -44,7 +44,7 @@ gained.
 /                       package.json, pnpm-workspace.yaml, vite.config.ts
   apps/web/             the Void app (this plan)
   apps/extension/       later, only if the extension gets a build
-  packages/match/       the matching helper: plain JS, no build, used by web and extension (section 7)
+  packages/utils/       shared helpers: matching, formatters. Plain JS, no build, used by web and extension (section 7)
   EuroBonus Finder/     the Xcode project, unchanged
   workers/eb-feed/      Feed v0, untouched, outside the workspace, deleted later
 ```
@@ -285,8 +285,9 @@ the App Store label stays "Data Not Collected".
 | `hosts.{market}` | host → positions in the Campaign list (about 10 KB) | on every page |
 | `campaigns.{market}` | the Campaigns | only on a match, on Google, in the popup |
 
-**The helper**: `packages/match/match.js`, one plain JS file with no
-dependencies and no build, typed with JSDoc. The website imports it; the
+**The helper**: `packages/utils/match.js`, plain JS with no dependencies and
+no build, typed with JSDoc. `packages/utils` also holds general formatters
+and helpers. The website imports it; the
 extension gets a copy in its Resources folder, and CI fails if the copy differs.
 
 | Function | Does |
@@ -319,6 +320,23 @@ results, search in the app and popup):
 
 Never matched: IP addresses, `localhost`, and a bare top-level name.
 
+**Cost of a match.** Nothing scans the list.
+
+- `buildIndex` runs once per refresh (about once a day) and is the only step
+  that visits every Campaign.
+- `matchUrl` is a keyed lookup per host label: at most four or five lookups
+  for a page, whatever the list size. No regular expression runs over the list.
+- `matchName` is one keyed lookup on the normalised name.
+- The stored host index is a plain object, so reading it needs no rebuild.
+
+**Run only where relevant.** The content script is not declared for all sites.
+The background script registers it with `scripting.registerContentScripts`
+(Safari 16.4+) for the listed hosts, plus Google and the SAS shop. The browser
+then does the host check natively and starts no extension code on other pages.
+The registration is renewed when the list changes. If Safari's site-access
+model blocks this, the fallback is the rules in section 9, which cost one
+small storage read per page.
+
 Cases the helper must pass (tests are deferred, so these are the checklist):
 
 | Input | Result |
@@ -332,9 +350,7 @@ Cases the helper must pass (tests are deferred, so these are the checklist):
 | name `Åhléns`, name `ahlens.se` | Åhléns |
 | name `Out` | nothing |
 
-Later, not now: `scripting.registerContentScripts` (Safari 16.4+) could
-register the content script for listed hosts only, so no extension code runs
-elsewhere. `declarativeContent` cannot show the pill.
+`declarativeContent` cannot show the pill, so it is not used.
 
 ## 8. Abuse and rate limits
 
@@ -443,7 +459,6 @@ to 7 days. Turn them off (`observability.logs.invocation_logs = false`).
 |---|---|---|
 | Campaign history and a "new and ending soon" list | Needs a history table; not in the first data model. | later |
 | Write endpoints behind sign-in (Void has auth) | Completes CRUD; replaces editing in D1 Studio. | later |
-| Content script registered for listed hosts only | No extension code on other sites. | later |
 | Public partners page per Market | Makes the site useful on its own; shows the cross-market reach. | phase 4 |
 | Partner logos | SAS provides them; the old feed dropped them. | phase 2 |
 | Failure alert when a Run fails or the guard stops it | Otherwise a failure is only a log line. | later |
