@@ -346,7 +346,7 @@ Cases the helper must pass (tests are deferred, so these are the checklist):
 | `https://bokus.com/play/abc` | Bokus Play |
 | `https://bokus.com/playground` | Bokus |
 | `https://outnorth.com.evil.example/` | nothing |
-| `https://xn--hlens-iua.se/` with `åhlens.se` listed | Åhléns |
+| `https://xn--hlens-lra.se/` with `åhlens.se` listed | Åhléns |
 | name `Åhléns`, name `ahlens.se` | Åhléns |
 | name `Out` | nothing |
 

@@ -1,0 +1,10 @@
+{
+  "name": "@eb/utils",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./match": "./match.js",
+    "./format": "./format.js"
+  }
+}

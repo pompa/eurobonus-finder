@@ -1,0 +1,20 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-20 00:07+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: sv\n"
+
+#: pages/[locale]/index.tsx:11
+msgid "EuroBonus Finder shows you when the shop you visit gives EuroBonus points."
+msgstr "EuroBonus Finder visar när butiken du besöker ger EuroBonus-poäng."
+
+#: pages/[locale]/index.tsx:8
+msgid "Find EuroBonus partners while you shop"
+msgstr "Hitta EuroBonus-partner medan du handlar"
+
+#: pages/_not-found.tsx:7
+msgid "Page not found"
+msgstr "Sidan hittades inte"
