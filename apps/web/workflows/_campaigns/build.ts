@@ -1,7 +1,7 @@
 // Builds the Campaign rows from the Upstream lists of every Market. Pure.
-import { type Campaign, type Domain, Market } from "@schema";
-import { MANUAL_DOMAINS } from "./manual-domains";
-import { type DomainList, type Shop, type Source, UPSTREAM } from "./upstream";
+import { type Campaign, type Domain, Market } from '@schema';
+import { MANUAL_DOMAINS } from './manual-domains';
+import { type DomainList, type Shop, type Source, UPSTREAM } from './upstream';
 
 export type Sources = Record<Market, Source>;
 
@@ -22,13 +22,13 @@ export function isoDate(value: string | null): string | null {
 
 /** "WWW.Outnorth.com/dk/" → { domain: "outnorth.com", path: "/dk" }. The path keeps its case. */
 export function toDomain(raw: string): Domain | null {
-  const [hostPart = "", ...segments] = raw.trim().split("/");
+  const [hostPart = '', ...segments] = raw.trim().split('/');
   const domain = hostPart
     .toLowerCase()
-    .replace(/^www\./, "")
-    .replace(/\.$/, "");
+    .replace(/^www\./, '')
+    .replace(/\.$/, '');
   if (!domain) return null;
-  const path = `/${segments.join("/")}`.replace(/\/+$/, "");
+  const path = `/${segments.join('/')}`.replace(/\/+$/, '');
   return path ? { domain, path } : { domain };
 }
 
@@ -51,7 +51,7 @@ function readList(list: DomainList): Listed {
   return { byShop, owners };
 }
 
-const key = (d: Domain) => `${d.domain}${d.path ?? ""}`;
+const key = (d: Domain) => `${d.domain}${d.path ?? ''}`;
 const byKey = (a: Domain, b: Domain) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0);
 
 function toRow(market: Market, shop: Shop, domains: Domain[], today: string): Campaign {
@@ -64,7 +64,7 @@ function toRow(market: Market, shop: Shop, domains: Domain[], today: string): Ca
     market,
     name: shop.name,
     url: `https://onlineshopping.flysas.com/${UPSTREAM[market].shopPath}/${shop.slug}/${shop.uuid}`,
-    kind: shop.commission_type === "fixed" ? "fixed" : "variable",
+    kind: shop.commission_type === 'fixed' ? 'fixed' : 'variable',
     basePoints: shop.points,
     bonusPoints: bonus ? shop.points_campaign : null,
     bonusEndsOn: bonus ? bonusEndsOn : null,
@@ -89,7 +89,7 @@ export function buildCampaigns(sources: Sources, today: string): BuildResult {
     Listed
   >;
   const rows: Campaign[] = [];
-  const gaps = {} as BuildResult["gaps"];
+  const gaps = {} as BuildResult['gaps'];
 
   for (const market of markets) {
     const { byShop, owners } = listed[market];

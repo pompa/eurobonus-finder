@@ -1,8 +1,8 @@
-import cloudflare from "@cloudflare/oxlint-config/vite-plus";
-import { defineConfig, lazyPlugins } from "vite-plus";
-import { voidPlugin } from "void";
-import { voidReact } from "@void/react/plugin";
-import { lingui } from "@lingui/vite-plugin";
+import cloudflare from '@cloudflare/oxlint-config/vite-plus';
+import { defineConfig, lazyPlugins } from 'vite-plus';
+import { voidPlugin } from 'void';
+import { voidReact } from '@void/react/plugin';
+import { lingui } from '@lingui/vite-plugin';
 
 export default defineConfig({
   lint: {
@@ -11,14 +11,15 @@ export default defineConfig({
     env: cloudflare.env,
     ignorePatterns: [
       ...cloudflare.ignorePatterns,
-      "**/dist/**",
-      "**/.void/**",
-      "**/.wrangler/**",
-      "**/.cloudflare/**",
+      '**/dist/**',
+      '**/.void/**',
+      '**/.wrangler/**',
+      '**/.cloudflare/**',
     ],
   },
   fmt: {
-    ignorePatterns: ["db/migrations/meta/**"],
+    ignorePatterns: ['db/migrations/meta/**'],
+    singleQuote: true,
   },
   plugins: lazyPlugins(() => [
     // Lingui runs first: its macros must be expanded before the React Compiler sees the code.

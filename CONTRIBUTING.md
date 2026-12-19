@@ -92,8 +92,8 @@ upload with `fastlane` — never typed into the App Store Connect web form. See
 
 The extension never calls SAS directly. A Cloudflare Worker in
 [`workers/eb-feed`](workers/eb-feed) fetches the public partner data nightly and
-publishes one JSON file per market to an R2 bucket. Its
-[README](workers/eb-feed/README.md) covers running your own copy.
+publishes one JSON file per market to an R2 bucket. `PLAN-V2.md` describes
+the v2 API that replaces it.
 
 ## Website
 

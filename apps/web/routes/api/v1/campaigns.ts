@@ -1,8 +1,8 @@
 // GET /api/v1/campaigns. The path names the collection; query parameters are filters.
-import { type Campaign, campaigns, Market } from "@schema";
-import { defineHandler } from "void";
-import { and, asc, db, eq, gte, isNotNull, isNull, lt, or, sql } from "void/db";
-import { z } from "zod";
+import { type Campaign, campaigns, Market } from '@schema';
+import { defineHandler } from 'void';
+import { and, asc, db, eq, gte, isNotNull, isNull, lt, or, sql } from 'void/db';
+import { z } from 'zod';
 
 const query = z.object({
   market: Market.optional(),
@@ -11,7 +11,7 @@ const query = z.object({
     .string()
     .trim()
     .toLowerCase()
-    .transform((host) => host.replace(/^www\./, ""))
+    .transform((host) => host.replace(/^www\./, ''))
     .optional(),
   /** A Partner id. */
   partner: z.string().optional(),

@@ -1,7 +1,7 @@
-import { setupI18n } from "@lingui/core";
-import { I18nProvider } from "@lingui/react";
-import { useShared } from "@void/react";
-import { useMemo, type ReactNode } from "react";
+import { setupI18n } from '@lingui/core';
+import { I18nProvider } from '@lingui/react';
+import { useShared } from '@void/react';
+import { useMemo, type ReactNode } from 'react';
 
 export default function Layout({ children }: { children: ReactNode }) {
   const { locale, messages } = useShared();

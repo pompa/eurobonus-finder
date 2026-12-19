@@ -1,5 +1,5 @@
 // Compares the rows in the database with the rows built from Upstream. Pure.
-import type { Campaign, Market } from "@schema";
+import type { Campaign, Market } from '@schema';
 
 export interface CampaignKey {
   partnerId: string;
@@ -13,10 +13,10 @@ export interface Diff {
   remove: CampaignKey[];
 }
 
-const id = (row: CampaignKey) => `${row.market}:${row.partnerId}`;
+const rowKey = (row: CampaignKey) => `${row.market}:${row.partnerId}`;
 
 /** A row as text, with a fixed field order, so two rows compare by value. */
-const valueOf = (row: Campaign) =>
+const serialize = (row: Campaign) =>
   JSON.stringify([
     row.name,
     row.url,
@@ -28,12 +28,12 @@ const valueOf = (row: Campaign) =>
   ]);
 
 export function diffCampaigns(current: Campaign[], next: Campaign[]): Diff {
-  const before = new Map(current.map((row) => [id(row), valueOf(row)]));
-  const after = new Set(next.map(id));
+  const before = new Map(current.map((row) => [rowKey(row), serialize(row)]));
+  const after = new Set(next.map(rowKey));
   return {
-    upsert: next.filter((row) => before.get(id(row)) !== valueOf(row)),
+    upsert: next.filter((row) => before.get(rowKey(row)) !== serialize(row)),
     remove: current
-      .filter((row) => !after.has(id(row)))
+      .filter((row) => !after.has(rowKey(row)))
       .map(({ partnerId, market }) => ({ partnerId, market })),
   };
 }

@@ -23,20 +23,20 @@ const IPV4 = /^\d{1,3}(?:\.\d{1,3}){3}$/;
  * @returns {string | null}
  */
 export function normalizeHost(host) {
-  if (typeof host !== "string") return null;
+  if (typeof host !== 'string') return null;
   let h = host.trim().toLowerCase();
   if (!h) return null;
-  if (h.includes(":") || h.startsWith("[")) return null; // IPv6 or port
+  if (h.includes(':') || h.startsWith('[')) return null; // IPv6 or port
   try {
-    h = new URL("http://" + h).hostname; // punycode, canonical numeric hosts
+    h = new URL('http://' + h).hostname; // punycode, canonical numeric hosts
   } catch {
     return null;
   }
-  h = h.replace(/\.$/, "");
-  if (h.startsWith("www.")) h = h.slice(4);
-  if (!h || h === "localhost" || h.endsWith(".localhost")) return null;
-  if (IPV4.test(h) || h.includes(":")) return null;
-  const labels = h.split(".");
+  h = h.replace(/\.$/, '');
+  if (h.startsWith('www.')) h = h.slice(4);
+  if (!h || h === 'localhost' || h.endsWith('.localhost')) return null;
+  if (IPV4.test(h) || h.includes(':')) return null;
+  const labels = h.split('.');
   if (labels.length < 2 || labels.some((l) => !l)) return null;
   return h;
 }
@@ -50,18 +50,18 @@ const FORM_END = /\s+(?:ab|as|asa|aps|a\/s|oy|oyj|ltd|gmbh|inc)$/;
  * @returns {string}
  */
 export function normalizeName(name) {
-  if (typeof name !== "string") return "";
+  if (typeof name !== 'string') return '';
   let s = name
     .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/ø/g, "o")
-    .replace(/æ/g, "ae")
-    .replace(/ß/g, "ss")
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/ø/g, 'o')
+    .replace(/æ/g, 'ae')
+    .replace(/ß/g, 'ss')
     .trim();
-  s = s.replace(TLD_END, "").trim();
-  s = s.replace(FORM_END, "");
-  return s.replace(/[^\p{L}\p{N}]/gu, "");
+  s = s.replace(TLD_END, '').trim();
+  s = s.replace(FORM_END, '');
+  return s.replace(/[^\p{L}\p{N}]/gu, '');
 }
 
 /**
@@ -69,9 +69,9 @@ export function normalizeName(name) {
  * @returns {string | undefined}
  */
 function normalizePath(p) {
-  if (typeof p !== "string" || !p.startsWith("/")) return undefined;
-  const t = p.toLowerCase().replace(/\/+$/, "");
-  return t === "" ? undefined : t;
+  if (typeof p !== 'string' || !p.startsWith('/')) return undefined;
+  const t = p.toLowerCase().replace(/\/+$/, '');
+  return t === '' ? undefined : t;
 }
 
 /**
@@ -119,9 +119,9 @@ export function buildIndex(campaigns) {
  */
 export function matchHost(index, url) {
   try {
-    if (!index || typeof url !== "string") return null;
+    if (!index || typeof url !== 'string') return null;
     const u = new URL(url);
-    if (u.protocol !== "http:" && u.protocol !== "https:") return null;
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
     let host = normalizeHost(u.hostname);
     if (!host) return null;
     const hosts = index.hosts;
@@ -136,8 +136,8 @@ export function matchHost(index, url) {
           return { host, entries, pathname };
         }
       }
-      const dot = host.indexOf(".");
-      if (dot < 0 || host.indexOf(".", dot + 1) < 0) return null;
+      const dot = host.indexOf('.');
+      if (dot < 0 || host.indexOf('.', dot + 1) < 0) return null;
       host = host.slice(dot + 1);
     }
   } catch {
@@ -162,7 +162,7 @@ export function matchUrl(index, url) {
     const p = e.path;
     if (!p) {
       if (noPath < 0) noPath = e.i;
-    } else if ((pathname === p || pathname.startsWith(p + "/")) && p.length > bestLen) {
+    } else if ((pathname === p || pathname.startsWith(p + '/')) && p.length > bestLen) {
       best = e.i;
       bestLen = p.length;
     }
@@ -183,7 +183,7 @@ export function matchName(index, name) {
     const n = normalizeName(name);
     if (n.length < 3 || !index || !index.names || !hasOwn(index.names, n)) return -1;
     const i = index.names[n];
-    return typeof i === "number" ? i : -1;
+    return typeof i === 'number' ? i : -1;
   } catch {
     return -1;
   }
