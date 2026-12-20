@@ -5,6 +5,10 @@ import { type Shop, type Upstream, upstreamLocales } from './upstream';
 
 export type Upstreams = Record<Market, Upstream>;
 
+// Shops, by slug, that track a purchase on their own side: their site sets no affiliate cookie.
+// Upstream does not say which; checked by hand in December 2026.
+const shopsWithoutAffiliateCookie = new Set(['amazon']);
+
 /** 'WWW.Outnorth.com/dk/' → { domain: 'outnorth.com', path: '/dk' }. The path keeps its case. */
 function parseDomain(address: string): Domain | null {
   const url = URL.parse(`https://${address.trim().replace(/^https?:\/\//i, '')}`);
@@ -56,6 +60,7 @@ function buildCampaign(market: Market, shop: Shop, domains: Domain[], today: str
     bonusPoints: hasBonus ? shop.points_campaign : null,
     bonusEndsOn: hasBonus ? endsOn : null,
     domains,
+    tracksByCookie: !shopsWithoutAffiliateCookie.has(shop.slug),
   };
 }
 

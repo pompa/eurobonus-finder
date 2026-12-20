@@ -35,6 +35,7 @@
       ],
       "js": [
         "match.js",
+        "activation.js",
         "campaigns.js",
         "content.js"
       ],

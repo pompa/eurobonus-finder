@@ -69,6 +69,12 @@ export default function PrivacyPage() {
             <strong>Which one-time tips you have already seen</strong>, so they do not repeat.
           </Trans>
         </li>
+        <li>
+          <Trans>
+            <strong>When you last activated a partner</strong>, so the extension can show whether
+            points are being tracked.
+          </Trans>
+        </li>
       </ul>
       <p>
         <Trans>

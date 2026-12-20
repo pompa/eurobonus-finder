@@ -3,7 +3,8 @@
 //   matchIndex.{market}  the Match index; read on every page
 //   campaigns.{market}   the Campaigns; read only on a match, on Google and in the popup
 // `retry.{market}` holds the pause after the server answers without a usable list.
-// `buildIndex` comes from match.js (packages/utils/match.js), loaded before this file.
+// `activations` holds when the user last activated a Partner, by Partner id.
+// match.js (packages/utils) is loaded before this file; so is activation.js where a page reads the activation state.
 globalThis.EBCampaigns = (() => {
   const api = globalThis.browser || globalThis.chrome;
   const APP_URL = "__APP_URL_SCHEME__://";
@@ -163,6 +164,24 @@ globalThis.EBCampaigns = (() => {
     return null;
   };
 
+  // When the user last activated a Partner, by Partner id. Activations that no longer hold are dropped.
+  const recordActivation = async (partnerId) => {
+    const now = Date.now();
+    const held = Object.entries((await read("activations")) || {}).filter(([, at]) => now - at < ACTIVATION_MS);
+    await write({ activations: { ...Object.fromEntries(held), [partnerId]: now } });
+  };
+
+  // For a page: the background script holds the login, the page knows its cookies.
+  const readActivationState = async (campaign, hasAffiliateCookie) =>
+    activationState({
+      now: Date.now(),
+      loginExpiresAt: await api.runtime.sendMessage({ type: "shopping-login" }).catch(() => 0),
+      activatedAt: (await read("activations"))?.[campaign.partnerId],
+      hasAffiliateCookie,
+      // False for a Partner that tracks a purchase on its own side, such as Amazon.
+      tracksByCookie: campaign.tracksByCookie !== false,
+    });
+
   return {
     appURL: (path) => APP_URL + path,
     config,
@@ -179,5 +198,7 @@ globalThis.EBCampaigns = (() => {
     storePendingReturn,
     clearPendingReturn,
     getPendingReturn,
+    recordActivation,
+    readActivationState,
   };
 })();

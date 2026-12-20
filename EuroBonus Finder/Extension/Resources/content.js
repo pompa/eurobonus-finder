@@ -4,7 +4,7 @@
 
   const SAS_SHOP_BUTTON = "section.info-section div.info-wrapper button.button";
   const SAS_CONSENT_DIALOG_ID = "cookiescript_injected";
-  const AFFILIATE_PARAMS = ["irclickid", "irgwc", "irpid", "awc", "awinmid", "awinaffid", "at_gd", "tap_a", "tap_s", "tduid", "afsrc"];
+  const AFFILIATE_PARAMS = ["irclickid", "irgwc", "irpid", "awc", "awinmid", "awinaffid", "at_gd", "tap_a", "tap_s", "tduid", "afsrc", "ascsubtag"];
   const AFFILIATE_SOURCES = /impact|awin|adtraction|tradedoubler|cobiro|loyaltykey/;
 
   const PILL_ROOT_ID = "ebfinder-pill-root";
@@ -44,7 +44,12 @@
 
   sendToBackground({ type: "report-permissions", origin: location.origin, force: openedBySetup });
   if (location.hostname === config.sasShoppingHost) {
-    sendToBackground({ type: "keep-shopping-token", token: shoppingToken() });
+    const sendShoppingToken = () => sendToBackground({ type: "keep-shopping-token", token: shoppingToken() });
+    sendShoppingToken();
+    // A login or logout that does not reload the page.
+    globalThis.cookieStore?.addEventListener("change", (event) => {
+      if ([...event.changed, ...event.deleted].some((cookie) => cookie.name === "TOKEN")) sendShoppingToken();
+    });
   }
 
   // What the popup and the Dev page ask this page.
@@ -471,6 +476,7 @@
   const returnToOriginalPage = async (partnerId) => {
     const pending = await EBCampaigns.getPendingReturn(partnerId);
     if (!pending || !isAffiliateLanding()) return false;
+    await EBCampaigns.recordActivation(partnerId);
     await EBCampaigns.clearPendingReturn(partnerId);
     await stampTutorial("returned");
     if (pageOf(location.href) === pageOf(pending.originalUrl)) return false;
