@@ -203,16 +203,20 @@
     "message": "EuroBonus Finder tarvitsee pääsyn kaikille verkkosivustoille löytääkseen kumppanit. Avaa appi napauttamalla.",
     "description": "Popup notice body; tapping it opens the host app."
   },
-  "sortByPrice": {
-    "message": "Hinnan mukaan",
-    "description": "Tooltip on the sort button once the product cards are in price order."
-  },
-  "sortGoogleOrder": {
-    "message": "Googlen järjestys",
-    "description": "Tooltip on the sort button once the product cards are back in Google's order."
-  },
   "sortButton": {
     "message": "Järjestä",
-    "description": "Button above Google's product cards that switches between Google's order and price order."
+    "description": "Accessibility label of the sort menu above Google's product cards."
+  },
+  "sort_google": {
+    "message": "Oletus",
+    "description": "Sort menu option: the product cards in Google's own order."
+  },
+  "sort_price": {
+    "message": "Hinta",
+    "description": "Sort menu option: the product cards by price, cheapest first."
+  },
+  "sort_partners": {
+    "message": "EuroBonus",
+    "description": "Sort menu option: EuroBonus partners' product cards first, then by price."
   }
 }
