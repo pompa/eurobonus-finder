@@ -422,6 +422,8 @@
     api.storage.local.set({ pillDismissTipShown: true }).catch(() => {});
     delete pill.dataset.state;
     pill.querySelector("span").textContent = t("pillDismissTip");
+    pill.setAttribute("aria-label", t("pillDismissTip"));
+    pill.role = "status";
     pill.classList.add("is-leaving");
     pill.addEventListener("animationend", () => root.remove(), { once: true });
   };

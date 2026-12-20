@@ -188,6 +188,10 @@
 .eb-pill.is-leaving {
   font-weight: 500;
   font-size: 13px;
+  max-width: calc(100vw - 16px);
+  height: auto;
+  min-height: 32px;
+  white-space: normal;
   pointer-events: none;
   animation: eb-confirm 4s linear forwards;
 }
