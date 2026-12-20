@@ -484,28 +484,31 @@
     "position:absolute;top:50%;left:50%;translate:-50% -50%;display:block;width:20px;height:20px;max-width:none;border-radius:4px";
   // On a product card the badge is a tab in the bottom corner of the card's ring, clear of a shop's own
   // labels at the top, and says the points the purchase gives. The price rank is a tab in the top corner.
+  // EB blue, softer on a dark page.
+  const EB_BLUE = matchMedia("(prefers-color-scheme: dark)").matches ? "#4c7dea" : "#003df5";
   const CARD_MARK_STYLE =
-    "position:absolute;right:0;display:flex;align-items:center;gap:4px;height:26px;margin:0;border:0;color:#fff;background:#003df5;" +
+    "position:absolute;right:0;display:flex;align-items:center;gap:4px;height:26px;margin:0;border:0;color:#fff;" +
+    `background:${EB_BLUE};` +
     "font:600 12px/26px system-ui;white-space:nowrap;user-select:none;z-index:2147483647;opacity:1";
   const CHIP_STYLE = CARD_MARK_STYLE + ";bottom:0;padding:0 9px 0 6px;cursor:pointer";
   const CHIP_ICON_STYLE = "display:block;width:20px;height:20px;fill:#fff";
-  const RING_STYLE = "position:absolute;inset:0;margin:0;padding:0;border:3px solid #003df5;background:none;pointer-events:none;z-index:2147483646;opacity:1";
+  const RING_STYLE = `position:absolute;inset:0;margin:0;padding:0;border:3px solid ${EB_BLUE};background:none;pointer-events:none;z-index:2147483646;opacity:1`;
   const RANK_STYLE = CARD_MARK_STYLE + ";top:0;padding:0 8px;pointer-events:none";
   const CHEAPEST_STYLE = RANK_STYLE + ";background:#f59e0b;color:#1f1300";
   // The sort menu sits by Google's own "⋮" button: EB blue, lighter where the page is dark.
-  const SORT_BLUE = matchMedia("(prefers-color-scheme: dark)").matches ? "#8ab4f8" : "#003df5";
-  const SORT_CHEVRON = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23${SORT_BLUE.slice(1)}' stroke-width='1.5'/%3E%3C/svg%3E")`;
+  const SORT_CHEVRON = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23${EB_BLUE.slice(1)}' stroke-width='1.5'/%3E%3C/svg%3E")`;
   const SORT_MENU_STYLE =
     "display:block;flex:none;align-self:center;width:auto;height:28px;padding:0 26px 0 12px;appearance:none;-webkit-appearance:none;" +
-    `border:1px solid ${SORT_BLUE};border-radius:14px;background:${SORT_CHEVRON} no-repeat right 10px center / 10px 6px;color:${SORT_BLUE};` +
+    `border:1px solid ${EB_BLUE};border-radius:14px;background:${SORT_CHEVRON} no-repeat right 10px center / 10px 6px;color:${EB_BLUE};` +
     "font:500 13px/26px system-ui;white-space:nowrap;cursor:pointer;opacity:1";
   // On a site's logo the badge is a blue ring with a white gap inside it, and a round "EB" mark on its bottom-right corner.
   const LOGO_RING_STYLE =
-    "position:absolute;inset:0;margin:0;padding:0;border:2px solid #003df5;border-radius:50%;box-sizing:border-box;background:none;" +
+    `position:absolute;inset:0;margin:0;padding:0;border:2px solid ${EB_BLUE};border-radius:50%;box-sizing:border-box;background:none;` +
     "box-shadow:inset 0 0 0 1.5px #fff;pointer-events:none;z-index:1;opacity:1";
   const LOGO_BADGE_STYLE =
     "position:absolute;right:-7px;bottom:-1px;width:16px;height:16px;margin:0;padding:0;border:0;border-radius:50%;box-sizing:border-box;" +
-    "background:#003df5;color:#fff;font:700 8px/16px system-ui;text-align:center;white-space:nowrap;cursor:pointer;user-select:none;z-index:2;opacity:1";
+    `background:${EB_BLUE};` +
+    "color:#fff;font:700 8px/16px system-ui;text-align:center;white-space:nowrap;cursor:pointer;user-select:none;z-index:2;opacity:1";
   const RANK_CLASS = "ebfinder-rank";
   const CARD_MIN_HEIGHT = 120;
   const important = (style) => style.replaceAll(";", " !important;") + " !important";
@@ -602,6 +605,7 @@
           b.offsetWidth <= 56 &&
           !host.contains(b) &&
           b.compareDocumentPosition(host) & Node.DOCUMENT_POSITION_FOLLOWING &&
+          host.getBoundingClientRect().top - b.getBoundingClientRect().bottom >= 0 &&
           host.getBoundingClientRect().top - b.getBoundingClientRect().bottom < 96,
       );
       if (buttons.length) return buttons.at(-1);
@@ -675,7 +679,8 @@
   // The site a logo belongs to: the first line beside it that starts with an address, like "https://www.shop.se › path".
   const SITE_LINE = /^(?:https?:\/\/)?((?:[\w-]+\.)+[a-z]{2,})(?=$|[\s›/])/i;
   const logoHost = (logo) => {
-    for (let el = logo.parentElement; el && el.offsetHeight <= 130; el = el.parentElement) {
+    const logos = (el) => [...el.querySelectorAll("img")].filter(isLogo).length;
+    for (let el = logo.parentElement; el && el.offsetHeight <= 130 && logos(el) === 1; el = el.parentElement) {
       const lines = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
       for (let line = lines.nextNode(); line; line = lines.nextNode()) {
         const host = line.data.trim().match(SITE_LINE)?.[1];
@@ -723,6 +728,7 @@
     }
     if (logo) {
       if (getComputedStyle(logo).position === "static") logo.style.setProperty("position", "relative", "important");
+      logo.style.setProperty("border-color", "transparent", "important");
       addToFrame(logo, document.createElement("span"), LOGO_RING_STYLE);
       addToFrame(logo, badge, LOGO_BADGE_STYLE);
       return;
@@ -733,6 +739,8 @@
       return;
     }
     const radius = frameRadius(card.frame);
+    // Our ring stands in for Google's own outline, which would show as a second edge around it.
+    card.frame.style.setProperty("border-color", "transparent", "important");
     addToFrame(card.frame, document.createElement("span"), `${RING_STYLE};border-radius:${radius}`);
     addToFrame(card.frame, badge, `${CHIP_STYLE};border-radius:${radius} 0`);
   };
