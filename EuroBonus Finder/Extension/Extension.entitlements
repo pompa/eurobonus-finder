@@ -6,5 +6,10 @@
 	<array>
 		<string>group.$(APP_BUNDLE_ID)</string>
 	</array>
+	<!-- iCloud key-value store, one for the app and the extension on every
+	     device (Shared/CloudSettings.swift). Same identifier in both
+	     entitlements files. -->
+	<key>com.apple.developer.ubiquity-kvstore-identifier</key>
+	<string>$(TeamIdentifierPrefix)$(APP_BUNDLE_ID)</string>
 </dict>
 </plist>

@@ -28,7 +28,19 @@ struct ContentView: View {
                 setup.finishedAt = epochMs()
             }
         }
-        .onChange(of: setup.finishedAt) { showSetup = setup.finishedAt == nil }
+        .onChange(of: setup.finishedAt) {
+            showSetup = setup.finishedAt == nil
+            CloudSettings.save(setup)
+        }
+        // The market follows the user between devices (CloudSettings).
+        .onChange(of: setup.market) { CloudSettings.save(setup) }
+        .task {
+            CloudSettings.store.synchronize()
+            CloudSettings.reconcile()
+            for await _ in NotificationCenter.default.notifications(named: NSUbiquitousKeyValueStore.didChangeExternallyNotification) {
+                CloudSettings.reconcile()
+            }
+        }
         // A dismissed Setup forgets its deep link, so the next run starts at welcome.
         .onChange(of: showSetup) { if !showSetup { setupLink = nil } else { path = [] } }
         .onOpenURL(perform: open)

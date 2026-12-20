@@ -9,6 +9,8 @@ import Foundation
 //
 // Nothing else is stored. Whether the extension is on and allowed everywhere is
 // not state: the app derives it live (ExtensionState) from Safari and the ping.
+// The market also travels to the user's other devices through iCloud
+// (CloudSettings.swift).
 
 /// Stamped into both Info.plists from $(APP_BUNDLE_ID) at build time — the appex
 /// can't derive the container app's id from its own.

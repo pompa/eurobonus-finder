@@ -58,6 +58,44 @@
     </section>
 
     <section>
+      <h2>EB banner (Mac) — the pill's states, laid out along the top edge</h2>
+      <div id="mac-bars"></div>
+      <script>
+        // The Mac banner is the pill element with `is-bar` (see showPill in content.js); built here from the pill above.
+        const mark = document.querySelector(".stage .eb-pill svg").outerHTML;
+        const about = '<span class="eb-bar-about"><strong>Adidas är en EuroBonus-partner</strong> Tjäna 5 poäng per 100 kr</span>';
+        const states = [
+          ["", "Aktivera", ""],
+          ["loginRequired", "Logga in", ""],
+          ["cookiesNeeded", "Acceptera cookies", ""],
+          ["working", "Aktiverar…", ""],
+          ["activated", "Aktiverad", "is-confirming"],
+          ["activated", "Aktiverad", ""],
+        ];
+        for (const [state, label, extra] of states) {
+          const stage = document.createElement("div");
+          stage.className = "stage stage-bar";
+          stage.innerHTML =
+            `<a href="#" class="eb-pill is-bar ${extra}" ${state ? `data-state="${state}"` : ""}>${mark}<span>${label}</span>` +
+            `${about}<span class="eb-bar-enabled">EuroBonus är aktiverat</span><button type="button" aria-label="Stäng">×</button></a>`;
+          document.getElementById("mac-bars").append(stage);
+        }
+      </script>
+      <style>
+        .stage-bar {
+          width: 760px;
+          height: 72px;
+          margin-bottom: 8px;
+        }
+        .stage-bar .eb-pill {
+          position: absolute;
+          top: 0;
+          bottom: auto;
+        }
+      </style>
+    </section>
+
+    <section>
       <h2>Coachmark</h2>
       <div class="stage" style="height: 420px">
         <div class="coach-card is-visible" data-placement="top">

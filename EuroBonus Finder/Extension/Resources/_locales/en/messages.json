@@ -111,6 +111,18 @@
     "message": "Tap here to earn points",
     "description": "Tutorial Hint on the EB pill."
   },
+  "coachBannerTitle": {
+    "message": "The EB banner",
+    "description": "Tutorial Coachmark on a Mac: the EB banner, the blue bar at the top of a partner's site (the pill's counterpart)."
+  },
+  "coachBannerBody": {
+    "message": "It shows up when you visit a partner and says what's needed. Click its button to earn points on your purchase.",
+    "description": "Tutorial Coachmark on a Mac."
+  },
+  "hintActivateMac": {
+    "message": "Click here to earn points",
+    "description": "Tutorial Hint on the EB banner's button, on a Mac."
+  },
   "hintAcceptCookies": {
     "message": "EuroBonus points here. Accept cookies so your purchase is tracked.",
     "description": "Hint on the accept button of a Partner site's cookie banner."

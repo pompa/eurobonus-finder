@@ -19,8 +19,10 @@ final class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
 
         switch type {
         case "get-market":
-            // Absent until the user picks a region; pre-region users were Swedish.
-            return ["market": (defaults.decode(Setup.self, forKey: SharedDefaultsKey.setup) ?? Setup()).chosenMarket.rawValue]
+            // Absent until the user picks a region here; then the one picked on
+            // another device (iCloud); pre-region users were Swedish.
+            let market = defaults.decode(Setup.self, forKey: SharedDefaultsKey.setup)?.market ?? CloudSettings.market ?? .se
+            return ["market": market.rawValue]
 
         case "host-permission-ping":
             defaults.encode(Permissions(hasAllUrls: dict["hasAllUrls"] as? Bool ?? false,
