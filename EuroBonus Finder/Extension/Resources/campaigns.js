@@ -26,6 +26,8 @@ globalThis.EBCampaigns = (() => {
       dk: { language: "da", country: "DK" },
       fi: { language: "en", country: "FI" },
     },
+    // The banners of Cookie Information, Cookiebot, OneTrust, CookieHub and Usercentrics.
+    consentBanners: "#coiOverlay, #CybotCookiebotDialog, #onetrust-banner-sdk, .ch2-dialog, #usercentrics-cmp-ui",
     affiliateCookie: /^(awc|_aw_(sn|m)_\d+|IR_\d+|at_gd|tduid.*)$/i,
   };
   const DEFAULT_MARKET = "se";

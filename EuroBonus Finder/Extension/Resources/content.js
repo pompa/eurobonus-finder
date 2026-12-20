@@ -144,6 +144,31 @@
     setTimeout(() => observer.disconnect(), limitMs);
   };
 
+  // Usercentrics keeps its element and empties its shadow tree; the others hide theirs.
+  const consentBannerOpen = () =>
+    [...document.querySelectorAll(config.consentBanners)].some((banner) =>
+      banner.shadowRoot ? !!banner.shadowRoot.querySelector("[role=dialog]") : banner.getClientRects().length > 0,
+    );
+
+  // Calls back whenever a consent banner may have opened or closed.
+  const watchConsentBanners = (onChange) => {
+    const watched = new WeakSet();
+    const watchNewBanners = () => {
+      for (const banner of document.querySelectorAll(config.consentBanners)) {
+        if (watched.has(banner)) continue;
+        watched.add(banner);
+        observer.observe(banner, { attributes: true });
+        if (banner.shadowRoot) observer.observe(banner.shadowRoot, { childList: true, subtree: true });
+      }
+    };
+    const observer = new MutationObserver(() => {
+      watchNewBanners();
+      onChange();
+    });
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+    watchNewBanners();
+  };
+
   const viewportCenterAnchor = () => new DOMRect(innerWidth / 2, 72, 0, 0);
 
   const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
@@ -616,5 +641,15 @@
   const tutorial = await getTutorial();
   if (tutorial.active && tutorial.returned) showDoneDialog();
   const pill = await showPill(campaign);
-  if (pill && tutorial.active && !tutorial.activateTapped) coachPill(pill);
+  if (!pill) return;
+  // The pill waits for the cookie banner to be answered: what it should say depends on the answer.
+  let coach = tutorial.active && !tutorial.activateTapped;
+  const showWhenConsentAnswered = () => {
+    pill.hidden = consentBannerOpen();
+    if (pill.hidden || !coach) return;
+    coach = false;
+    coachPill(pill);
+  };
+  showWhenConsentAnswered();
+  watchConsentBanners(showWhenConsentAnswered);
 })();
