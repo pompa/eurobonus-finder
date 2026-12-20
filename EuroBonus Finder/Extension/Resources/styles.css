@@ -106,7 +106,7 @@
 .eb-pill[data-state="activated"].is-confirming {
   display: flex;
   pointer-events: none;
-  animation: eb-confirm 2.6s ease forwards;
+  animation: eb-confirm 1.8s linear forwards;
 }
 .eb-pill.is-confirming svg {
   display: none;
@@ -124,12 +124,15 @@
 }
 @keyframes eb-confirm {
   0%,
-  75% {
+  82% {
     opacity: 1;
+    transform: none;
+    /* The exit accelerates away. */
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.4);
   }
   100% {
     opacity: 0;
-    transform: translateY(100%);
+    transform: translateY(140%);
     visibility: hidden;
   }
 }
