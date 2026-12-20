@@ -46,6 +46,7 @@ export default defineConfig({
   cloudflare: {
     name: 'eurobonus-finder',
     account_id: '9bb60f07285e4eae0c61d0a3db0e7fd7',
+    routes: [{ pattern: 'eurobonus.pompa.se', custom_domain: true }],
     // Smart Placement: run the Worker near the database, not near the visitor.
     placement: { mode: 'smart' },
     // Keeps our own `void/log` lines. Invocation logs are off: they hold the URL and IP address of each request.
