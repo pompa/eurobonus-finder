@@ -83,11 +83,11 @@ msgstr "Apple's guide: <0>Get extensions to customize Safari on iPhone</0>"
 msgid "Back to the app"
 msgstr "Back to the app"
 
-#: pages/[locale]/privacy/index.tsx:163
+#: pages/[locale]/privacy/index.tsx:164
 msgid "Because nothing about you is ever collected, there is nothing held about you to access, correct, export, or delete. Deleting the app deletes the on-device data described above."
 msgstr "Because nothing about you is ever collected, there is nothing held about you to access, correct, export, or delete. Deleting the app deletes the on-device data described above."
 
-#: pages/[locale]/privacy/index.tsx:170
+#: pages/[locale]/privacy/index.tsx:171
 msgid "Changes"
 msgstr "Changes"
 
@@ -95,11 +95,11 @@ msgstr "Changes"
 msgid "Check whether Safari lets EuroBonus Finder run on every website."
 msgstr "Check whether Safari lets EuroBonus Finder run on every website."
 
-#: pages/[locale]/privacy/index.tsx:150
+#: pages/[locale]/privacy/index.tsx:151
 msgid "Children"
 msgstr "Children"
 
-#: pages/[locale]/privacy/index.tsx:181
+#: pages/[locale]/privacy/index.tsx:182
 msgid "Contact"
 msgstr "Contact"
 
@@ -133,11 +133,11 @@ msgstr "EuroBonus Finder has no accounts, no advertising and no analytics. Your 
 msgid "EuroBonus Finder is a Safari Web Extension that taps you on the shoulder when a shop is a <0>SAS EuroBonus</0> partner, right in Safari on your <1>iPhone and iPad</1>. One tap to log in via SAS, shop as usual, and watch the points roll in."
 msgstr "EuroBonus Finder is a Safari Web Extension that taps you on the shoulder when a shop is a <0>SAS EuroBonus</0> partner, right in Safari on your <1>iPhone and iPad</1>. One tap to log in via SAS, shop as usual, and watch the points roll in."
 
-#: pages/[locale]/privacy/index.tsx:153
+#: pages/[locale]/privacy/index.tsx:154
 msgid "EuroBonus Finder is a shopping utility, is not directed at children, and knowingly collects no data from anyone, children included."
 msgstr "EuroBonus Finder is a shopping utility, is not directed at children, and knowingly collects no data from anyone, children included."
 
-#: pages/[locale]/privacy/index.tsx:190
+#: pages/[locale]/privacy/index.tsx:191
 msgid "EuroBonus Finder is an independent project and is not affiliated with SAS, EuroBonus, or any shopping partner. See the <0>disclaimer</0>."
 msgstr "EuroBonus Finder is an independent project and is not affiliated with SAS, EuroBonus, or any shopping partner. See the <0>disclaimer</0>."
 
@@ -158,7 +158,7 @@ msgstr "EuroBonus Finder: EuroBonus partners in Safari"
 msgid "EuroBonus partners"
 msgstr "EuroBonus partners"
 
-#: pages/[locale]/privacy/index.tsx:141
+#: pages/[locale]/privacy/index.tsx:142
 msgid "eurobonus.pompa.se uses <0>OpenPanel</0> for basic, aggregated visitor statistics: page views and referrers, without cookies and without cross-site tracking. The app and the extension include none of this; the analytics exist only on the website you are reading now."
 msgstr "eurobonus.pompa.se uses <0>OpenPanel</0> for basic, aggregated visitor statistics: page views and referrers, without cookies and without cross-site tracking. The app and the extension include none of this; the analytics exist only on the website you are reading now."
 
@@ -190,7 +190,7 @@ msgstr "How it works"
 msgid "If the page says \"Almost there\", Safari allows the extension here but not on other sites. Open <0>Settings › Apps › Safari › Extensions › EuroBonus Finder</0> and set <1>Other Websites</1> to <2>Allow</2>."
 msgstr "If the page says \"Almost there\", Safari allows the extension here but not on other sites. Open <0>Settings › Apps › Safari › Extensions › EuroBonus Finder</0> and set <1>Other Websites</1> to <2>Allow</2>."
 
-#: pages/[locale]/privacy/index.tsx:173
+#: pages/[locale]/privacy/index.tsx:174
 msgid "If this policy changes, the updated version is published here and the date at the top changes with it. The history of every change is public in <0>this repository</0>."
 msgstr "If this policy changes, the updated version is published here and the date at the top changes with it. The history of every change is public in <0>this repository</0>."
 
@@ -263,7 +263,7 @@ msgstr "Privacy"
 msgid "Privacy Policy"
 msgstr "Privacy Policy"
 
-#: pages/[locale]/privacy/index.tsx:184
+#: pages/[locale]/privacy/index.tsx:185
 msgid "Questions about privacy: <0>support@pompa.se</0>, or <1>open an issue</1>."
 msgstr "Questions about privacy: <0>support@pompa.se</0>, or <1>open an issue</1>."
 
@@ -288,8 +288,8 @@ msgid "Still stuck?"
 msgstr "Still stuck?"
 
 #: pages/[locale]/privacy/index.tsx:127
-msgid "Tapping <0>Log in & earn</0> opens SAS's own website in Safari. From that moment you are on a SAS page, and <1>SAS's privacy policy</1> applies to what happens there. EuroBonus Finder does not follow you, and cannot see whether you signed in or what you bought. We never receive your EuroBonus number, your points balance, or your purchases."
-msgstr "Tapping <0>Log in & earn</0> opens SAS's own website in Safari. From that moment you are on a SAS page, and <1>SAS's privacy policy</1> applies to what happens there. EuroBonus Finder does not follow you, and cannot see whether you signed in or what you bought. We never receive your EuroBonus number, your points balance, or your purchases."
+msgid "Tapping <0>Log in & earn</0> opens SAS's own website in Safari. From that moment you are on a SAS page, and <1>SAS's privacy policy</1> applies to what happens there. EuroBonus Finder does not follow you, and cannot see what you bought. On SAS Online Shopping the extension reads your login there and keeps it in Safari's memory until Safari closes; it is not written to disk and is not sent to us. We never receive your EuroBonus number, your points balance, or your purchases."
+msgstr "Tapping <0>Log in & earn</0> opens SAS's own website in Safari. From that moment you are on a SAS page, and <1>SAS's privacy policy</1> applies to what happens there. EuroBonus Finder does not follow you, and cannot see what you bought. On SAS Online Shopping the extension reads your login there and keeps it in Safari's memory until Safari closes; it is not written to disk and is not sent to us. We never receive your EuroBonus number, your points balance, or your purchases."
 
 #: pages/[locale]/test-extension/index.server.ts:8
 #: pages/[locale]/test-extension/index.tsx:13
@@ -348,7 +348,7 @@ msgstr "Then reload this page."
 msgid "This page checks whether Safari lets EuroBonus Finder run on every website."
 msgstr "This page checks whether Safari lets EuroBonus Finder run on every website."
 
-#: pages/[locale]/privacy/index.tsx:138
+#: pages/[locale]/privacy/index.tsx:139
 msgid "This website"
 msgstr "This website"
 
@@ -372,6 +372,6 @@ msgstr "What stays on your device"
 msgid "Why it exists"
 msgstr "Why it exists"
 
-#: pages/[locale]/privacy/index.tsx:160
+#: pages/[locale]/privacy/index.tsx:161
 msgid "Your rights"
 msgstr "Your rights"

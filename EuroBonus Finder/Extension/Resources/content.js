@@ -1,9 +1,7 @@
 (async function () {
   const api = globalThis.browser || globalThis.chrome;
-  const { t } = EBCampaigns;
+  const { t, config } = EBCampaigns;
 
-  const TEST_PAGE_HOST = "eurobonus.pompa.se";
-  const SAS_HOST = "onlineshopping.flysas.com";
   const SAS_SHOP_BUTTON = "section.info-section div.info-wrapper button.button";
   const SAS_CONSENT_DIALOG_ID = "cookiescript_injected";
   const AFFILIATE_PARAMS = ["irclickid", "irgwc", "irpid", "awc", "awinmid", "awinaffid", "at_gd", "tap_a", "tap_s", "tduid", "afsrc"];
@@ -37,9 +35,31 @@
   const sendToBackground = (message) => api.runtime.sendMessage(message).catch(() => undefined);
   const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-  sendToBackground({ type: "report-permissions", origin: location.origin, force: openedBySetup });
+  const affiliateCookieNames = () =>
+    document.cookie
+      .split("; ")
+      .map((cookie) => cookie.split("=")[0])
+      .filter((name) => config.affiliateCookie.test(name));
+  const shoppingToken = () => document.cookie.match(/(?:^|;\s*)TOKEN=([^;]+)/)?.[1];
 
-  if (location.hostname === TEST_PAGE_HOST) {
+  sendToBackground({ type: "report-permissions", origin: location.origin, force: openedBySetup });
+  if (location.hostname === config.sasShoppingHost) {
+    sendToBackground({ type: "keep-shopping-token", token: shoppingToken() });
+  }
+
+  // What the popup and the Dev page ask this page.
+  const googlePartnersOnPage = new Set();
+  const answers = {
+    "ebfinder-affiliate-cookies": affiliateCookieNames,
+    "ebfinder-detected": () => ({ matches: [...googlePartnersOnPage] }),
+  };
+  api.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+    const answer = answers[message?.type];
+    if (answer) sendResponse(answer());
+  });
+
+  // The test page on our website reads this to show whether the extension has access.
+  if (location.hostname === config.host) {
     const grants = await sendToBackground({ type: "get-permissions" });
     document.documentElement.dataset.ebfinderAccess = grants && grants.hasAllUrls ? "all" : "partial";
     return;
@@ -348,7 +368,6 @@
     return position >= 0 ? position : matchName(index, vendor);
   };
 
-  const googlePartnersOnPage = new Set();
   const badgeGooglePartners = ({ index, campaigns }) => {
     const undecorated = (selector) => {
       const elements = document.querySelectorAll(`:is(${selector}):not([${DECORATED_ATTR}])`);
@@ -416,7 +435,7 @@
 
     const SHOP_BUTTON_WAIT_MS = 10000;
     const CONSENT_WAIT_MS = 60000;
-    const loggedIn = /(?:^|;\s*)TOKEN=/.test(document.cookie);
+    const loggedIn = !!shoppingToken();
     const consentOpen = () => !!document.getElementById(SAS_CONSENT_DIALOG_ID);
     const step = { step: 3, title: t("coachSasTitle"), body: t("coachSasBody"), caption: t("coachCookieCaption") };
 
@@ -493,9 +512,6 @@
   if (location.hostname.includes("google.")) {
     const stored = await EBCampaigns.load(market);
     if (!stored) return;
-    api.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-      if (message && message.type === "ebfinder-detected") sendResponse({ matches: [...googlePartnersOnPage] });
-    });
     badgeGooglePartners(stored);
     let debounce;
     new MutationObserver(() => {
@@ -506,7 +522,7 @@
     return;
   }
 
-  if (location.hostname === SAS_HOST) return coachSasPartnerPage();
+  if (location.hostname === config.sasShoppingHost) return coachSasPartnerPage();
 
   if (matchUrl(index, location.href) < 0) return;
 

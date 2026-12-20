@@ -56,6 +56,7 @@
 
   showEmpty(t("popupSearching"));
   document.getElementById("credit").textContent = t("popupCredit");
+  document.getElementById("dev").hidden = !EBCampaigns.config.devBuild;
   showSetupNoticeUnlessGranted().catch(() => {});
 
   await EBCampaigns.refreshMarketFromApp();

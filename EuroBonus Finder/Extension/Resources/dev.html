@@ -21,7 +21,17 @@
       <button class="btn btn-secondary btn-block" type="button" data-message="reset-tutorial">Reset tutorial</button>
       <button class="btn btn-primary btn-block" type="button" data-message="reset">Reset (app + extension)</button>
       <small>Last reset: <span id="last-reset"></span></small>
+      <strong>Activation diagnostics</strong>
+      <div>
+        <button class="btn btn-secondary" type="button" data-check="login">SAS Online Shopping login</button>
+        <button class="btn btn-secondary" type="button" data-check="cookies">Affiliate cookies</button>
+      </div>
+      <small>Partner on this tab: <span id="partner"></span></small>
+      <button class="btn btn-secondary btn-block" type="button" data-check="click">Create click (records a click)</button>
+      <pre id="check-result"></pre>
     </main>
+    <script src="match.js"></script>
+    <script src="campaigns.js"></script>
     <script src="dev.js"></script>
   </body>
 </html>
