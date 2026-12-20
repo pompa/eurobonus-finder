@@ -203,16 +203,20 @@
     "message": "EuroBonus Finder needs access to all websites to find partners. Tap to open the app.",
     "description": "Popup notice body; tapping it opens the host app."
   },
-  "sortByPrice": {
-    "message": "By price",
-    "description": "Tooltip on the sort button once the product cards are in price order."
-  },
-  "sortGoogleOrder": {
-    "message": "Google's order",
-    "description": "Tooltip on the sort button once the product cards are back in Google's order."
-  },
   "sortButton": {
     "message": "Sort",
-    "description": "Button above Google's product cards that switches between Google's order and price order."
+    "description": "Accessibility label of the sort menu above Google's product cards."
+  },
+  "sort_google": {
+    "message": "Default",
+    "description": "Sort menu option: the product cards in Google's own order."
+  },
+  "sort_price": {
+    "message": "Price",
+    "description": "Sort menu option: the product cards by price, cheapest first."
+  },
+  "sort_partners": {
+    "message": "EuroBonus",
+    "description": "Sort menu option: EuroBonus partners' product cards first, then by price."
   }
 }
