@@ -482,7 +482,6 @@
     "margin:0 0 0 6px;padding:0;border:0;line-height:0;cursor:pointer;user-select:none;position:relative;z-index:2147483646;opacity:1";
   const BADGE_ICON_STYLE =
     "position:absolute;top:50%;left:50%;translate:-50% -50%;display:block;width:20px;height:20px;max-width:none;border-radius:4px";
-  // On a product card the badge is a chip in the card's corner that also says the points.
   // On a product card the badge is a tab in the bottom corner of the card's ring, clear of a shop's own
   // labels at the top, and says the points the purchase gives. The price rank is a tab in the top corner.
   const CARD_MARK_STYLE =
@@ -493,10 +492,11 @@
   const RING_STYLE = "position:absolute;inset:0;margin:0;padding:0;border:3px solid #003df5;background:none;pointer-events:none;z-index:2147483646;opacity:1";
   const RANK_STYLE = CARD_MARK_STYLE + ";top:0;padding:0 8px;pointer-events:none";
   const CHEAPEST_STYLE = RANK_STYLE + ";background:#f59e0b;color:#1f1300;box-shadow:0 0 12px 3px rgb(245 158 11 / 0.8)";
+  // An outline in the EB blue, lighter where the page is dark.
+  const SORT_BLUE = matchMedia("(prefers-color-scheme: dark)").matches ? "#8ab4f8" : "#003df5";
   const SORT_BUTTON_STYLE =
     "display:flex;align-items:center;gap:6px;width:fit-content;height:32px;margin:0 16px 10px auto;padding:0 12px 0 8px;" +
-    "border:1px solid #003df5;border-radius:16px;background:none;color:#003df5;font:500 14px/30px system-ui;white-space:nowrap;cursor:pointer;opacity:1";
-  const SORT_ICON_STYLE = "display:block;width:20px;height:20px;fill:#003df5";
+    `border:1px solid ${SORT_BLUE};border-radius:16px;background:none;color:${SORT_BLUE};font:500 14px/30px system-ui;white-space:nowrap;cursor:pointer;opacity:1`;
   const RANK_CLASS = "ebfinder-rank";
   const CARD_MIN_HEIGHT = 120;
   const important = (style) => style.replaceAll(";", " !important;") + " !important";
@@ -583,7 +583,14 @@
     return host.closest("g-scrolling-carousel") || host;
   };
   const showSortButton = (byPrice) => {
-    if (!byPrice.length) return sortButton?.remove();
+    // The first row of ranked cards on the page; sorting needs it to lay its cards out in a line.
+    const row = document.querySelector(`.${RANK_CLASS}`)?.parentElement.parentElement;
+    if (!byPrice.length || getComputedStyle(row).display !== "flex") {
+      sortedByPrice = false;
+      for (const { frame } of googleCards.values()) frame.style.removeProperty("order");
+      return sortButton?.remove();
+    }
+    const host = rowHost(row);
     if (!sortButton) {
       sortButton = document.createElement("button");
       sortButton.type = "button";
@@ -592,16 +599,17 @@
         sortedByPrice = !sortedByPrice;
         rankGoogleCards();
         // Back to the start of the row, where the cheapest now is.
-        for (let el = document.querySelector(`.${RANK_CLASS}`); el; el = el.parentElement) el.scrollLeft = 0;
+        for (let el = sortButton.nextElementSibling?.querySelector(`.${RANK_CLASS}`); el && el !== sortButton.parentElement; el = el.parentElement) {
+          el.scrollLeft = 0;
+        }
       });
     }
     const label = t(sortedByPrice ? "sortGoogleOrder" : "sortByPrice");
     if (sortButton.textContent !== label) {
       sortButton.innerHTML = EB_MARK;
-      sortButton.firstElementChild.style.cssText = important(SORT_ICON_STYLE);
+      sortButton.firstElementChild.style.cssText = important(`${CHIP_ICON_STYLE};fill:${SORT_BLUE}`);
       sortButton.append(label);
     }
-    const host = rowHost(byPrice[0].frame.parentElement);
     if (sortButton.nextElementSibling !== host) host.before(sortButton);
   };
 
