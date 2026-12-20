@@ -37,7 +37,8 @@
     --secondary-grouped-background: -apple-system-secondary-grouped-background;
   }
 }
-[hidden] {
+/* Not `hidden="until-found"`: the browser hides that itself and still lets page search open it. */
+[hidden]:not([hidden='until-found']) {
   display: none !important;
 }
 

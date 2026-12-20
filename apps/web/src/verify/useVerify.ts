@@ -130,6 +130,8 @@ export function useVerify(): Verify {
 
   const signalRef = useRef(signal);
   signalRef.current = signal;
+  const platformRef = useRef(platform);
+  platformRef.current = platform;
 
   // The user leaves to change Safari's settings and comes back: the content script must run again
   // to see the new grants, so reload. Safari's back-forward cache can also show the old page as it was.
@@ -142,8 +144,16 @@ export function useVerify(): Verify {
       }
       const away = performance.now() - hiddenAt;
       const signal = signalRef.current;
+      // Only where the extension can run: elsewhere the signal is always `none`.
+      const supported = platformRef.current?.verdict === 'supported';
       const settled = signal === 'none' || signal === 'noAnswer' || signal === 'partial';
-      if (hiddenAt && away >= reloadAfterAwayMs && settled && getOverrides().autoReload) {
+      if (
+        hiddenAt &&
+        away >= reloadAfterAwayMs &&
+        supported &&
+        settled &&
+        getOverrides().autoReload
+      ) {
         location.reload();
       }
     };
