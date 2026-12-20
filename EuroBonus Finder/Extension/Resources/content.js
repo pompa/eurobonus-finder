@@ -377,8 +377,8 @@
 
   const renderPillState = async (pill, campaign) => {
     const state = await EBCampaigns.readActivationState(campaign, affiliateCookieNames().length > 0);
-    // An activation in progress keeps its spinner until the page reloads.
-    if (pill.dataset.state !== "working") showPillState(pill, campaign, state);
+    // An activation in progress keeps its spinner until the page reloads, and a dismissed pill its parting note.
+    if (pill.dataset.state !== "working" && !pill.classList.contains("is-leaving")) showPillState(pill, campaign, state);
   };
 
   // The state changes when an affiliate cookie comes or goes, when an activation is recorded,
@@ -411,12 +411,19 @@
       return false;
     }
   };
-  const dismissPill = (root) => {
+  const dismissPill = async (root, pill) => {
     try {
       sessionStorage.setItem("ebfinderPillDismissed", "");
     } catch {}
     removeHint();
-    root.remove();
+    const { pillDismissTipShown } = await api.storage.local.get(["pillDismissTipShown"]).catch(() => ({ pillDismissTipShown: true }));
+    if (pillDismissTipShown) return root.remove();
+    // The first time, the pill says where the same actions are before it leaves.
+    api.storage.local.set({ pillDismissTipShown: true }).catch(() => {});
+    delete pill.dataset.state;
+    pill.querySelector("span").textContent = t("pillDismissTip");
+    pill.classList.add("is-leaving");
+    pill.addEventListener("animationend", () => root.remove(), { once: true });
   };
 
   const showPill = async (campaign) => {
@@ -434,7 +441,7 @@
     pill.innerHTML = `${EB_MARK}<span>${t("activate")}</span><button type="button" aria-label="${t("close")}">×</button>`;
     pill.addEventListener("click", (e) => {
       e.preventDefault();
-      if (e.target.closest("button")) return dismissPill(root);
+      if (e.target.closest("button")) return dismissPill(root, pill);
       // Cookies were declined after an activation: the site's banner comes back, where we know how.
       if (pill.dataset.state === "cookiesNeeded" && reopenConsentBanner()) return;
       activate(pill, campaign);
