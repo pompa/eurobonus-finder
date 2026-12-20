@@ -276,7 +276,7 @@
       await delay(320);
       root.remove();
     };
-    return { card, remove };
+    return { card, remove, reanchor };
   };
 
   let currentHint = null;
@@ -360,7 +360,7 @@
       landingOnThisPage(click?.landing) || click?.link || (loginNeeded ? config.loyaltyKeyLogin : campaign.url);
   };
 
-  // The pill's label and ring say what the user has to do for points to be tracked. Once they are, it is
+  // The pill's label says what the user has to do for points to be tracked. Once they are, it is
   // hidden; when that happens in front of the user, it confirms with a checkmark and fades out.
   const showPillState = (pill, campaign, state) => {
     const labels = { activated: "pillActivated", cookiesNeeded: "pillCookiesNeeded", loginRequired: "pillLoginRequired", working: "pillWorking" };
@@ -401,9 +401,18 @@
   };
 
   // A dismissed pill stays away on this site for as long as the tab lives.
-  const pillDismissed = () => sessionStorage.getItem("ebfinderPillDismissed") !== null;
+  // Safari refuses the storage when all cookies are blocked; the pill then only goes for this page.
+  const pillDismissed = () => {
+    try {
+      return sessionStorage.getItem("ebfinderPillDismissed") !== null;
+    } catch {
+      return false;
+    }
+  };
   const dismissPill = (root) => {
-    sessionStorage.setItem("ebfinderPillDismissed", "");
+    try {
+      sessionStorage.setItem("ebfinderPillDismissed", "");
+    } catch {}
     removeHint();
     root.remove();
   };
@@ -695,6 +704,8 @@
       if (accept) showHint(() => accept.getBoundingClientRect(), t("hintAcceptCookies"), true);
       else removeHint();
     }
+    // A banner that slides in moves its button.
+    if (accept) currentHint?.reanchor();
     if (pill.hidden || !coach) return;
     coach = false;
     coachPill(pill);

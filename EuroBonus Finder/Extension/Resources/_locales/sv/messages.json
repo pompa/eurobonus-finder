@@ -112,7 +112,7 @@
     "description": "Tutorial Hint on the EB pill."
   },
   "hintAcceptCookies": {
-    "message": "EuroBonus-poäng här. Acceptera cookies så att de kan spåras.",
+    "message": "EuroBonus-poäng här. Acceptera cookies så att köpet registreras.",
     "description": "Hint on the accept button of a Partner site's cookie banner."
   },
   "hintShop": {

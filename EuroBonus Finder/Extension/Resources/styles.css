@@ -141,6 +141,7 @@
     scale: 0;
   }
 }
+/* While an activation runs, a spinner takes the place of the EB mark. */
 .eb-pill[data-state="working"] svg {
   display: none;
 }
@@ -165,18 +166,28 @@
   height: 22px;
   fill: currentColor;
 }
-/* Dismiss, at the pill's right end. Not while it is working or confirming. */
+/* Dismiss, at the pill's right end: the whole end is the target, the circle is drawn inside it.
+   Not while the pill is working, confirming or being pointed at by the tutorial. */
 .eb-pill button {
-  width: 24px;
-  height: 24px;
-  margin-left: 2px;
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  margin: 0 -4px 0 -2px;
   border: 0;
   padding: 0;
+  font-size: 0;
+  background: none;
+}
+.eb-pill button::before {
+  content: "×";
+  width: 24px;
   border-radius: 12px;
   font: 400 18px/24px system-ui;
-  color: inherit;
+  color: #fff;
   background: rgb(255 255 255 / 0.2);
 }
+.eb-pill.is-pinned button,
 .eb-pill[data-state="working"] button,
 .eb-pill.is-confirming button {
   display: none;
@@ -294,6 +305,8 @@
   padding: 10px 14px;
   font: -apple-system-subheadline;
   text-align: center;
+  /* A tip never takes a tap meant for what is under it. */
+  pointer-events: none;
 }
 /* In the top layer the browser would centre and frame them. */
 .coach-card[popover],

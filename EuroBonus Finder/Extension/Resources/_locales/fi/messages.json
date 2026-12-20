@@ -112,7 +112,7 @@
     "description": "Tutorial Hint on the EB pill."
   },
   "hintAcceptCookies": {
-    "message": "EuroBonus-pisteitä täältä. Hyväksy evästeet, jotta ne voidaan rekisteröidä.",
+    "message": "EuroBonus-pisteitä täältä. Hyväksy evästeet, jotta ostos rekisteröityy.",
     "description": "Hint on the accept button of a Partner site's cookie banner."
   },
   "hintShop": {
