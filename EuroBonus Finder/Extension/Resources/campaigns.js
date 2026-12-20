@@ -3,7 +3,8 @@
 //   matchIndex.{market}  the Match index; read on every page
 //   campaigns.{market}   the Campaigns; read only on a match, on Google and in the popup
 // `retry.{market}` holds the pause after the server answers without a usable list.
-// match.js and activation.js (packages/utils) are loaded before this file.
+// `activations` holds when the user last activated a Partner, by Partner id.
+// match.js (packages/utils) is loaded before this file; so is activation.js where a page reads the activation state.
 globalThis.EBCampaigns = (() => {
   const api = globalThis.browser || globalThis.chrome;
   const APP_URL = "__APP_URL_SCHEME__://";

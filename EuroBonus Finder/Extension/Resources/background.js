@@ -1,4 +1,4 @@
-importScripts("match.js", "activation.js", "campaigns.js");
+importScripts("match.js", "campaigns.js");
 
 const api = globalThis.browser || globalThis.chrome;
 
