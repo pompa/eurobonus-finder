@@ -1,19 +1,16 @@
 import { Trans } from '@lingui/react/macro';
 import { useShared } from '@void/react';
 import { Hero } from '../../src/Hero';
+import { GetTheApp } from '../../src/SiteHeader';
+import { Card, CardActions, CardIcon, LinkButton } from '../../src/ui';
 import { localePath } from '../../src/i18n';
-
-const appStoreUrl = 'https://link.pompa.se/eb-finder';
-const testFlightUrl = 'https://link.pompa.se/eb-testflight';
-const chromeExtensionUrl =
-  'https://chromewebstore.google.com/detail/sas-eurobonus-finder/mkodkaejnhpkbmlgdbnimeaakobcoegn';
-const newIssueUrl = 'https://github.com/pompa/eurobonus-finder/issues/new';
+import { ArrowRightIcon, SafariIcon, ShieldIcon, SparkIcon } from '../../src/icons';
 
 export default function LandingPage() {
   const { locale } = useShared();
   return (
     <main>
-      <Hero title="EuroBonus Finder">
+      <Hero title="EuroBonus Finder" icon>
         <p>
           <Trans>
             EuroBonus Finder is a Safari Web Extension that taps you on the shoulder when a shop is
@@ -22,113 +19,110 @@ export default function LandingPage() {
             the points roll in.
           </Trans>
         </p>
-        <p className="badges">
-          <a href={appStoreUrl}>
-            <img alt="App Store" src="/badges/app-store.svg" width="134" height="36" />
-          </a>{' '}
-          <a href={testFlightUrl}>
-            <img alt="TestFlight beta" src="/badges/testflight.svg" width="161" height="36" />
-          </a>
+        <p className="hero-actions">
+          <GetTheApp size="large" />
+          <LinkButton
+            variant="secondary"
+            size="large"
+            className="app-store-only"
+            href={localePath(locale, '/downloads/')}
+          >
+            <Trans>Beta and downloads</Trans>
+          </LinkButton>
         </p>
       </Hero>
 
-      <h2>
-        <Trans>Why it exists</Trans>
-      </h2>
-      <p>
-        <Trans>
-          My wife and I shop almost entirely on our phones, and we kept discovering <em>after</em>{' '}
-          checkout that the store was a EuroBonus partner all along. Tons of points, gone. Poof.
-        </Trans>
-      </p>
-      <p>
-        <Trans>
-          SAS has an official{' '}
-          <a href={chromeExtensionUrl}>
-            <strong>"SAS EuroBonus Finder" for Chrome</strong>
-          </a>{' '}
-          that solves exactly this… on desktop Chrome only. Nothing for the phone in your hand. So I
-          built the missing piece.
-        </Trans>
-      </p>
+      <div className="features">
+        <Card
+          icon={
+            <CardIcon>
+              <SafariIcon />
+            </CardIcon>
+          }
+          title={<Trans>Works where the official one doesn't</Trans>}
+        >
+          <p>
+            <Trans>Safari on iPhone and iPad, the places you actually shop.</Trans>
+          </p>
+        </Card>
+        <Card
+          icon={
+            <CardIcon>
+              <SparkIcon />
+            </CardIcon>
+          }
+          title={<Trans>Same data as the official extension</Trans>}
+        >
+          <p>
+            <Trans>
+              We read the same partner list SAS uses for its own Chrome extension, so shops and
+              points are always up to date.
+            </Trans>
+          </p>
+        </Card>
+        <Card
+          icon={
+            <CardIcon>
+              <ShieldIcon />
+            </CardIcon>
+          }
+          title={<Trans>Private by design</Trans>}
+        >
+          <p>
+            <Trans>
+              No accounts, no tracking, no ads. The check runs on your device.{' '}
+              <a href={localePath(locale, '/privacy/')}>Privacy Policy</a>
+            </Trans>
+          </p>
+        </Card>
+      </div>
 
-      <h2>
-        <Trans>Highlights</Trans>
-      </h2>
-      <ul>
-        <li>
-          <Trans>
-            <strong>Works where the official one doesn't</strong>: Safari on iPhone and iPad, the
-            places you actually shop.
-          </Trans>
-        </li>
-        <li>
-          <Trans>
-            <strong>Same data as the official extension</strong>: we read the same partner list SAS
-            uses for its own Chrome extension, so shops and points are always up to date.
-          </Trans>
-        </li>
-      </ul>
-
-      <h2>
+      <h2 className="section-title">
         <Trans>How it works</Trans>
       </h2>
-      <ol>
-        <li>
-          <Trans>
-            <strong>Get the app</strong> from the <a href={appStoreUrl}>App Store</a> on your iPhone
-            or iPad, or join the beta via <a href={testFlightUrl}>TestFlight</a> to try new features
-            first.
-          </Trans>
+      <ol className="steps">
+        <li className="card">
+          <span className="step-number">1</span>
+          <span>
+            <Trans>
+              <strong>Get the app</strong> from the App Store on your iPhone or iPad.
+            </Trans>
+          </span>
         </li>
-        <li>
-          <Trans>
-            <strong>Enable the extension</strong> in Settings → Apps → Safari → Extensions, and
-            allow it on all websites.
-          </Trans>
+        <li className="card">
+          <span className="step-number">2</span>
+          <span>
+            <Trans>
+              <strong>Enable the extension</strong> in Settings → Apps → Safari → Extensions, and
+              allow it on all websites.
+            </Trans>
+          </span>
         </li>
-        <li>
-          <Trans>
-            <strong>Shop as usual.</strong> When a site earns EuroBonus points, EuroBonus Finder
-            gives you a nudge to log in via SAS first. That's it: points secured.
-          </Trans>
+        <li className="card">
+          <span className="step-number">3</span>
+          <span>
+            <Trans>
+              <strong>Shop as usual.</strong> When a site earns EuroBonus points, EuroBonus Finder
+              gives you a nudge to log in via SAS first. That's it: points secured.
+            </Trans>
+          </span>
         </li>
       </ol>
 
-      <h2>
-        <Trans>Feedback</Trans>
-      </h2>
-      <p>
-        <Trans>
-          Found a bug? A partner site acting weird? A feature you're dying for?{' '}
-          <a href={newIssueUrl}>Open an issue</a> on GitHub.
-        </Trans>
-      </p>
-
-      <h2>
-        <Trans>Legal</Trans>
-      </h2>
-      <p>
-        <Trans>
-          EuroBonus Finder is an independent project, <strong>not</strong> affiliated with SAS,
-          EuroBonus, or any of the shopping partners. Full notice:{' '}
-          <a href={localePath(locale, '/disclaimer/')}>Disclaimer</a>.
-        </Trans>
-      </p>
-      <p>
-        <Trans>
-          No accounts, no tracking, no ads. What the app does and doesn't do with your data:{' '}
-          <a href={localePath(locale, '/privacy/')}>Privacy Policy</a>.
-        </Trans>
-      </p>
-
-      <h2>
-        <Trans>Made by</Trans>
-      </h2>
-      <p>
-        Ronald Pompa: <a href="https://link.pompa.se/gh">GitHub</a> ·{' '}
-        <a href="https://link.pompa.se/x">X</a> · <a href="https://link.pompa.se/ln">LinkedIn</a>
-      </p>
+      <Card className="callout" title={<Trans>Why it exists</Trans>}>
+        <p>
+          <Trans>
+            My wife and I shop almost entirely on our phones, and we kept discovering <em>after</em>{' '}
+            checkout that the store was a EuroBonus partner all along. Tons of points, gone. Poof.
+          </Trans>
+        </p>
+        <CardActions>
+          <LinkButton variant="secondary" href={localePath(locale, '/about/')}>
+            <Trans>Read the story</Trans>
+            <ArrowRightIcon />
+          </LinkButton>
+        </CardActions>
+      </Card>
     </main>
   );
 }

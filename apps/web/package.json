@@ -15,6 +15,7 @@
     "i18n:compile": "lingui compile"
   },
   "dependencies": {
+    "@base-ui/react": "^1.10.0",
     "@eb/utils": "workspace:*",
     "@lingui/core": "^6.13.0",
     "@lingui/react": "^6.13.0",

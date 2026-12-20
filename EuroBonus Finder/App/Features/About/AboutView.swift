@@ -23,7 +23,7 @@ struct AboutView: View {
                     SettingsRow(title: "about.source", trailing: .external)
                 }
                 .buttonStyle(.plain)
-                Link(destination: URL(string: "https://eurobonus.pompa.se/disclaimer/")!) {
+                Link(destination: URL(string: "https://eurobonus.pompa.se/terms/")!) {
                     SettingsRow(title: "about.disclaimer", trailing: .external)
                 }
                 .buttonStyle(.plain)

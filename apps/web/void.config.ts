@@ -1,4 +1,5 @@
 import { defineConfig } from 'void/config';
+import { appStoreScript } from './src/appStore';
 
 export default defineConfig({
   database: { casing: 'snake_case' },
@@ -8,10 +9,19 @@ export default defineConfig({
     // English URLs have no Locale prefix. One entry per page.
     rewrites: {
       '/': '/en/',
-      '/privacy/': '/en/privacy/',
-      '/test-extension/': '/en/test-extension/',
-      '/disclaimer/': '/en/disclaimer/',
+      '/about/': '/en/about/',
+      '/downloads/': '/en/downloads/',
       '/partners/': '/en/partners/',
+      '/privacy/': '/en/privacy/',
+      '/support/': '/en/support/',
+      '/terms/': '/en/terms/',
+      '/test-extension/': '/en/test-extension/',
+      '/verify/': '/en/verify/',
+    },
+    // The Disclaimer is now part of the Terms. The app's About screen linked to it.
+    redirects: {
+      '/disclaimer/': { to: '/terms/', status: 301 },
+      '/*/disclaimer/': { to: '/:splat/terms/', status: 301 },
     },
   },
   head: {
@@ -31,6 +41,8 @@ export default defineConfig({
     ],
     // OpenPanel: page views and referrers, no cookies. Only on the public site.
     script: [
+      // Before the page paints: whether the App Store button can work here. See src/appStore.ts.
+      { innerHTML: appStoreScript },
       {
         innerHTML: `if (location.hostname === 'eurobonus.pompa.se') {
   window.op = window.op || function () { (window.op.q = window.op.q || []).push(arguments); };

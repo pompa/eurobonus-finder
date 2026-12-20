@@ -122,6 +122,9 @@ _Avoid_: Onboarding, intro
 The page on eurobonus.pompa.se that Setup opens in Safari to confirm the extension runs on every website.
 _Avoid_: Verification page, permission check
 
+**Verify page**:
+The next Test page, at `/verify/`, built to replace it. It also reads the browser and device from the User-Agent and tells the user when the extension can't run there. Setup still opens the Test page.
+
 **Tutorial**:
 The coaching the extension does in Safari to show the user how Badges, the EB pill and the SAS Shopping return work. The app starts it; the extension runs it.
 _Avoid_: Guided test, tour, try-out, extension onboarding

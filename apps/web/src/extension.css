@@ -1,0 +1,178 @@
+/*
+ * The extension's look, copied from `EuroBonus Finder/Extension/Resources/styles.css` and
+ * `popup.css`. Change both together until they share one file.
+ *
+ * The extension only runs in Safari, so it uses Safari's system colours and fonts
+ * (`-apple-system-label`, `-apple-system-body`). The website also opens in other browsers: each
+ * system value has a plain fallback, the values of iOS's own colours.
+ */
+:root {
+  color-scheme: light dark;
+  --primary: light-dark(#003df5, #295eff);
+  /* Tailwind's red, blue, emerald and amber: 500, with 700 (light) or 400 (dark) as foreground. */
+  --destructive: light-dark(#ef4444, color-mix(in srgb, #ef4444 90%, #fff));
+  --destructive-foreground: light-dark(#b91c1c, #f87171);
+  --info: #3b82f6;
+  --info-foreground: light-dark(#1d4ed8, #60a5fa);
+  --success: #10b981;
+  --success-foreground: light-dark(#047857, #34d399);
+  --warning: #f59e0b;
+  --warning-foreground: light-dark(#b45309, #fbbf24);
+
+  /* iOS's system colours, for browsers without Safari's keywords. */
+  --label: light-dark(#000, #fff);
+  --secondary-label: light-dark(rgb(60 60 67 / 0.6), rgb(235 235 245 / 0.6));
+  --separator: light-dark(rgb(60 60 67 / 0.29), rgb(84 84 88 / 0.6));
+  --tertiary-fill: light-dark(#e3e3e8, #3a3a3c);
+  --grouped-background: light-dark(#f2f2f7, #000);
+  --secondary-grouped-background: light-dark(#fff, #1c1c1e);
+}
+@supports (color: -apple-system-label) {
+  :root {
+    --label: -apple-system-label;
+    --secondary-label: -apple-system-secondary-label;
+    --separator: -apple-system-separator;
+    --tertiary-fill: -apple-system-opaque-tertiary-fill;
+    --grouped-background: -apple-system-grouped-background;
+    --secondary-grouped-background: -apple-system-secondary-grouped-background;
+  }
+}
+/* Not `hidden="until-found"`: the browser hides that itself and still lets page search open it. */
+[hidden]:not([hidden='until-found']) {
+  display: none !important;
+}
+
+.btn {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 17px;
+  font: 17px/22px var(--font-sans);
+  font: -apple-system-body;
+  font-weight: 600;
+  color: inherit;
+  background: none;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:active {
+  opacity: 0.7;
+}
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+}
+.btn-secondary {
+  background: var(--tertiary-fill);
+}
+.btn-ghost {
+  padding: 0;
+  font-weight: 400;
+  color: var(--secondary-label);
+}
+.btn-icon {
+  padding: 0;
+}
+.btn-block {
+  display: flex;
+  width: 100%;
+}
+.btn svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.eb-icon {
+  display: block;
+  flex-shrink: 0;
+  border-radius: 22%;
+}
+
+/* The pill's shape, standing still: a label for a short fact. */
+.eb-pill {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 14px 0 10px;
+  border-radius: 16px;
+  font: 600 15px/20px system-ui;
+  color: #fff;
+  white-space: nowrap;
+  background: var(--primary);
+}
+.eb-pill svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+
+/* The popup's card. */
+.card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  font: 15px/20px var(--font-sans);
+  font: -apple-system-subheadline;
+  color: var(--secondary-label);
+  background: var(--secondary-grouped-background);
+}
+
+/* The tutorial's coach card, as a panel in the page. */
+.coach-card {
+  position: relative;
+  box-sizing: border-box;
+  padding: 20px;
+  font: 17px/22px var(--font-sans);
+  font: -apple-system-body;
+  color: var(--label);
+  background: var(--secondary-grouped-background);
+  border-radius: 24px;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.12);
+}
+.coach-card p {
+  margin: 0;
+  color: var(--secondary-label);
+}
+.coach-card .coach-title {
+  margin: 0 40px 6px 0;
+  font: 700 22px/28px var(--font-sans);
+  font: -apple-system-title2;
+  font-weight: 700;
+  color: inherit;
+}
+.coach-card .coach-caption {
+  margin-top: 10px;
+  font: 13px/18px var(--font-sans);
+  font: -apple-system-footnote;
+}
+.coach-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+@keyframes eb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes eb-check {
+  from {
+    scale: 0;
+  }
+}
