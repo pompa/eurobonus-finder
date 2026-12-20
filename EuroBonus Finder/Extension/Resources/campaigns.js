@@ -17,6 +17,8 @@ globalThis.EBCampaigns = (() => {
     sasShoppingHost: "onlineshopping.flysas.com",
     // Loyalty Key runs the platform behind SAS Online Shopping.
     loyaltyKeyApi: "https://onlineshopping.loyaltykey.com/api/v1",
+    // Where SAS Online Shopping's own "Log in" leads: through SAS's login and back to SAS Online Shopping.
+    loyaltyKeyLogin: "https://onlineshopping.loyaltykey.com/",
     // Finland only exists there in English.
     loyaltyKeyLocales: {
       se: { language: "sv", country: "SE" },
@@ -164,6 +166,19 @@ globalThis.EBCampaigns = (() => {
     return null;
   };
 
+  // The Partner whose pill sent the user to log in. Good for as long as its pending return.
+  const storePendingLogin = (partnerId) => write({ pendingLogin: partnerId });
+
+  const clearPendingLogin = () => remove("pendingLogin");
+
+  // The Partner and the page to go back to, or nothing when no login is pending.
+  const takePendingLogin = async () => {
+    const partnerId = await read("pendingLogin");
+    await clearPendingLogin();
+    const pending = partnerId && (await getPendingReturn(partnerId));
+    return pending ? { partnerId, originalUrl: pending.originalUrl } : null;
+  };
+
   // When the user last activated a Partner, by Partner id. Activations that no longer hold are dropped.
   const recordActivation = async (partnerId) => {
     const now = Date.now();
@@ -198,6 +213,9 @@ globalThis.EBCampaigns = (() => {
     storePendingReturn,
     clearPendingReturn,
     getPendingReturn,
+    storePendingLogin,
+    clearPendingLogin,
+    takePendingLogin,
     recordActivation,
     readActivationState,
   };

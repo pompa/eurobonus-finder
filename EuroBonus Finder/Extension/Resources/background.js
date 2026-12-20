@@ -131,7 +131,7 @@ const handlers = {
   "stamp-tutorial": ({ step }) => stampTutorial(step),
   "reset-tutorial": () => setTutorial({}),
   reset: resetAppAndExtension,
-  "keep-shopping-token": ({ token }) => void keepShoppingToken(token),
+  "keep-shopping-token": ({ token }) => keepShoppingToken(token),
   "shopping-login": async () => tokenExpiry(await readShoppingToken()),
   "create-click": createClick,
 };
