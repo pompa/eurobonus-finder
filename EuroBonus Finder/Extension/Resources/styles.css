@@ -79,7 +79,7 @@
   height: 32px;
   margin: 0 auto;
   border: 0;
-  padding: 0 14px 0 10px;
+  padding: 0 4px 0 10px;
   border-radius: 16px;
   font: 600 15px/20px system-ui;
   color: #fff;
@@ -141,16 +141,6 @@
     scale: 0;
   }
 }
-/* A glowing ring when the user has something to do. The glow is weaker in light mode, so it is denser there. */
-.eb-pill[data-state="cookiesNeeded"],
-.eb-pill[data-state="loginRequired"] {
-  box-shadow:
-    0 0 0 2px var(--warning),
-    0 0 14px 4px
-      light-dark(color-mix(in srgb, var(--warning) 90%, transparent), color-mix(in srgb, var(--warning) 65%, transparent)),
-    0 4px 16px rgb(0 0 0 / 0.2);
-}
-/* While an activation runs, a spinner takes the place of the EB mark. */
 .eb-pill[data-state="working"] svg {
   display: none;
 }
@@ -174,6 +164,22 @@
   width: 22px;
   height: 22px;
   fill: currentColor;
+}
+/* Dismiss, at the pill's right end. Not while it is working or confirming. */
+.eb-pill button {
+  width: 24px;
+  height: 24px;
+  margin-left: 2px;
+  border: 0;
+  padding: 0;
+  border-radius: 12px;
+  font: 400 18px/24px system-ui;
+  color: inherit;
+  background: rgb(255 255 255 / 0.2);
+}
+.eb-pill[data-state="working"] button,
+.eb-pill.is-confirming button {
+  display: none;
 }
 .eb-pill:active {
   opacity: 0.7;
@@ -284,9 +290,35 @@
 }
 .coach-hint {
   width: auto;
+  max-width: min(300px, 100vw - 24px);
   padding: 10px 14px;
   font: -apple-system-subheadline;
-  white-space: nowrap;
+  text-align: center;
+}
+/* In the top layer the browser would centre and frame them. */
+.coach-card[popover],
+.coach-ring {
+  right: auto;
+  bottom: auto;
+  margin: 0;
+  overflow: visible;
+}
+.coach-card[popover] {
+  border: 0;
+}
+.coach-ring {
+  position: fixed;
+  box-sizing: border-box;
+  padding: 0;
+  border: 3px solid var(--primary);
+  border-radius: 14px;
+  background: none;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+.coach-ring.is-visible {
+  opacity: 1;
 }
 .coach-hint p {
   color: inherit;

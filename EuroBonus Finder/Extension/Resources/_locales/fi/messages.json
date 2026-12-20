@@ -111,6 +111,10 @@
     "message": "Napauta Aktivoi",
     "description": "Tutorial Hint on the EB pill."
   },
+  "hintAcceptCookies": {
+    "message": "EuroBonus-pisteitä täältä. Hyväksy evästeet, jotta ne voidaan rekisteröidä.",
+    "description": "Hint on the accept button of a Partner site's cookie banner."
+  },
   "hintShop": {
     "message": "Napauta Osta nyt",
     "description": "Tutorial Hint on SAS Online Shopping's shop button (match the site's label)."

@@ -152,6 +152,16 @@
         : banner.checkVisibility({ visibilityProperty: true }),
     );
 
+  // The button that accepts all cookies in an open banner, also inside a banner's shadow tree.
+  const consentAcceptButton = () =>
+    [document, ...[...document.querySelectorAll(config.consentBanners)].map((banner) => banner.shadowRoot)]
+      .flatMap((tree) => [...(tree?.querySelectorAll(config.consentAccept) || [])])
+      .find((button) => button.checkVisibility({ visibilityProperty: true }));
+
+  // The site's own banner, reopened by consent.js. False when the site's consent tool is not one we know.
+  const reopenConsentBanner = () =>
+    !document.dispatchEvent(new CustomEvent("ebfinder-reopen-consent", { cancelable: true }));
+
   // Calls back, once per frame at most, whenever a consent banner may have opened or closed.
   const watchConsentBanners = (onChange) => {
     let frame;
@@ -188,14 +198,15 @@
     );
   };
 
-  const anchorCard = ({ card, arrow, overlay, getRect }) => {
+  const anchorCard = ({ card, arrow, overlay, ring, getRect }) => {
     const rect = getRect();
     const width = card.offsetWidth;
     const height = card.offsetHeight;
     const gap = COACH_ARROW_REACH + (rect.width ? SPOTLIGHT_PADDING : 0);
     const fitsBelow = rect.bottom + gap + height <= innerHeight - COACH_GUTTER;
     const fitsAbove = rect.top - gap - height > COACH_GUTTER;
-    const above = !fitsBelow && fitsAbove;
+    // A ringed button usually has the banner's other buttons under it, which the card must not cover.
+    const above = ring ? fitsAbove : !fitsBelow && fitsAbove;
     const centerX = rect.left + rect.width / 2;
     const left = clamp(centerX - width / 2, COACH_GUTTER, innerWidth - width - COACH_GUTTER);
     card.dataset.placement = above ? "top" : "bottom";
@@ -203,9 +214,16 @@
     card.style.top = `${Math.round(above ? rect.top - gap - height : rect.bottom + gap)}px`;
     arrow.style.left = `${Math.round(clamp(centerX - left, COACH_ARROW_INSET, width - COACH_ARROW_INSET))}px`;
     if (overlay) overlay.style.clipPath = rect.width ? spotlightPath(rect) : "none";
+    if (ring) {
+      ring.style.left = `${Math.round(rect.left - SPOTLIGHT_PADDING)}px`;
+      ring.style.top = `${Math.round(rect.top - SPOTLIGHT_PADDING)}px`;
+      ring.style.width = `${Math.round(rect.width + 2 * SPOTLIGHT_PADDING)}px`;
+      ring.style.height = `${Math.round(rect.height + 2 * SPOTLIGHT_PADDING)}px`;
+    }
   };
 
-  const showAnchoredCard = ({ rootId, getRect, html, dimPage }) => {
+  // With a ring, the card and a blue ring around its anchor go in the top layer, above a site's own dialogs.
+  const showAnchoredCard = ({ rootId, getRect, html, dimPage, withRing }) => {
     if (document.getElementById(rootId)) return null;
     const { root, shadow } = createShadowSurface(rootId);
     const overlay = dimPage ? document.createElement("div") : null;
@@ -217,7 +235,16 @@
     card.className = dimPage ? "coach-card" : "coach-card coach-hint";
     card.innerHTML = `<span class="coach-arrow"></span>${html}`;
     shadow.appendChild(card);
-    const parts = { card, overlay, arrow: card.firstChild, getRect };
+    const ring = withRing ? document.createElement("div") : null;
+    if (ring) {
+      ring.className = "coach-ring";
+      shadow.appendChild(ring);
+      for (const layer of [ring, card]) {
+        layer.popover = "manual";
+        layer.showPopover();
+      }
+    }
+    const parts = { card, overlay, ring, arrow: card.firstChild, getRect };
 
     let frame = 0;
     const reanchor = () => {
@@ -231,6 +258,7 @@
 
     const setVisible = (visible) => {
       card.classList.toggle("is-visible", visible);
+      if (ring) ring.classList.toggle("is-visible", visible);
       if (overlay) overlay.classList.toggle("is-visible", visible);
     };
     requestAnimationFrame(() => {
@@ -256,9 +284,9 @@
     if (currentHint) currentHint.remove();
     currentHint = null;
   };
-  const showHint = (getRect, text) => {
+  const showHint = (getRect, text, withRing) => {
     removeHint();
-    currentHint = showAnchoredCard({ rootId: HINT_ROOT_ID, getRect, html: `<p>${text}</p>` });
+    currentHint = showAnchoredCard({ rootId: HINT_ROOT_ID, getRect, html: `<p>${text}</p>`, withRing });
   };
 
   const showCoachmark = ({ getRect, step, title, body, caption, ctaLabel, onCta, onClose, onSkip, withIcon, canSkip = true }) => {
@@ -372,8 +400,16 @@
     });
   };
 
+  // A dismissed pill stays away on this site for as long as the tab lives.
+  const pillDismissed = () => sessionStorage.getItem("ebfinderPillDismissed") !== null;
+  const dismissPill = (root) => {
+    sessionStorage.setItem("ebfinderPillDismissed", "");
+    removeHint();
+    root.remove();
+  };
+
   const showPill = async (campaign) => {
-    if (document.getElementById(PILL_ROOT_ID)) return null;
+    if (pillDismissed() || document.getElementById(PILL_ROOT_ID)) return null;
     const { root, shadow, styled } = createShadowSurface(PILL_ROOT_ID);
     if (!(await styled) || !root.isConnected) {
       root.remove();
@@ -384,9 +420,12 @@
     pill.className = "eb-pill";
     pill.popover = "manual";
     pill.href = campaign.url;
-    pill.innerHTML = `${EB_MARK}<span>${t("activate")}</span>`;
+    pill.innerHTML = `${EB_MARK}<span>${t("activate")}</span><button type="button" aria-label="${t("close")}">×</button>`;
     pill.addEventListener("click", (e) => {
       e.preventDefault();
+      if (e.target.closest("button")) return dismissPill(root);
+      // Cookies were declined after an activation: the site's banner comes back, where we know how.
+      if (pill.dataset.state === "cookiesNeeded" && reopenConsentBanner()) return;
       activate(pill, campaign);
     });
     // Not awaited: the pill shows at once and its state follows.
@@ -644,9 +683,18 @@
   const pill = await showPill(campaign);
   if (!pill) return;
   // The pill waits for the cookie banner to be answered: what it should say depends on the answer.
+  // Meanwhile a hint on the banner's accept button says that points need cookies.
   let coach = tutorial.active && !tutorial.activateTapped;
+  let hinted = null;
   const showWhenConsentAnswered = () => {
+    if (!pill.isConnected) return;
     pill.hidden = consentBannerOpen();
+    const accept = (pill.hidden && consentAcceptButton()) || null;
+    if (accept !== hinted) {
+      hinted = accept;
+      if (accept) showHint(() => accept.getBoundingClientRect(), t("hintAcceptCookies"), true);
+      else removeHint();
+    }
     if (pill.hidden || !coach) return;
     coach = false;
     coachPill(pill);
