@@ -328,7 +328,7 @@ Never matched: IP addresses, `localhost`, and a bare top-level name.
 - `matchName` is one keyed lookup on the normalised name.
 - The stored host index is a plain object, so reading it needs no rebuild.
 
-**Run only where relevant.** The content script is not declared for all sites.
+**Run only where relevant.** Not built; see the status in section 14. The idea was: the content script is not declared for all sites.
 The background script registers it with `scripting.registerContentScripts`
 (Safari 16.4+) for the listed hosts, plus Google and the SAS shop. The browser
 then does the host check natively and starts no extension code on other pages.
@@ -493,7 +493,7 @@ to 7 days. Turn them off (`observability.logs.invocation_logs = false`).
 | 5 | Deploy, rate limiting rule, domain move, CI | section 13 |
 | 6 | The matching helper; extension and app on API v1 by sections 7 and 9; delete the deployed `eb-feed` worker | separate change |
 
-**Status.** Phases 1 to 4 are merged (`main`, pull request 57; the old `main` is the tag `v1-final`). Phase 6 is in the extension: the Campaigns are read before `load` (the return from SAS must redirect early) and the pill waits for `load`; `campaigns.js` loads the list through API v1, `match.js` is copied from `packages/utils` at build time, and the build setting is `API_HOST` (was `FEED_HOST`). Not done from phase 5: the domain move, the rate limiting rule and CI. Not done from section 7: `scripting.registerContentScripts`; the content script still starts on every page and stops after two storage reads and a host lookup.
+**Status.** Phases 1 to 4 are merged (`main`, pull request 57; the old `main` is the tag `v1-final`). Phase 6 is in the extension: the Campaigns are read before `load` (the return from SAS must redirect early) and the pill waits for `load`; `campaigns.js` loads the list through API v1, `match.js` is copied from `packages/utils` at build time, and the build setting is `API_HOST` (was `FEED_HOST`). Phase 5 is done: CI deploys `main`, `eurobonus.pompa.se` is the Worker's custom domain, and one rate limiting rule covers `/api/` (20 requests per 10 seconds per IP address). Not built from section 7, by decision: `scripting.registerContentScripts`. It needs the `scripting` permission and `host_permissions` in the manifest, and with sites listed there Safari's settings show one row per site and no single row for all websites. The manifest keeps the `<all_urls>` content script; on a page that is not a Partner, Google or SAS page it stops after two storage reads and a host lookup.
 
 ## 15. Risks
 
