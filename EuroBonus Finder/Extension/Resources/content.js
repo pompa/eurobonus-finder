@@ -44,7 +44,21 @@
 
   sendToBackground({ type: "report-permissions", origin: location.origin, force: openedBySetup });
   if (location.hostname === config.sasShoppingHost) {
-    const sendShoppingToken = () => sendToBackground({ type: "keep-shopping-token", token: shoppingToken() });
+    // After a login the pill asked for: activate the Partner through its affiliate link,
+    // which leads back to the page the user was on.
+    let activating = false;
+    const activateAfterLogin = async () => {
+      if (activating) return;
+      activating = true;
+      const partnerId = await EBCampaigns.takePendingLogin();
+      const click = partnerId && (await sendToBackground({ type: "create-click", shopId: partnerId }));
+      if (click?.link) location.replace(click.link);
+      activating = false;
+    };
+    const sendShoppingToken = async () => {
+      await sendToBackground({ type: "keep-shopping-token", token: shoppingToken() });
+      if (shoppingToken()) activateAfterLogin();
+    };
     sendShoppingToken();
     // A login or logout that does not reload the page.
     globalThis.cookieStore?.addEventListener("change", (event) => {
@@ -274,8 +288,9 @@
     return here.href;
   };
 
-  // Activates in place when the click lands on this site, through the affiliate link when it lands
-  // elsewhere, and through SAS Online Shopping when there is no click (no login, or it was refused).
+  // Activates in place when the click lands on this site and through the affiliate link when it lands
+  // elsewhere. Without a login it goes to SAS's login first; the SAS page then picks the activation up.
+  // When the click is refused for another reason it goes through SAS Online Shopping.
   const activate = async (pill, campaign) => {
     if (pill.dataset.state === "working") return;
     removeHint();
@@ -285,7 +300,10 @@
       EBCampaigns.storePendingReturn(campaign.partnerId, location.href),
       stampTutorial("activateTapped"),
     ]);
-    location.href = landingOnThisPage(click?.landing) || click?.link || campaign.url;
+    const loginNeeded = click?.status === 401;
+    if (loginNeeded) await EBCampaigns.storePendingLogin(campaign.partnerId);
+    location.href =
+      landingOnThisPage(click?.landing) || click?.link || (loginNeeded ? config.loyaltyKeyLogin : campaign.url);
   };
 
   // The pill's label and ring say what the user has to do for points to be tracked. Once they are, it is
