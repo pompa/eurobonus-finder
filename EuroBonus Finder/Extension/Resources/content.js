@@ -486,11 +486,11 @@
   const CHIP_STYLE =
     "position:absolute;top:6px;left:6px;display:flex;align-items:center;gap:4px;height:22px;padding:0 7px 0 2px;margin:0;border:0;" +
     "border-radius:11px;background:#003df5;color:#fff;font:600 12px/22px system-ui;white-space:nowrap;cursor:pointer;" +
-    "user-select:none;z-index:2147483646;opacity:1";
+    "user-select:none;z-index:2;opacity:1";
   const CHIP_ICON_STYLE = "display:block;width:18px;height:18px;max-width:none;border-radius:9px";
   const CARD_RING_STYLE =
     "position:absolute;inset:0;margin:0;padding:0;border:3px solid #003df5;border-radius:12px;background:none;" +
-    "pointer-events:none;z-index:2147483645;opacity:1";
+    "pointer-events:none;z-index:1;opacity:1";
   const CARD_MIN_HEIGHT = 120;
   const important = (style) => style.replaceAll(";", " !important;") + " !important";
 
@@ -514,10 +514,12 @@
       suffix: EBCampaigns.suffix(campaign, market),
     });
     badge.role = "link";
-    badge.ariaLabel = t("badgeAria");
+    badge.ariaLabel = card ? badge.title : t("badgeAria");
     badge.tabIndex = 0;
     badge.innerHTML = `<img src="${EB_ICON_URL}" alt="" draggable="false" style="${important(card ? CHIP_ICON_STYLE : BADGE_ICON_STYLE)}">`;
-    if (card) badge.append(`${EBCampaigns.pointsText(campaign)} ${EBCampaigns.suffix(campaign, market, true)}`);
+    const points = EBCampaigns.pointsText(campaign);
+    // "as a new customer" does not fit a card's width.
+    if (card) badge.append(campaign.kind === "fixed" ? t("pointsShort", { count: points }) : `${points} ${EBCampaigns.suffix(campaign, market, true)}`);
 
     const keepFromGoogle = (e) => e.stopImmediatePropagation();
     const openPartner = async (e) => {
@@ -550,16 +552,17 @@
     };
     const badge = (target, vendor, card) => {
       const campaign = vendor && campaigns[positionForVendor(index, vendor)];
-      if (!campaign || !campaign.domains.length) return;
+      if (!campaign || !campaign.domains.length || card?.querySelector(`.${BADGE_CLASS}`)) return false;
       googlePartnersOnPage.add(campaign.partnerId);
       if (card) ringCard(card);
       addBadge(target, campaign, card);
+      return true;
     };
     for (const el of undecorated("[data-dtld]")) {
       const label = el.querySelector(GOOGLE_VENDOR_LABEL);
-      // The label is decorated here, so the pass below leaves it alone.
-      label?.setAttribute(DECORATED_ATTR, "");
-      badge(label || el, el.dataset.dtld, el.offsetHeight >= CARD_MIN_HEIGHT && el);
+      const badged = badge(label || el, el.dataset.dtld, el.offsetHeight >= CARD_MIN_HEIGHT && el);
+      // A host that is no partner leaves the label to the pass below, which tries the shop's name.
+      if (badged) label?.setAttribute(DECORATED_ATTR, "");
     }
     for (const el of undecorated(GOOGLE_VENDOR_LABEL)) {
       badge(el, el.ariaLabel.replace(/^\S+\s+/, ""));
@@ -576,7 +579,7 @@
       (badge) => {
         badgeFound = true;
         showCoachmarkThenHint({
-          getRect: () => (badge.childNodes.length > 1 ? badge : badge.firstElementChild).getBoundingClientRect(),
+          getRect: () => badge.getBoundingClientRect(),
           hintText: t("hintBadge"),
           step: 1,
           title: t("coachSearchTitle"),
