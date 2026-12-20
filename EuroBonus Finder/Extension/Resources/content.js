@@ -377,6 +377,8 @@
     pill.dataset.state = state;
     pill.querySelector("span").textContent = label;
     pill.setAttribute("aria-label", `${label}: ${campaign.name}. ${earnText(campaign)}`);
+    // The banner comes down once on its own, so the blue line it leaves behind is known as ours.
+    if (justActivated) peekBanner(pill.nextElementSibling);
   };
 
   const renderPillState = async (pill, campaign) => {
@@ -451,9 +453,12 @@
     banner.className = "eb-banner";
     banner.popover = "manual";
     banner.innerHTML = `<span class="eb-banner-panel">${EB_MARK}<span>${t("bannerActivated")}</span></span>`;
-    banner.addEventListener("click", () => {
-      if (!banner.classList.contains("is-peeking")) peekBanner(banner);
-    });
+    const peek = () => banner.checkVisibility() && !banner.classList.contains("is-peeking") && peekBanner(banner);
+    banner.addEventListener("click", peek);
+    // Pulling down on a page that is at its top pulls the banner down with it.
+    let pullFrom = null;
+    addEventListener("touchstart", (e) => (pullFrom = scrollY <= 0 ? e.touches[0].clientY : null), { passive: true });
+    addEventListener("touchmove", (e) => pullFrom !== null && e.touches[0].clientY - pullFrom > 60 && peek(), { passive: true });
     return banner;
   };
 

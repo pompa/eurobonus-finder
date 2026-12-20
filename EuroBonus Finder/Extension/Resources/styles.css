@@ -205,13 +205,13 @@
 .eb-banner.is-note {
   display: block;
 }
-/* The line alone is too thin to hit: the target is a strip along the top edge, short of the
-   corners where a site keeps its own buttons. */
+/* The line alone is too thin to hit: the target is a finger-sized strip in the middle of the top
+   edge, short of the corners where a site keeps its own buttons. */
 .eb-banner::before {
   content: "";
   position: absolute;
-  inset: 0 20% auto;
-  height: 16px;
+  inset: 0 25% auto;
+  height: 44px;
   pointer-events: auto;
 }
 .eb-banner-panel {
