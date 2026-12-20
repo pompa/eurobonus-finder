@@ -205,11 +205,12 @@
 .eb-banner.is-note {
   display: block;
 }
-/* The line alone is too thin to hit: the target is a strip along the top edge. */
+/* The line alone is too thin to hit: the target is a strip along the top edge, short of the
+   corners where a site keeps its own buttons. */
 .eb-banner::before {
   content: "";
   position: absolute;
-  inset: 0 0 auto;
+  inset: 0 20% auto;
   height: 16px;
   pointer-events: auto;
 }
@@ -223,6 +224,7 @@
   padding: 10px 16px;
   background: Canvas;
   transform: translateY(calc(3px - 100%));
+  pointer-events: auto;
 }
 .eb-banner svg {
   flex: none;
@@ -412,5 +414,9 @@
   }
   .eb-pill.is-confirming::before {
     animation: none;
+  }
+  /* The banner appears and goes without sliding; its animation still has to end. */
+  .eb-banner.is-peeking .eb-banner-panel {
+    animation-timing-function: step-start;
   }
 }

@@ -426,6 +426,7 @@
     api.storage.local.set({ pillDismissTipShown: true }).catch(() => {});
     pill.remove();
     banner.innerHTML = `<span class="eb-banner-panel">${EB_MARK}<span>${t("bannerExtensions")}</span>${EXTENSIONS_ICON}</span>`;
+    banner.role = "status";
     banner.classList.add("is-note");
     peekBanner(banner).then(() => root.remove());
   };

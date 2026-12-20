@@ -224,7 +224,7 @@
     "description": "Banner at the top of a partner site, pulled down by a tap, while points are tracked."
   },
   "bannerExtensions": {
-    "message": "Åpne EuroBonus Finder via Tillegg",
+    "message": "Åpne EuroBonus Finder via Utvidelser",
     "description": "Banner shown once, the first time the pill is dismissed. 'Extensions' is Safari's menu, marked with a puzzle piece shown after the text."
   }
 }
