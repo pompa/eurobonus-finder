@@ -184,19 +184,64 @@
 .eb-pill.is-confirming button {
   display: none;
 }
-/* The first dismissal says where the same actions live, then the pill leaves. */
-.eb-pill.is-leaving {
-  font-weight: 500;
-  font-size: 13px;
-  max-width: calc(100vw - 16px);
-  height: auto;
-  min-height: 32px;
-  white-space: normal;
-  pointer-events: none;
-  animation: eb-confirm 4s linear forwards;
-}
-.eb-pill.is-leaving button {
+/* The banner's panel lies above the top edge with only its blue bottom border showing. It is there
+   while points are tracked, and for the note after the first dismissal. A tap pulls it down for a moment. */
+.eb-banner {
+  position: fixed;
+  inset: 0 0 auto;
   display: none;
+  width: 100%;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  overflow: visible;
+  font: 500 15px/20px system-ui;
+  color: CanvasText;
+  background: none;
+  pointer-events: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.eb-pill[data-state="activated"] ~ .eb-banner,
+.eb-banner.is-note {
+  display: block;
+}
+/* The line alone is too thin to hit: the target is a strip along the top edge. */
+.eb-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 16px;
+  pointer-events: auto;
+}
+.eb-banner-panel {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-bottom: 3px solid var(--primary);
+  padding: 10px 16px;
+  background: Canvas;
+  transform: translateY(calc(3px - 100%));
+}
+.eb-banner svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: var(--primary);
+}
+.eb-banner svg:last-child {
+  fill: currentColor;
+}
+.eb-banner.is-peeking .eb-banner-panel {
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.15);
+  animation: eb-peek 4s ease forwards;
+}
+@keyframes eb-peek {
+  8%,
+  90% {
+    transform: none;
+  }
 }
 .eb-pill:active {
   opacity: 0.7;
