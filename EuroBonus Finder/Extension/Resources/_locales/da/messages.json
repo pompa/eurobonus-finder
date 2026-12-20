@@ -219,8 +219,12 @@
     "message": "EuroBonus",
     "description": "Sort menu option: EuroBonus partners' product cards first, then by price."
   },
-  "pillDismissTip": {
-    "message": "EuroBonus Finder ligger i adressefeltets menu",
-    "description": "Shown briefly in the pill the first time it is dismissed: where the extension can be opened from."
+  "bannerActivated": {
+    "message": "EuroBonus er aktiveret",
+    "description": "Banner at the top of a partner site, pulled down by a tap, while points are tracked."
+  },
+  "bannerExtensions": {
+    "message": "Åbn EuroBonus Finder via Udvidelser",
+    "description": "Banner shown once, the first time the pill is dismissed. 'Extensions' is Safari's menu, marked with a puzzle piece shown after the text."
   }
 }
