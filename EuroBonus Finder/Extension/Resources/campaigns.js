@@ -15,6 +15,7 @@ globalThis.EBCampaigns = (() => {
     // Our website and API v1.
     host: "__API_HOST__",
     sasShoppingHost: "onlineshopping.flysas.com",
+    sasLoginHost: "auth.flysas.com",
     // Loyalty Key runs the platform behind SAS Online Shopping.
     loyaltyKeyApi: "https://onlineshopping.loyaltykey.com/api/v1",
     // Where SAS Online Shopping's own "Log in" leads: through SAS's login and back to SAS Online Shopping.
@@ -177,6 +178,7 @@ globalThis.EBCampaigns = (() => {
   const storePendingLogin = (partnerId) => write({ pendingLogin: partnerId });
 
   const clearPendingLogin = () => remove("pendingLogin");
+  const hasPendingLogin = async () => !!(await read("pendingLogin"));
 
   // The Partner and the page to go back to, or nothing when no login is pending.
   const takePendingLogin = async () => {
@@ -222,6 +224,7 @@ globalThis.EBCampaigns = (() => {
     getPendingReturn,
     storePendingLogin,
     clearPendingLogin,
+    hasPendingLogin,
     takePendingLogin,
     recordActivation,
     readActivationState,
