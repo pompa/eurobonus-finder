@@ -102,7 +102,7 @@
 .eb-pill[data-state="activated"] {
   display: none;
 }
-/* Right after an activation it confirms with a checkmark, then fades out. */
+/* Right after an activation it confirms with a checkmark, then slides down and fades out. */
 .eb-pill[data-state="activated"].is-confirming {
   display: flex;
   pointer-events: none;
@@ -129,6 +129,7 @@
   }
   100% {
     opacity: 0;
+    transform: translateY(100%);
     visibility: hidden;
   }
 }
