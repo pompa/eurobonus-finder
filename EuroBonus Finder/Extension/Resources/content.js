@@ -45,14 +45,19 @@
     return;
   }
 
-  // One small storage read. A page that is not a Partner, Google or SAS page stops after the host lookup below.
+  // Two small storage reads. A page that is not a Partner, Google or SAS page stops after the host lookup below.
   const market = await EBCampaigns.getMarket();
-  const index = await EBCampaigns.loadIndex(market);
+  let index = await EBCampaigns.loadIndex(market);
+  if (!index) {
+    // Nothing is stored yet (first run, or after a reset): wait for the list once.
+    await sendToBackground({ type: "refresh-campaigns", market });
+    index = await EBCampaigns.loadIndex(market);
+  }
   if (!index) return;
 
   const earnText = (campaign) =>
     t("earn", {
-      points: t("points", { count: EBCampaigns.effectivePoints(campaign) }),
+      points: t("points", { count: EBCampaigns.pointsText(campaign) }),
       suffix: EBCampaigns.suffix(campaign, market),
     });
 
@@ -302,9 +307,6 @@
     "position:absolute;top:50%;left:50%;translate:-50% -50%;display:block;width:20px;height:20px;max-width:none;border-radius:4px";
   const important = (style) => style.replaceAll(";", " !important;") + " !important";
 
-  // Set on a Google page only.
-  let campaigns = [];
-
   const addBadge = (target, campaign) => {
     const isBadge = (el) => el && el.classList.contains(BADGE_CLASS);
     if (!target.parentNode || isBadge(target) || isBadge(target.nextElementSibling)) return;
@@ -313,7 +315,7 @@
     badge.style.cssText = important(BADGE_STYLE);
     badge.title = t("badgeTitle", {
       name: campaign.name,
-      points: t("points", { count: EBCampaigns.effectivePoints(campaign) }),
+      points: t("points", { count: EBCampaigns.pointsText(campaign) }),
       suffix: EBCampaigns.suffix(campaign, market),
     });
     badge.role = "link";
@@ -327,7 +329,7 @@
       keepFromGoogle(e);
       removeHint();
       await stampTutorial("badgeTapped");
-      visitPartner(campaign.domains[0].domain);
+      visitPartner(campaign.domains[0].domain + (campaign.domains[0].path || ""));
     };
     badge.addEventListener("click", openPartner);
     badge.addEventListener("keydown", (e) => (e.key === "Enter" || e.key === " ") && openPartner(e));
@@ -338,28 +340,22 @@
   };
 
   // Google shows a vendor as a host ('outnorth.se') or as a name ('Outnorth').
-  const positionForVendor = (vendor) => {
-    const name = vendor.trim().toLowerCase();
-    const hosts = name.includes(".") ? [name] : [name, `${name}.${market}`, `${name}.com`];
-    for (const host of hosts) {
-      const position = matchUrl(index, `https://${host}/`);
-      if (position >= 0) return position;
-    }
-    return matchName(index, vendor);
+  const positionForVendor = (index, vendor) => {
+    const position = vendor.includes(".") ? matchUrl(index, `https://${vendor.trim()}/`) : -1;
+    return position >= 0 ? position : matchName(index, vendor);
   };
 
   const googlePartnersOnPage = new Set();
-  const badgeGooglePartners = () => {
+  const badgeGooglePartners = ({ index, campaigns }) => {
     const undecorated = (selector) => {
       const elements = document.querySelectorAll(`:is(${selector}):not([${DECORATED_ATTR}])`);
       for (const el of elements) el.setAttribute(DECORATED_ATTR, "");
       return elements;
     };
     const badge = (target, vendor) => {
-      const position = vendor ? positionForVendor(vendor) : -1;
-      const campaign = campaigns[position];
-      if (!campaign) return;
-      googlePartnersOnPage.add(position);
+      const campaign = vendor && campaigns[positionForVendor(index, vendor)];
+      if (!campaign || !campaign.domains.length) return;
+      googlePartnersOnPage.add(campaign.partnerId);
       addBadge(target, campaign);
     };
     for (const el of undecorated("[data-dtld]")) {
@@ -408,8 +404,8 @@
     });
   };
 
-  const coachSasShopPage = async () => {
-    // The last path segment of a SAS shop page is the Partner id.
+  const coachSasPartnerPage = async () => {
+    // The last path segment of a Partner's page at SAS is the Partner id.
     const partnerId = location.pathname.split("/").filter(Boolean).pop();
     if (!partnerId || !(await EBCampaigns.getPendingReturn(partnerId))) return;
     const tutorial = await getTutorial();
@@ -477,40 +473,42 @@
     });
   };
 
-  // The pill waits until the page has loaded and the tab is in view.
-  const pageLoadedAndVisible = () =>
-    new Promise((resolve) => {
-      const check = () => {
-        if (document.readyState !== "complete" || document.hidden) return;
-        document.removeEventListener("visibilitychange", check);
-        resolve();
-      };
-      window.addEventListener("load", check, { once: true });
-      document.addEventListener("visibilitychange", check);
-      check();
-    });
+  // The pill waits until the tab is in view and the page has loaded. A page
+  // with a stuck request never fires `load`, so the wait for it has a limit.
+  const PAGE_LOAD_WAIT_MS = 3000;
+  const pageLoadedAndVisible = async () => {
+    if (document.hidden) {
+      await new Promise((resolve) => document.addEventListener("visibilitychange", resolve, { once: true }));
+    }
+    if (document.readyState === "complete") return;
+    await Promise.race([
+      new Promise((resolve) => window.addEventListener("load", resolve, { once: true })),
+      delay(PAGE_LOAD_WAIT_MS),
+    ]);
+  };
 
   if (location.hostname.includes("google.")) {
-    campaigns = (await EBCampaigns.loadCampaigns(market, index)) || [];
+    const stored = await EBCampaigns.load(market);
+    if (!stored) return;
     api.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       if (message && message.type === "ebfinder-detected") sendResponse({ matches: [...googlePartnersOnPage] });
     });
-    badgeGooglePartners();
+    badgeGooglePartners(stored);
     let debounce;
     new MutationObserver(() => {
       clearTimeout(debounce);
-      debounce = setTimeout(badgeGooglePartners, 200);
+      debounce = setTimeout(() => badgeGooglePartners(stored), 200);
     }).observe(document.body, { childList: true, subtree: true });
     if (location.pathname.startsWith("/search")) coachGoogleSearch();
     return;
   }
 
-  if (location.hostname === SAS_HOST) return coachSasShopPage();
+  if (location.hostname === SAS_HOST) return coachSasPartnerPage();
 
-  const position = matchUrl(index, location.href);
-  if (position < 0) return;
+  if (matchUrl(index, location.href) < 0) return;
 
-  const campaign = (await EBCampaigns.loadCampaigns(market, index))?.[position];
+  const stored = await EBCampaigns.load(market);
+  const campaign = stored && stored.campaigns[matchUrl(stored.index, location.href)];
   if (!campaign || (await returnToOriginalPage(campaign.partnerId))) return;
 
   await pageLoadedAndVisible();

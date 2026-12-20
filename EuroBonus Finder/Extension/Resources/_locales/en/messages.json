@@ -139,8 +139,8 @@
     "message": "No active tab found.",
     "description": "Popup."
   },
-  "popupFeedError": {
-    "message": "Couldn't load the shop list. Try again later.",
+  "popupListError": {
+    "message": "Couldn't load the partner list. Try again later.",
     "description": "Popup."
   },
   "popupGoogleTitle": {

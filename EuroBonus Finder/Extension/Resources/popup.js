@@ -7,6 +7,7 @@
 
   const EB_ICON = `<img class="eb-icon" src="images/icon-128.png" alt="" width="40" height="40">`;
   const titled = (title, description) => `<div><strong>${title}</strong>${description}</div>`;
+  const escapeHtml = (text) => text.replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
 
   const showEmpty = (html) => {
     statusEl.className = "empty";
@@ -21,7 +22,7 @@
         (campaign) => `
           <li>
             <a href="${campaign.url}" target="_blank" rel="noopener noreferrer">
-              <span>${campaign.name}<small>${t("pointsShort", { count: EBCampaigns.effectivePoints(campaign) })} ${EBCampaigns.suffix(campaign, market, true)}</small></span>
+              <span>${escapeHtml(campaign.name)}<small>${t("pointsShort", { count: EBCampaigns.pointsText(campaign) })} ${EBCampaigns.suffix(campaign, market, true)}</small></span>
               <span aria-hidden="true">›</span>
             </a>
           </li>`,
@@ -30,12 +31,12 @@
   };
 
   const showPartner = (campaign, market, tabUrl) => {
-    const points = `<b>${t("points", { count: EBCampaigns.effectivePoints(campaign) })}</b>`;
+    const points = `<b>${t("points", { count: EBCampaigns.pointsText(campaign) })}</b>`;
     statusEl.className = "card";
     statusEl.innerHTML =
       EB_ICON +
       titled(
-        t("bannerTitle", { name: campaign.name }),
+        t("bannerTitle", { name: escapeHtml(campaign.name) }),
         `${t("earn", { points, suffix: EBCampaigns.suffix(campaign, market) })}.`,
       );
     ctaEl.textContent = t("cta");
@@ -66,22 +67,18 @@
   if (!tab || !tab.url) return showEmpty(t("popupNoTab"));
 
   // The popup can wait for a refresh; a page cannot.
-  const stored = async () => {
-    const index = await EBCampaigns.loadIndex(market);
-    const campaigns = index && (await EBCampaigns.loadCampaigns(market, index));
-    return campaigns ? { index, campaigns } : null;
-  };
-  let list = await stored();
-  if (!list) {
-    await api.runtime.sendMessage({ type: "refresh-campaigns", market }).catch(() => {});
-    list = await stored();
+  let stored = await EBCampaigns.load(market);
+  if (!stored) {
+    await api.runtime.sendMessage({ type: "refresh-campaigns", market, force: true }).catch(() => {});
+    stored = await EBCampaigns.load(market);
   }
-  if (!list) return showEmpty(t("popupFeedError"));
-  const { index, campaigns } = list;
+  if (!stored) return showEmpty(t("popupListError"));
+  const { index, campaigns } = stored;
 
   if (new URL(tab.url).hostname.includes("google.")) {
     const response = await api.tabs.sendMessage(tab.id, { type: "ebfinder-detected" }).catch(() => null);
-    const matches = ((response && response.matches) || []).map((position) => campaigns[position]).filter(Boolean);
+    const onPage = new Set((response && response.matches) || []);
+    const matches = campaigns.filter((campaign) => onPage.has(campaign.partnerId));
     if (matches.length) return showMatches(matches, market);
     return showEmpty(titled(t("popupGoogleTitle"), t("popupGoogleNone")));
   }

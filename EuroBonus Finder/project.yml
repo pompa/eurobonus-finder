@@ -174,8 +174,8 @@ targets:
     # truth for both the app and the extension), so it's never hard-coded in the
     # committed JSON. The API host and the app's URL scheme are likewise build
     # settings: campaigns.js carries __API_HOST__ / __APP_URL_SCHEME__ placeholders
-    # filled from $(API_HOST) / $(APP_URL_SCHEME) (Config/Build.xcconfig). Both files are excluded from the resource copy
-    # above; this phase generates the bundled copies. It also writes match.js:
+    # filled from $(API_HOST) / $(APP_URL_SCHEME) (Config/Build.xcconfig). manifest.json and campaigns.js are excluded
+    # from the resource copy above; this phase generates the bundled copies. It also writes match.js:
     # packages/utils/match.js without its `export` keywords, because content
     # scripts are not modules. Declared
     # input/output keep incremental builds correct; sandboxing is disabled for this

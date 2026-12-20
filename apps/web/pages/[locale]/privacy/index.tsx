@@ -37,7 +37,7 @@ export default function PrivacyPage() {
         <li>
           <Trans>
             The app makes <strong>one</strong> kind of network request: downloading the public list
-            of partner shops. It is the same file for everyone in your market and carries no
+            of partner shops. It is the same list for everyone in your market and carries no
             identifier for you.
           </Trans>
         </li>
@@ -88,11 +88,12 @@ export default function PrivacyPage() {
       </h2>
       <p>
         <Trans>
-          The extension downloads the partner list of your market from our own server at{' '}
-          <code>eurobonus.pompa.se</code>, a few times a day. The list is identical for every user
-          and is requested with cookies and credentials explicitly turned off. The request contains{' '}
+          The extension downloads the partner list of your market from our own server, a few times a
+          day. The list is identical for every user and is requested with cookies and credentials
+          explicitly turned off. The request contains{' '}
           <strong>
-            no user identifier, no page address, and no information about what you were browsing
+            no user identifier from us, no page address, and no information about what you were
+            browsing
           </strong>
           ; the only thing it says is which of the four markets you picked. Matching a website to a
           partner happens on your device.

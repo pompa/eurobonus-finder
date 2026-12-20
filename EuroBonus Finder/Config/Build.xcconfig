@@ -1,7 +1,7 @@
 // Base build configuration applied to every target/config (referenced from
 // project.yml → configFiles). It composes the public placeholders with an
 // optional, git-ignored local override — so the public project carries no Apple
-// Developer team, real bundle id or feed host, and contributors can build
+// Developer team, real bundle id or API host, and contributors can build
 // without them.
 
 // Not a release. Production builds get the release tag and Xcode Cloud's build
@@ -16,7 +16,7 @@ CURRENT_PROJECT_VERSION = 1
 APP_BUNDLE_ID = com.example.ebfinder
 
 // URL scheme the app registers (App/Info.plist) and the extension links to
-// (feed.js), e.g. eurobonusfinder://extension.
+// (campaigns.js), e.g. eurobonusfinder://extension.
 APP_URL_SCHEME = eurobonusfinder
 
 // Host of API v1, which serves the Campaigns (e.g. api.example.com). Deliberately

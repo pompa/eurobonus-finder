@@ -61,11 +61,11 @@ const resetAppAndExtension = async () => {
 
 // One fetch per Market at a time, however many pages ask.
 const refreshes = {};
-const refreshCampaigns = (market) =>
-  (refreshes[market] ??= EBCampaigns.refresh(market).finally(() => delete refreshes[market]));
+const refreshCampaigns = (market, force) =>
+  (refreshes[market] ??= EBCampaigns.refresh(market, force).finally(() => delete refreshes[market]));
 
 const handlers = {
-  "refresh-campaigns": ({ market }) => refreshCampaigns(market),
+  "refresh-campaigns": ({ market, force }) => refreshCampaigns(market, force),
   "report-permissions": ({ origin, force }) => void reportGrantsToApp(origin, force),
   "get-permissions": readGrants,
   "sync-reset": applyResetsFromApp,
@@ -76,7 +76,8 @@ const handlers = {
 
 api.runtime.onMessage.addListener((message) => handlers[message?.type]?.(message));
 api.runtime.onInstalled.addListener(async () => {
-  await api.storage.local.remove("reportedPermissions");
+  // `feed.*` is the list that versions before API v1 stored.
+  await api.storage.local.remove(["reportedPermissions", "feed.se", "feed.no", "feed.dk", "feed.fi"]);
   await refreshCampaigns(await EBCampaigns.getMarket());
 });
 api.permissions.onAdded?.addListener(() => reportGrantsToApp());

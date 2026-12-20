@@ -8,7 +8,7 @@
 /**
  * @typedef {{ domain: string, path?: string }} Domain
  * @typedef {{ name: string, domains: Domain[] }} Campaign
- * @typedef {{ index: number, path?: string }} HostEntry `index` is the Campaign's position in the list.
+ * @typedef {{ position: number, path?: string }} HostEntry `position` is the Campaign's place in the list.
  * @typedef {{ hosts: Record<string, HostEntry[]>, names: Record<string, number> }} MatchIndex
  */
 
@@ -90,13 +90,13 @@ export function buildIndex(campaigns) {
   const sharedNames = new Set();
   if (!Array.isArray(campaigns)) return { hosts, names };
 
-  for (const [index, campaign] of campaigns.entries()) {
+  for (const [position, campaign] of campaigns.entries()) {
     if (!campaign) continue;
     for (const domain of Array.isArray(campaign.domains) ? campaign.domains : []) {
       const host = domain && normalizeHost(domain.domain);
       if (!host) continue;
       const path = normalizePath(domain.path);
-      (hosts[host] ??= []).push(path ? { index, path } : { index });
+      (hosts[host] ??= []).push(path ? { position, path } : { position });
     }
     // Two Campaigns with the same name match nothing.
     const name = normalizeName(campaign.name);
@@ -105,7 +105,7 @@ export function buildIndex(campaigns) {
       delete names[name];
       sharedNames.add(name);
     } else {
-      names[name] = index;
+      names[name] = position;
     }
   }
   return { hosts, names };
@@ -161,7 +161,7 @@ export function matchUrl(index, url) {
       if (!underPath?.path || entry.path.length > underPath.path.length) underPath = entry;
     }
   }
-  return (underPath ?? withoutPath ?? match.entries[0]).index;
+  return (underPath ?? withoutPath ?? match.entries[0]).position;
 }
 
 /**

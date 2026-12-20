@@ -5,6 +5,12 @@
     "account_id": "9bb60f07285e4eae0c61d0a3db0e7fd7",
     "placement": {
       "mode": "smart"
+    },
+    "observability": {
+      "enabled": true,
+      "logs": {
+        "invocation_logs": false
+      }
     }
   },
   "resolved": {
@@ -20,7 +26,13 @@
         "database_id": "64a797c9-d20a-4516-a74a-7b398b7238a4",
         "migrations_dir": "./db/migrations"
       }
-    ]
+    ],
+    "observability": {
+      "enabled": true,
+      "logs": {
+        "invocation_logs": false
+      }
+    }
   },
-  "text": "{\n  \"name\": \"eurobonus-finder\",\n  \"account_id\": \"9bb60f07285e4eae0c61d0a3db0e7fd7\",\n  \"placement\": {\n    \"mode\": \"smart\"\n  },\n  \"d1_databases\": [\n    {\n      \"binding\": \"DB\",\n      \"database_name\": \"eurobonus-finder-db\",\n      \"database_id\": \"64a797c9-d20a-4516-a74a-7b398b7238a4\",\n      \"migrations_dir\": \"./db/migrations\"\n    }\n  ]\n}\n"
+  "text": "{\n  \"name\": \"eurobonus-finder\",\n  \"account_id\": \"9bb60f07285e4eae0c61d0a3db0e7fd7\",\n  \"placement\": {\n    \"mode\": \"smart\"\n  },\n  \"d1_databases\": [\n    {\n      \"binding\": \"DB\",\n      \"database_name\": \"eurobonus-finder-db\",\n      \"database_id\": \"64a797c9-d20a-4516-a74a-7b398b7238a4\",\n      \"migrations_dir\": \"./db/migrations\"\n    }\n  ],\n  \"observability\": {\n    \"enabled\": true,\n    \"logs\": {\n      \"invocation_logs\": false\n    }\n  }\n}\n"
 }

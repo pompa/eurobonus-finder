@@ -1,12 +1,14 @@
 // Campaigns on the device. The background script fetches the list of the
 // user's Market from API v1 and stores it under two keys:
-//   hosts.{market}      the match index; read on every page
-//   campaigns.{market}  the Campaigns; read only on a match, on Google and in the popup
+//   matchIndex.{market}  the Match index; read on every page
+//   campaigns.{market}   the Campaigns; read only on a match, on Google and in the popup
+// `retry.{market}` holds the pause after the server answers 429 or 5xx.
 // `buildIndex` comes from match.js (packages/utils/match.js), loaded before this file.
 globalThis.EBCampaigns = (() => {
   const api = globalThis.browser || globalThis.chrome;
   const API_URL = "https://__API_HOST__/api/v1";
   const APP_URL = "__APP_URL_SCHEME__://";
+  const SAS_URL = "https://onlineshopping.flysas.com/";
   const MARKETS = ["se", "no", "dk", "fi"];
   const DEFAULT_MARKET = "se";
   const MINUTE_MS = 60 * 1000;
@@ -44,50 +46,68 @@ globalThis.EBCampaigns = (() => {
     } catch (e) {}
   };
 
-  const hostsKey = (market) => `hosts.${market}`;
+  const matchIndexKey = (market) => `matchIndex.${market}`;
   const campaignsKey = (market) => `campaigns.${market}`;
   const retryKey = (market) => `retry.${market}`;
 
-  // The match index, or null when there is none or it is too old to trust.
+  // The Match index, or null when there is none or it is too old to trust.
   // A page never fetches: when the index is due for a refresh it sends one
   // message and continues with what is stored.
   const loadIndex = async (market) => {
-    const index = await read(hostsKey(market));
+    const index = await read(matchIndexKey(market));
     const age = index ? Date.now() - index.checkedAt : Infinity;
     if (age > REFRESH_AFTER_MS) api.runtime.sendMessage({ type: "refresh-campaigns", market }).catch(() => {});
     return age < USABLE_FOR_MS ? index : null;
   };
 
-  // The Campaigns the index was built from, or null when a refresh came in between.
-  const loadCampaigns = async (market, index) => {
-    const stored = await read(campaignsKey(market));
-    return stored && stored.version === index.version ? stored.campaigns : null;
+  // The Match index with the Campaigns it was built from, or null. A refresh
+  // can come in between the two reads, so a mismatch is read once more.
+  const load = async (market) => {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const index = await loadIndex(market);
+      if (!index) return null;
+      const stored = await read(campaignsKey(market));
+      if (stored && stored.version === index.version) return { index, campaigns: stored.campaigns };
+    }
+    return null;
   };
 
-  // For the background script and the popup. True when the stored list is current.
-  const refresh = async (market) => {
+  // Runs in the background script. True when the stored list is current.
+  // `force` is for the popup, where a person is waiting: it skips the pause.
+  const refresh = async (market, force = false) => {
     if (!MARKETS.includes(market)) return false;
     const retry = (await read(retryKey(market))) || { failures: 0, notBefore: 0 };
-    if (Date.now() < retry.notBefore) return false;
+    if (!force && Date.now() < retry.notBefore) return false;
     try {
       const response = await fetch(`${API_URL}/campaigns?market=${market}`, {
         credentials: "omit",
         signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
       });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      if (response.status === 429 || response.status >= 500) {
+        // The server asks for less: wait 15 minutes, then twice as long each time, up to 6 hours.
+        const wait = Math.min(FIRST_RETRY_MS * 2 ** retry.failures, LONGEST_RETRY_MS);
+        await write({ [retryKey(market)]: { failures: retry.failures + 1, notBefore: Date.now() + wait } });
+        return false;
+      }
+      if (!response.ok) return false;
       const { campaigns } = await response.json();
-      if (!Array.isArray(campaigns) || !campaigns.length) throw new Error("No Campaigns");
+      // Activate opens `url`, so only links to SAS Online Shopping are kept.
+      const usable = Array.isArray(campaigns) ? campaigns.filter((campaign) => campaign.url.startsWith(SAS_URL)) : [];
+      if (!usable.length) return false;
+      const stored = await read(matchIndexKey(market));
       const version = response.headers.get("ETag") || String(Date.now());
-      await api.storage.local.set({
-        [hostsKey(market)]: { ...buildIndex(campaigns), version, checkedAt: Date.now() },
-        [campaignsKey(market)]: { campaigns, version },
-      });
+      if (stored && stored.version === version) {
+        await write({ [matchIndexKey(market)]: { ...stored, checkedAt: Date.now() } });
+      } else {
+        await api.storage.local.set({
+          [matchIndexKey(market)]: { ...buildIndex(usable), version, checkedAt: Date.now() },
+          [campaignsKey(market)]: { campaigns: usable, version },
+        });
+      }
       await remove(retryKey(market));
       return true;
     } catch (e) {
-      // Wait 15 minutes after the first failure, then twice as long each time, up to 6 hours.
-      const wait = Math.min(FIRST_RETRY_MS * 2 ** retry.failures, LONGEST_RETRY_MS);
-      await write({ [retryKey(market)]: { failures: retry.failures + 1, notBefore: Date.now() + wait } });
+      // Offline, a timeout or a full disk. The next page asks again.
       return false;
     }
   };
@@ -108,7 +128,7 @@ globalThis.EBCampaigns = (() => {
     campaign.bonusPoints != null &&
     (campaign.bonusEndsOn == null || campaign.bonusEndsOn >= new Date().toISOString().slice(0, 10));
 
-  const effectivePoints = (campaign) =>
+  const pointsText = (campaign) =>
     (hasBonus(campaign) ? campaign.bonusPoints : campaign.basePoints).toLocaleString("sv-SE");
 
   // The page a user was on when they tapped Activate, by Partner id.
@@ -132,11 +152,11 @@ globalThis.EBCampaigns = (() => {
     getMarket,
     refreshMarketFromApp,
     loadIndex,
-    loadCampaigns,
+    load,
     refresh,
     t,
     suffix,
-    effectivePoints,
+    pointsText,
     storePendingReturn,
     clearPendingReturn,
     getPendingReturn,
