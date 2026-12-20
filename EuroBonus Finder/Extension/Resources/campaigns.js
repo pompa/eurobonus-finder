@@ -6,13 +6,13 @@
 // `buildIndex` comes from match.js (packages/utils/match.js), loaded before this file.
 globalThis.EBCampaigns = (() => {
   const api = globalThis.browser || globalThis.chrome;
-  const API_URL = "https://__API_HOST__/api/v1";
   const APP_URL = "__APP_URL_SCHEME__://";
-  const SAS_URL = "https://onlineshopping.flysas.com/";
   const MARKETS = ["se", "no", "dk", "fi"];
-  // Shared by the background script, the content script and the popup.
+  // The hosts and services the extension talks to or recognises.
   const config = {
     devBuild: "__CONFIGURATION__" === "Debug",
+    // Our website and API v1.
+    host: "__API_HOST__",
     sasShoppingHost: "onlineshopping.flysas.com",
     // Loyalty Key runs the platform behind SAS Online Shopping.
     loyaltyKeyApi: "https://onlineshopping.loyaltykey.com/api/v1",
@@ -94,14 +94,14 @@ globalThis.EBCampaigns = (() => {
     const retry = (await read(retryKey(market))) || { failures: 0, notBefore: 0 };
     if (!force && Date.now() < retry.notBefore) return false;
     try {
-      const response = await fetch(`${API_URL}/campaigns?market=${market}`, {
+      const response = await fetch(`https://${config.host}/api/v1/campaigns?market=${market}`, {
         credentials: "omit",
         signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
       });
       const body = response.ok ? await response.json().catch(() => null) : null;
       // Activate opens `url`, so only links to SAS Online Shopping are kept.
       const campaigns = (Array.isArray(body?.campaigns) ? body.campaigns : []).filter(
-        (campaign) => typeof campaign?.url === "string" && campaign.url.startsWith(SAS_URL),
+        (campaign) => typeof campaign?.url === "string" && campaign.url.startsWith(`https://${config.sasShoppingHost}/`),
       );
       if (!campaigns.length) {
         // The server answered without a usable list: wait 15 minutes, then twice as long each time, up to 6 hours.

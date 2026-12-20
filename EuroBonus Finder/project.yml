@@ -203,6 +203,10 @@ targets:
             -e "s/__CONFIGURATION__/${CONFIGURATION}/g" \
             "$SCRIPT_INPUT_FILE_1" > "$SCRIPT_OUTPUT_FILE_1"
           sed -e 's/^export //' "$SCRIPT_INPUT_FILE_2" > "$SCRIPT_OUTPUT_FILE_2"
+          # The Dev page is for Debug builds only.
+          if [ "$CONFIGURATION" != "Debug" ]; then
+            rm -f "$(dirname "$SCRIPT_OUTPUT_FILE_0")"/dev.html "$(dirname "$SCRIPT_OUTPUT_FILE_0")"/dev.js
+          fi
         inputFiles:
           - $(SRCROOT)/Extension/Resources/manifest.json
           - $(SRCROOT)/Extension/Resources/campaigns.js

@@ -24,6 +24,7 @@
 
   // Hosts and parameter names only: click ids stay off the page.
   const describeUrl = (href) => {
+    if (!href) return "none";
     const url = new URL(href);
     return { host: url.hostname, params: [...url.searchParams.keys()] };
   };
@@ -33,10 +34,9 @@
       const login = await api.runtime.sendMessage({ type: "shopping-login" });
       return login ? { expires: new Date(login.expiresAt).toISOString() } : "not logged in";
     },
-    cookies: () => api.tabs.sendMessage(tab.id, { type: "ebfinder-affiliate-cookies" }),
+    cookies: async () => api.tabs.sendMessage(tab.id, { type: "ebfinder-affiliate-cookies" }),
     click: async () => {
-      const click = await api.runtime.sendMessage({ type: "create-click", shopId: campaign.partnerId, market });
-      if (!click.link) return click;
+      const click = await api.runtime.sendMessage({ type: "create-click", shopId: campaign.partnerId });
       return { status: click.status, link: describeUrl(click.link), landing: describeUrl(click.landing) };
     },
   };

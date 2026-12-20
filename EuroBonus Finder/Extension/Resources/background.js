@@ -69,7 +69,7 @@ const refreshCampaigns = (market, force) =>
     ? EBCampaigns.refresh(market, true)
     : (refreshes[market] ??= EBCampaigns.refresh(market).finally(() => delete refreshes[market]));
 
-// The SAS Online Shopping login is kept in memory only, never on disk.
+// The SAS Online Shopping login is kept in session storage: in memory, gone when Safari closes.
 const keepShoppingToken = (shoppingToken) =>
   shoppingToken ? api.storage.session.set({ shoppingToken }) : api.storage.session.remove("shoppingToken");
 
@@ -92,6 +92,7 @@ const requestClick = (token, shopId, market) => {
   return fetch(`${config.loyaltyKeyApi}/clicks/generate`, {
     method: "POST",
     credentials: "omit",
+    signal: AbortSignal.timeout(EBCampaigns.FETCH_TIMEOUT_MS),
     headers: { Authorization: `Bearer ${token}`, "Idempotency-Key": crypto.randomUUID(), Accept: "application/json" },
     body,
   });
@@ -99,12 +100,19 @@ const requestClick = (token, shopId, market) => {
 
 // The landing is where the affiliate link's HTTP redirects end: the partner's
 // own page, carrying the parameters its tracking reads.
-const createClick = async ({ shopId, market }) => {
-  const response = await requestClick(await readShoppingToken(), shopId, market);
-  if (!response.ok) return { status: response.status };
-  const link = (await response.json()).data[0].affiliate_url;
-  const landing = await fetch(link, { credentials: "omit" });
-  return { status: response.status, link, landing: landing.url };
+const followLink = (link) =>
+  fetch(link, { credentials: "omit", signal: AbortSignal.timeout(EBCampaigns.FETCH_TIMEOUT_MS) })
+    .then((landing) => landing.url)
+    .catch(() => undefined);
+
+// `link` is missing when Loyalty Key refused the click, `landing` when the link could not be followed.
+const createClick = async ({ shopId }) => {
+  const token = await readShoppingToken();
+  if (!token) return { status: 401 };
+  const response = await requestClick(token, shopId, await EBCampaigns.getMarket());
+  const body = await response.json().catch(() => null);
+  const link = body?.data?.[0]?.affiliate_url;
+  return { status: response.status, link, landing: link && (await followLink(link)) };
 };
 
 const handlers = {
