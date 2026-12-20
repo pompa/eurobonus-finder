@@ -1,0 +1,1 @@
+ALTER TABLE `campaigns` ADD `tracks_by_cookie` integer DEFAULT true NOT NULL;

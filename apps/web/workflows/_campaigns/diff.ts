@@ -15,6 +15,7 @@ function serialize(campaign: Campaign) {
     campaign.bonusPoints,
     campaign.bonusEndsOn,
     campaign.domains.map((domain) => [domain.domain, domain.path ?? null]),
+    campaign.tracksByCookie,
   ]);
 }
 

@@ -79,17 +79,10 @@ const tokenExpiry = (token) => {
 };
 
 // The SAS Online Shopping login is kept in session storage: in memory, gone when Safari closes.
-// Only when it ends is stored on disk, where a page's activation state can read it.
-const keepShoppingToken = async (token) => {
-  const shoppingLoginExpiresAt = tokenExpiry(token);
-  if (shoppingLoginExpiresAt) {
-    await api.storage.session.set({ shoppingToken: token });
-    await api.storage.local.set({ shoppingLoginExpiresAt });
-  } else {
-    await api.storage.session.remove("shoppingToken");
-    await api.storage.local.remove("shoppingLoginExpiresAt");
-  }
-};
+const keepShoppingToken = (shoppingToken) =>
+  tokenExpiry(shoppingToken)
+    ? api.storage.session.set({ shoppingToken })
+    : api.storage.session.remove("shoppingToken");
 
 const readShoppingToken = async () => (await api.storage.session.get("shoppingToken")).shoppingToken;
 
@@ -139,6 +132,7 @@ const handlers = {
   "reset-tutorial": () => setTutorial({}),
   reset: resetAppAndExtension,
   "keep-shopping-token": ({ token }) => void keepShoppingToken(token),
+  "shopping-login": async () => tokenExpiry(await readShoppingToken()),
   "create-click": createClick,
 };
 

@@ -32,7 +32,7 @@
   const checks = {
     state: async () => {
       const cookies = await api.tabs.sendMessage(tab.id, { type: "ebfinder-affiliate-cookies" });
-      return { state: await EBCampaigns.readActivationState(campaign.partnerId, cookies.length > 0), cookies };
+      return { state: await EBCampaigns.readActivationState(campaign, cookies.length > 0), cookies };
     },
     click: async () => {
       const click = await api.runtime.sendMessage({ type: "create-click", shopId: campaign.partnerId });

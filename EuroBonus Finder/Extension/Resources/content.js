@@ -4,7 +4,7 @@
 
   const SAS_SHOP_BUTTON = "section.info-section div.info-wrapper button.button";
   const SAS_CONSENT_DIALOG_ID = "cookiescript_injected";
-  const AFFILIATE_PARAMS = ["irclickid", "irgwc", "irpid", "awc", "awinmid", "awinaffid", "at_gd", "tap_a", "tap_s", "tduid", "afsrc"];
+  const AFFILIATE_PARAMS = ["irclickid", "irgwc", "irpid", "awc", "awinmid", "awinaffid", "at_gd", "tap_a", "tap_s", "tduid", "afsrc", "ascsubtag"];
   const AFFILIATE_SOURCES = /impact|awin|adtraction|tradedoubler|cobiro|loyaltykey/;
 
   const PILL_ROOT_ID = "ebfinder-pill-root";
@@ -476,6 +476,7 @@
   const returnToOriginalPage = async (partnerId) => {
     const pending = await EBCampaigns.getPendingReturn(partnerId);
     if (!pending || !isAffiliateLanding()) return false;
+    await EBCampaigns.recordActivation(partnerId);
     await EBCampaigns.clearPendingReturn(partnerId);
     await stampTutorial("returned");
     if (pageOf(location.href) === pageOf(pending.originalUrl)) return false;
@@ -533,9 +534,7 @@
 
   const stored = await EBCampaigns.load(market);
   const campaign = stored && stored.campaigns[matchUrl(stored.index, location.href)];
-  if (!campaign) return;
-  if (isAffiliateLanding()) await EBCampaigns.recordActivation(campaign.partnerId);
-  if (await returnToOriginalPage(campaign.partnerId)) return;
+  if (!campaign || (await returnToOriginalPage(campaign.partnerId))) return;
 
   await pageLoadedAndVisible();
   const tutorial = await getTutorial();

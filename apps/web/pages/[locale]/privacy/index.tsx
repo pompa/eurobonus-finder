@@ -71,8 +71,8 @@ export default function PrivacyPage() {
         </li>
         <li>
           <Trans>
-            <strong>When you last activated a partner</strong>, and when your SAS Online Shopping
-            login ends, so the extension can show whether points are being tracked.
+            <strong>When you last activated a partner</strong>, so the extension can show whether
+            points are being tracked.
           </Trans>
         </li>
       </ul>

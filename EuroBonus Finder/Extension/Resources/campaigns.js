@@ -3,7 +3,7 @@
 //   matchIndex.{market}  the Match index; read on every page
 //   campaigns.{market}   the Campaigns; read only on a match, on Google and in the popup
 // `retry.{market}` holds the pause after the server answers without a usable list.
-// `buildIndex` and `activationState` come from match.js and activation.js (packages/utils), loaded before this file.
+// match.js and activation.js (packages/utils) are loaded before this file.
 globalThis.EBCampaigns = (() => {
   const api = globalThis.browser || globalThis.chrome;
   const APP_URL = "__APP_URL_SCHEME__://";
@@ -24,8 +24,6 @@ globalThis.EBCampaigns = (() => {
       fi: { language: "en", country: "FI" },
     },
     affiliateCookie: /^(awc|_aw_(sn|m)_\d+|IR_\d+|at_gd|tduid.*)$/i,
-    // Amazon tracks a purchase on its own side: there is no cookie to check.
-    partnersWithoutAffiliateCookie: ["018ead91-a62a-71c0-b877-9faf0d120af4"],
   };
   const DEFAULT_MARKET = "se";
   const MINUTE_MS = 60 * 1000;
@@ -165,24 +163,23 @@ globalThis.EBCampaigns = (() => {
     return null;
   };
 
-  // When the user last landed on a Partner through an affiliate link, by Partner id.
-  // Entries older than the longest an activation holds are dropped.
+  // When the user last activated a Partner, by Partner id. Activations that no longer hold are dropped.
   const recordActivation = async (partnerId) => {
     const now = Date.now();
-    const recent = Object.entries((await read("activations")) || {}).filter(([, at]) => now - at < 7 * 24 * HOUR_MS);
-    await write({ activations: { ...Object.fromEntries(recent), [partnerId]: now } });
+    const held = Object.entries((await read("activations")) || {}).filter(([, at]) => now - at < ACTIVATION_MS);
+    await write({ activations: { ...Object.fromEntries(held), [partnerId]: now } });
   };
 
-  const readActivationState = async (partnerId, hasAffiliateCookie) => {
-    const stored = await api.storage.local.get(["activations", "shoppingLoginExpiresAt"]);
-    return activationState({
+  // For a page: the background script holds the login, the page knows its cookies.
+  const readActivationState = async (campaign, hasAffiliateCookie) =>
+    activationState({
       now: Date.now(),
-      loginExpiresAt: stored.shoppingLoginExpiresAt,
-      activatedAt: stored.activations?.[partnerId],
+      loginExpiresAt: await api.runtime.sendMessage({ type: "shopping-login" }).catch(() => 0),
+      activatedAt: (await read("activations"))?.[campaign.partnerId],
       hasAffiliateCookie,
-      checksCookie: !config.partnersWithoutAffiliateCookie.includes(partnerId),
+      // False for a Partner that tracks a purchase on its own side, such as Amazon.
+      tracksByCookie: campaign.tracksByCookie !== false,
     });
-  };
 
   return {
     appURL: (path) => APP_URL + path,

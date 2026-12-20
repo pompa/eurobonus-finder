@@ -44,8 +44,8 @@ msgid "<0>Shop as usual.</0> When a site earns EuroBonus points, EuroBonus Finde
 msgstr "<0>Shoppa som vanligt.</0> När en butik ger EuroBonus-poäng påminner EuroBonus Finder dig om att logga in via SAS först. Det är allt: poängen säkrade."
 
 #: pages/[locale]/privacy/index.tsx:73
-msgid "<0>When you last activated a partner</0>, and when your SAS Online Shopping login ends, so the extension can show whether points are being tracked."
-msgstr "<0>När du senast aktiverade en partner</0>, och när din inloggning på SAS Online Shopping går ut, så att tillägget kan visa om poängen spåras."
+msgid "<0>When you last activated a partner</0>, so the extension can show whether points are being tracked."
+msgstr "<0>När du senast aktiverade en partner</0>, så att tillägget kan visa om poängen spåras."
 
 #: pages/[locale]/privacy/index.tsx:68
 msgid "<0>Which one-time tips you have already seen</0>, so they do not repeat."

@@ -13,8 +13,8 @@ import { diffCampaigns } from './_campaigns/diff';
 import { stopReason, summarize } from './_campaigns/guard';
 import { fetchUpstream } from './_campaigns/upstream';
 
-// D1 allows 100 bound parameters per statement. A Campaign binds 9.
-const campaignsPerUpsert = 11;
+// D1 allows 100 bound parameters per statement. A Campaign binds 10.
+const campaignsPerUpsert = 10;
 const statementsPerStep = 40;
 
 export default defineWorkflow({
@@ -95,6 +95,7 @@ function upsertCampaigns(values: Campaign[]) {
         bonusPoints: sql`excluded.bonus_points`,
         bonusEndsOn: sql`excluded.bonus_ends_on`,
         domains: sql`excluded.domains`,
+        tracksByCookie: sql`excluded.tracks_by_cookie`,
       },
     });
 }

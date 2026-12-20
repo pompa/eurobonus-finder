@@ -26,6 +26,8 @@ export const campaigns = sqliteTable(
     bonusPoints: integer(), // points while a Bonus runs; replaces basePoints, is not added to it
     bonusEndsOn: text(), // 'YYYY-MM-DD', the Bonus's last day
     domains: text({ mode: 'json' }).$type<Domain[]>().notNull(),
+    // False when the Partner tracks a purchase on its own side and its site sets no affiliate cookie.
+    tracksByCookie: integer({ mode: 'boolean' }).notNull().default(true),
   },
   (t) => [primaryKey({ columns: [t.partnerId, t.market] })],
 );
