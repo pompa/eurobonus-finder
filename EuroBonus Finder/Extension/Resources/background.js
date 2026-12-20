@@ -1,3 +1,5 @@
+importScripts("match.js", "campaigns.js");
+
 const api = globalThis.browser || globalThis.chrome;
 
 const ALL_SITES_PATTERNS = [["*://*/*"], ["https://*/*", "http://*/*"], ["<all_urls>"]];
@@ -57,7 +59,15 @@ const resetAppAndExtension = async () => {
   return { lastResetAt };
 };
 
+// One fetch per Market at a time, however many pages ask. The popup's forced refresh runs on its own.
+const refreshes = {};
+const refreshCampaigns = (market, force) =>
+  force
+    ? EBCampaigns.refresh(market, true)
+    : (refreshes[market] ??= EBCampaigns.refresh(market).finally(() => delete refreshes[market]));
+
 const handlers = {
+  "refresh-campaigns": ({ market, force }) => refreshCampaigns(market, force),
   "report-permissions": ({ origin, force }) => void reportGrantsToApp(origin, force),
   "get-permissions": readGrants,
   "sync-reset": applyResetsFromApp,
@@ -67,6 +77,11 @@ const handlers = {
 };
 
 api.runtime.onMessage.addListener((message) => handlers[message?.type]?.(message));
-api.runtime.onInstalled.addListener(() => api.storage.local.remove("reportedPermissions"));
+api.runtime.onInstalled.addListener(async () => {
+  // A new build makes its lists again. `feed.*` is what versions before API v1 stored.
+  const lists = EBCampaigns.MARKETS.flatMap((market) => [`matchIndex.${market}`, `campaigns.${market}`, `feed.${market}`]);
+  await api.storage.local.remove(["reportedPermissions", ...lists]);
+  await refreshCampaigns(await EBCampaigns.getMarket());
+});
 api.permissions.onAdded?.addListener(() => reportGrantsToApp());
 api.permissions.onRemoved?.addListener(() => reportGrantsToApp());

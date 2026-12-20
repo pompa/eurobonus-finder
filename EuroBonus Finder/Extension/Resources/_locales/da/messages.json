@@ -139,7 +139,7 @@
     "message": "Ingen aktiv fane fundet.",
     "description": "Popup."
   },
-  "popupFeedError": {
+  "popupListError": {
     "message": "Kunne ikke hente butikslisten. Prøv igen senere.",
     "description": "Popup."
   },

@@ -2,8 +2,8 @@
 # Xcode Cloud post-clone: generate the Xcode project and stamp version + build number.
 # Must sit next to the .xcodeproj; a repo-root ci_scripts is ignored.
 #
-# Workflow env vars (all optional except FEED_HOST):
-#   FEED_HOST          partner feed host; the extension build fails without it
+# Workflow env vars (all optional except API_HOST):
+#   API_HOST           host of API v1; the extension build fails without it
 #   APP_BUNDLE_ID      real bundle id; unset builds com.example.ebfinder
 #   DEVELOPMENT_TEAM   team id; unset leaves signing to Xcode Cloud
 
@@ -48,11 +48,11 @@ else
   echo "==> APP_BUNDLE_ID not set — building with the placeholder bundle id"
 fi
 
-if [[ -n "${FEED_HOST:-}" ]]; then
-  echo "==> Writing FEED_HOST into Config/Build.local.xcconfig"
-  printf 'FEED_HOST = %s\n' "$FEED_HOST" >> "$LOCAL_XCCONFIG"
+if [[ -n "${API_HOST:-}" ]]; then
+  echo "==> Writing API_HOST into Config/Build.local.xcconfig"
+  printf 'API_HOST = %s\n' "$API_HOST" >> "$LOCAL_XCCONFIG"
 else
-  echo "==> FEED_HOST not set — the extension build will fail"
+  echo "==> API_HOST not set — the extension build will fail"
 fi
 
 echo "==> Generating Xcode project from project.yml"

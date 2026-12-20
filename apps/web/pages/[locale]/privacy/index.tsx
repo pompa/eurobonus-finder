@@ -19,7 +19,7 @@ export default function PrivacyPage() {
         </p>
         <p>
           <em>
-            <Trans>Last updated: 17 September 2026.</Trans>
+            <Trans>Last updated: 20 December 2026.</Trans>
           </em>
         </p>
       </Hero>
@@ -37,7 +37,7 @@ export default function PrivacyPage() {
         <li>
           <Trans>
             The app makes <strong>one</strong> kind of network request: downloading the public list
-            of partner shops. It is the same file for everyone in your market and carries no
+            of partner shops. It is the same list for everyone in your market and carries no
             identifier for you.
           </Trans>
         </li>
@@ -61,7 +61,7 @@ export default function PrivacyPage() {
         </li>
         <li>
           <Trans>
-            <strong>A cached copy of the partner list</strong>, refreshed about once an hour.
+            <strong>A stored copy of the partner list</strong>, refreshed a few times a day.
           </Trans>
         </li>
         <li>
@@ -88,22 +88,29 @@ export default function PrivacyPage() {
       </h2>
       <p>
         <Trans>
-          The extension downloads the partner list from <code>eb-feed.pompa.se</code>, a single
-          static JSON file per market, identical for every user, requested with cookies and
-          credentials explicitly turned off. The request contains{' '}
+          The extension downloads the partner list of your market from our own server, a few times a
+          day. The list is identical for every user and is requested with cookies and credentials
+          explicitly turned off. The request contains{' '}
           <strong>
-            no user identifier, no page address, and no information about what you were browsing
+            no user identifier from us, no page address, and no information about what you were
+            browsing
           </strong>
-          ; the only thing it says is which of the four markets you picked.
+          ; the only thing it says is which of the four markets you picked. Matching a website to a
+          partner happens on your device.
         </Trans>
       </p>
       <p>
         <Trans>
-          The file is served as a static object from Cloudflare R2 storage located in the{' '}
-          <strong>European Union</strong>. There is no application server behind it and no database.
+          The server is a Cloudflare Worker with a database that holds only the public partner list.
           As with any request to any website, Cloudflare necessarily sees the connecting IP address
-          in order to deliver the file; it is not used to identify you, and no profile, log, or
-          record about you is created from it.
+          in order to deliver the list; we do not use it to identify you, and we build no profile or
+          record about you from it.
+        </Trans>
+      </p>
+      <p>
+        <Trans>
+          App versions from before December 2026 download the same list as a static file from{' '}
+          <code>eb-feed.pompa.se</code>, under the same terms.
         </Trans>
       </p>
       <p>

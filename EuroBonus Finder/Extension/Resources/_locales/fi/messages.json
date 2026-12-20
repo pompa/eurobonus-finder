@@ -139,7 +139,7 @@
     "message": "Aktiivista välilehteä ei löytynyt.",
     "description": "Popup."
   },
-  "popupFeedError": {
+  "popupListError": {
     "message": "Kauppalistaa ei voitu hakea. Yritä myöhemmin uudelleen.",
     "description": "Popup."
   },

@@ -17,7 +17,7 @@ do not cover; each is a short spike before the phase that needs it.
 | # | Decision | Default in this plan |
 |---|---|---|
 | 1 | What "Campaign" means | One row per Partner and Market: the points now, plus the Bonus (higher points until an end date). It is the only table. This follows how you use the word. |
-| 2 | Where matching happens (section 7) | On the device. The extension fetches its Market's Campaigns about once a day and matches locally; no page visit reaches our server. |
+| 2 | Where matching happens (section 7) | On the device. The extension fetches its Market's Campaigns every 6 hours at most and matches locally; no page visit reaches our server. |
 | 3 | Write endpoints (the C, U, D of CRUD) | Not in the first version. The table is rebuilt from SAS each night, so there is nothing to edit by hand. |
 | 4 | Cloudflare plan | Start on Workers Free and measure. Free allows 10 ms CPU per request; server-rendered pages may need Workers Paid (5 USD a month). |
 | 5 | Locale URL prefixes | Language codes: `/sv/`, `/nb/`, `/da/`, `/fi/`; English at `/`. `/no/` and `/dk/` redirect. |
@@ -215,7 +215,7 @@ One endpoint. The path names the collection; query parameters are filters.
 
 | Request | Returns | Used by |
 |---|---|---|
-| `GET /api/v1/campaigns?market=se` | Every Campaign of the Market, each with its Domains. | extension (about once a day), app |
+| `GET /api/v1/campaigns?market=se` | Every Campaign of the Market, each with its Domains. | extension (every 6 hours at most), app |
 | `GET /api/v1/campaigns?market=se&bonus=true` | Only Campaigns with a running Bonus. | website, app |
 | `GET /api/v1/campaigns?domain=outnorth.com` | Campaigns that have this Domain, in any Market. | website, debugging |
 | `GET /api/v1/campaigns?partner=01896307-…` | One Partner's Campaigns. | website, app |
@@ -266,7 +266,6 @@ export const GET = defineHandler.withValidator({
 |---|---|
 | Hono `etag()` | 304 with no body when nothing changed, which is most refreshes. |
 | `Cache-Control: max-age=3600` | The device keeps a list for an hour. There is no cache at the edge: Hono `cache()` served lists from before a Run for up to an hour, so it is removed. |
-| `Cache-Control: public, max-age=3600` | The device does not ask again within the hour. |
 
 A Market's list is about 20 KB gzipped (Sweden). A request reads that Market's
 rows once; there are no per-page queries, so the JSON column's lack of an
@@ -274,7 +273,7 @@ index does not matter.
 
 ## 7. Matching on the device
 
-The extension fetches `GET /api/v1/campaigns?market=…` about once a day and
+The extension fetches `GET /api/v1/campaigns?market=…` every 6 hours at most and
 matches locally. No page visit reaches our server, the pill works offline, and
 the App Store label stays "Data Not Collected".
 
@@ -282,13 +281,13 @@ the App Store label stays "Data Not Collected".
 
 | Key | Holds | Read |
 |---|---|---|
-| `hosts.{market}` | host → positions in the Campaign list (about 10 KB) | on every page |
+| `matchIndex.{market}` | host → positions in the Campaign list (about 10 KB) | on every page |
 | `campaigns.{market}` | the Campaigns | only on a match, on Google, in the popup |
 
 **The helper**: `packages/utils/match.js`, plain JS with no dependencies and
 no build, typed with JSDoc. `packages/utils` also holds general formatters
 and helpers. The website imports it; the
-extension gets a copy in its Resources folder, and CI fails if the copy differs.
+extension's build writes a copy into the bundle (without the `export` keywords).
 
 | Function | Does |
 |---|---|
@@ -322,7 +321,7 @@ Never matched: IP addresses, `localhost`, and a bare top-level name.
 
 **Cost of a match.** Nothing scans the list.
 
-- `buildIndex` runs once per refresh (about once a day) and is the only step
+- `buildIndex` runs once per refresh (every 6 hours at most) and is the only step
   that visits every Campaign.
 - `matchUrl` is a keyed lookup per host label: at most four or five lookups
   for a page, whatever the list size. No regular expression runs over the list.
@@ -377,8 +376,9 @@ Hono built-ins we use instead of writing our own: `cors`, `etag`, `cache`,
 The extension stays vanilla JS and CSS. Rules for phase 6:
 
 1. `run_at: document_idle`, top frame only.
-2. First action: read `hosts.{market}` and run the host step of `matchUrl`. No
-   match: no message, no DOM change, no observer, no timer, no network.
+2. First action: read `matchIndex.{market}` and run the host step of `matchUrl`. No
+   match: no DOM change, no observer, no timer, no network. (The page still sends
+   the `report-permissions` message that Setup needs.)
 3. On a match, wait for the `load` event and for the tab to be visible, then
    read `campaigns.{market}` and show the pill. (`requestIdleCallback` is not
    in released Safari.)
@@ -492,6 +492,8 @@ to 7 days. Turn them off (`observability.logs.invocation_logs = false`).
 | 4 | All website pages in five Locales, partners page | every URL in section 10 renders; Test page handshake |
 | 5 | Deploy, rate limiting rule, domain move, CI | section 13 |
 | 6 | The matching helper; extension and app on API v1 by sections 7 and 9; delete the deployed `eb-feed` worker | separate change |
+
+**Status.** Phases 1 to 4 are merged (`main`, pull request 57; the old `main` is the tag `v1-final`). Phase 6 is in the extension: the Campaigns are read before `load` (the return from SAS must redirect early) and the pill waits for `load`; `campaigns.js` loads the list through API v1, `match.js` is copied from `packages/utils` at build time, and the build setting is `API_HOST` (was `FEED_HOST`). Not done from phase 5: the domain move, the rate limiting rule and CI. Not done from section 7: `scripting.registerContentScripts`; the content script still starts on every page and stops after two storage reads and a host lookup.
 
 ## 15. Risks
 
