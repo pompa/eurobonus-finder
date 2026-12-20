@@ -1,4 +1,3 @@
-import { createSelectSchema } from 'void/drizzle-zod';
 import { integer, primaryKey, sqliteTable, text } from 'void/schema-d1';
 import { z } from 'zod';
 
@@ -31,8 +30,4 @@ export const campaigns = sqliteTable(
   (t) => [primaryKey({ columns: [t.partnerId, t.market] })],
 );
 
-export const campaignSchema = createSelectSchema(campaigns, {
-  domains: z.array(Domain),
-  bonusEndsOn: z.iso.date().nullable(),
-});
-export type Campaign = z.infer<typeof campaignSchema>;
+export type Campaign = typeof campaigns.$inferSelect;

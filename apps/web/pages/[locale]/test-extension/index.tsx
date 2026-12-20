@@ -1,11 +1,13 @@
-import { Trans, useLingui } from '@lingui/react/macro';
+import { Trans } from '@lingui/react/macro';
+import { useShared } from '@void/react';
 import { ExtensionStatus } from '../../../src/ExtensionStatus';
 import { Hero } from '../../../src/Hero';
 
+// Apple's guide exists in these languages.
+const appleLocales = { en: 'en-us', sv: 'sv-se' };
+
 export default function TestExtensionPage() {
-  const { t } = useLingui();
-  // Apple has this guide in Swedish too.
-  const appleGuide = t`https://support.apple.com/en-us/102343`;
+  const { language } = useShared();
   return (
     <main>
       <Hero title={<Trans>Test the extension</Trans>}>
@@ -70,7 +72,10 @@ export default function TestExtensionPage() {
         <ul>
           <li>
             <Trans>
-              Apple's guide: <a href={appleGuide}>Get extensions to customize Safari on iPhone</a>
+              Apple's guide:{' '}
+              <a href={`https://support.apple.com/${appleLocales[language]}/102343`}>
+                Get extensions to customize Safari on iPhone
+              </a>
             </Trans>
           </li>
           <li>

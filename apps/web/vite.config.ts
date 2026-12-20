@@ -1,8 +1,8 @@
 import cloudflare from '@cloudflare/oxlint-config/vite-plus';
+import { lingui } from '@lingui/vite-plugin';
+import { voidReact } from '@void/react/plugin';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 import { voidPlugin } from 'void';
-import { voidReact } from '@void/react/plugin';
-import { lingui } from '@lingui/vite-plugin';
 
 export default defineConfig({
   lint: {

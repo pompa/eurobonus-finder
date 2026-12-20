@@ -2,10 +2,10 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { useEffect, useState } from 'react';
 
 // APP_URL_SCHEME in EuroBonus Finder/Config/Build.xcconfig.
-const APP_URL = 'eurobonusfinder://setup/verify';
-const NOT_DETECTED_AFTER_MS = 4000;
+const appUrl = 'eurobonusfinder://setup/verify';
+const notDetectedAfterMs = 4000;
 
-type State = 'waiting' | 'notDetected' | 'all' | 'partial';
+type Status = 'waiting' | 'notDetected' | 'all' | 'partial';
 
 /**
  * The live status box of the Test page. The extension's content script sets
@@ -13,21 +13,21 @@ type State = 'waiting' | 'notDetected' | 'all' | 'partial';
  */
 export function ExtensionStatus() {
   const { t } = useLingui();
-  const [state, setState] = useState<State>('waiting');
+  const [status, setStatus] = useState<Status>('waiting');
 
   useEffect(() => {
     const html = document.documentElement;
-    const read = () => {
+    const readAccess = () => {
       const access = html.dataset.ebfinderAccess;
-      if (access === 'all' || access === 'partial') setState(access);
+      if (access === 'all' || access === 'partial') setStatus(access);
     };
-    read();
+    readAccess();
     // Safari can start the extension on this page after the user allows it.
-    const observer = new MutationObserver(read);
+    const observer = new MutationObserver(readAccess);
     observer.observe(html, { attributes: true, attributeFilter: ['data-ebfinder-access'] });
     const timeout = setTimeout(
-      () => setState((current) => (current === 'waiting' ? 'notDetected' : current)),
-      NOT_DETECTED_AFTER_MS,
+      () => setStatus((current) => (current === 'waiting' ? 'notDetected' : current)),
+      notDetectedAfterMs,
     );
     return () => {
       observer.disconnect();
@@ -36,21 +36,21 @@ export function ExtensionStatus() {
   }, []);
 
   return (
-    <section className="status" role="status" data-state={state}>
+    <section className="status" role="status" data-status={status}>
       <p>
-        {state === 'waiting' && <Trans>Waiting for the extension…</Trans>}
-        {state === 'notDetected' && (
+        {status === 'waiting' && <Trans>Waiting for the extension…</Trans>}
+        {status === 'notDetected' && (
           <Trans>The extension isn't running here yet. Follow the steps below, then reload.</Trans>
         )}
-        {state === 'all' && <Trans>It works! EuroBonus Finder is allowed on every website.</Trans>}
-        {state === 'partial' && (
+        {status === 'all' && <Trans>It works! EuroBonus Finder is allowed on every website.</Trans>}
+        {status === 'partial' && (
           <Trans>
             Almost there: the extension runs here, but not on every website yet. See below.
           </Trans>
         )}
       </p>
-      <div className="corner">
-        {state === 'waiting' ? (
+      <div className="status-action">
+        {status === 'waiting' ? (
           <span className="spinner" aria-hidden="true" />
         ) : (
           <button
@@ -76,8 +76,8 @@ export function ExtensionStatus() {
           </button>
         )}
       </div>
-      {state !== 'waiting' && (
-        <a className="back" href={APP_URL}>
+      {status !== 'waiting' && (
+        <a className="back" href={appUrl}>
           <Trans>Back to the app</Trans>
         </a>
       )}

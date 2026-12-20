@@ -1,14 +1,23 @@
 import type { MessageDescriptor } from '@lingui/core';
 import type { Context } from 'hono';
-import { createI18n, localePath, locales } from './i18n';
+import { createI18n, languages, localePath, sourceLocale } from './i18n';
 
-const SITE = 'https://eurobonus.pompa.se';
+const siteUrl = 'https://eurobonus.pompa.se';
 
-/** Title, description, canonical URL and the links to the other Locales of a page. */
-export function pageHead(c: Context, title: MessageDescriptor, description: MessageDescriptor) {
-  const { locale, messages, page } = c.get('shared');
-  const i18n = createI18n(locale, messages);
-  const url = SITE + localePath(locale, page);
+/**
+ * Title, description, canonical URL and the links to the translations of a page.
+ * A Locale without a translation points to the page of its language.
+ * @param search a query the page depends on, such as `?market=no`
+ */
+export function pageHead(
+  c: Context,
+  title: MessageDescriptor,
+  description: MessageDescriptor,
+  search = '',
+) {
+  const { language, messages, pathname } = c.get('shared');
+  const i18n = createI18n(language, messages);
+  const url = siteUrl + localePath(language, pathname) + search;
   return {
     title: i18n._(title),
     meta: [
@@ -19,11 +28,16 @@ export function pageHead(c: Context, title: MessageDescriptor, description: Mess
     ],
     link: [
       { rel: 'canonical', href: url },
-      ...locales.map((other) => ({
+      ...languages.map((other) => ({
         rel: 'alternate',
         hreflang: other,
-        href: SITE + localePath(other, page),
+        href: siteUrl + localePath(other, pathname) + search,
       })),
+      {
+        rel: 'alternate',
+        hreflang: 'x-default',
+        href: siteUrl + localePath(sourceLocale, pathname) + search,
+      },
     ],
   };
 }

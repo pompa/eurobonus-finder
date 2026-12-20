@@ -5,7 +5,7 @@ const ignorePatterns = [
   'fastlane/**',
   '**/.void/**',
   '**/dist/**',
-  // Feed v0 tooling and the root documents keep their own style.
+  // The release scripts and the root documents keep their own style.
   'scripts/**',
   '/*.md',
 ];

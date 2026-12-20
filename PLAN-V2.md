@@ -121,6 +121,8 @@ export const campaigns = sqliteTable('campaigns', {
   domains: text({ mode: 'json' }).$type<Domain[]>().notNull(),
 }, (t) => [primaryKey({ columns: [t.partnerId, t.market] })]);
 
+// Now: `export type Campaign = typeof campaigns.$inferSelect;`. The zod schemas
+// for the Upstream data are in `workflows/_campaigns/upstream.ts`.
 export const campaignSchema = createSelectSchema(campaigns, {
   domains: z.array(Domain),
   bonusEndsOn: z.iso.date().nullable(),
@@ -401,7 +403,9 @@ Lingui, set up by following <https://lingui.dev/setup.md>:
 - Packages: `@lingui/core`, `@lingui/react`, `@lingui/cli`, `@lingui/vite-plugin`
   with `lingui({ macroTransform: true })`.
 - `lingui.config.ts`: `sourceLocale: 'en'`, `locales: ['en', 'sv', 'nb', 'da', 'fi']`,
-  PO catalogs in `src/locales/{locale}/messages`, falling back to `en`.
+  PO catalogs in `src/locales/{locale}/messages`, falling back to `en`. Only the
+  translated languages (`en`, `sv`) have a catalog; a page in `nb`, `da` or `fi`
+  shows English, says `lang="en"` and has its canonical link on the English page.
 - Locales are language codes (`nb`, `da`), not Market codes (`no`, `dk`).
 - Pages are TSX with `<Trans>`, one file per page for all five languages.
 - The Locale comes from the first URL segment only. `middleware/01.locale.ts`

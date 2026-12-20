@@ -1,34 +1,40 @@
-import { type I18n, type Messages, setupI18n } from '@lingui/core';
+import { type Messages, setupI18n } from '@lingui/core';
 
-/** Locales are language codes (`nb`, `da`), not Market codes (`no`, `dk`). Keep in step with `lingui.config.ts`. */
+/** Locales are language codes (`nb`, `da`), not Market codes (`no`, `dk`). `lingui.config.ts` reads this list. */
 export const locales = ['en', 'sv', 'nb', 'da', 'fi'] as const;
 export type Locale = (typeof locales)[number];
-export const sourceLocale: Locale = 'en';
+export const sourceLocale = 'en';
+
+/** The Locales with a translation. A page in another Locale shows English. */
+export const languages = ['en', 'sv'] as const;
+export type Language = (typeof languages)[number];
 
 export function isLocale(value: string): value is Locale {
-  return (locales as readonly string[]).includes(value);
+  return locales.includes(value as Locale);
 }
 
-// One chunk per Locale. `@lingui/vite-plugin` compiles each `.po` file when it is imported.
-const catalogs: Record<Locale, () => Promise<{ messages: Messages }>> = {
+/** The language a Locale's pages are written in. */
+export function pageLanguage(locale: Locale): Language {
+  return languages.includes(locale as Language) ? (locale as Language) : sourceLocale;
+}
+
+// One chunk per language. `@lingui/vite-plugin` compiles each `.po` file when it is imported.
+const catalogs = {
   en: () => import('./locales/en/messages.po'),
   sv: () => import('./locales/sv/messages.po'),
-  nb: () => import('./locales/nb/messages.po'),
-  da: () => import('./locales/da/messages.po'),
-  fi: () => import('./locales/fi/messages.po'),
 };
 
-export async function loadMessages(locale: Locale): Promise<Messages> {
-  const { messages } = await catalogs[locale]();
+export async function loadMessages(language: Language) {
+  const { messages } = await catalogs[language]();
   return messages;
 }
 
 /** One instance per render: the Worker serves many Locales at the same time, so a global `i18n` is not safe. */
-export function createI18n(locale: Locale, messages: Messages): I18n {
-  return setupI18n({ locale, messages: { [locale]: messages } });
+export function createI18n(language: Language, messages: Messages) {
+  return setupI18n({ locale: language, messages: { [language]: messages } });
 }
 
 /** `/privacy/` in Swedish is `/sv/privacy/`. English has no prefix. */
-export function localePath(locale: Locale, page: string): string {
-  return locale === sourceLocale ? page : `/${locale}${page}`;
+export function localePath(locale: Locale, pathname: string) {
+  return locale === sourceLocale ? pathname : `/${locale}${pathname}`;
 }

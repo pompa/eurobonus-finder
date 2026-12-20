@@ -1,33 +1,33 @@
 // @ts-check
 /**
- * @typedef {{ basePoints: number, bonusPoints?: number | null, bonusEndsOn?: string | null }} PointsLike
+ * @typedef {{ basePoints: number, bonusPoints?: number | null, bonusEndsOn?: string | null }} Points
  */
 
-/** @returns {string} current UTC date as YYYY-MM-DD */
-const utcToday = () => new Date().toISOString().slice(0, 10);
+/** @returns {string} the current UTC date as 'YYYY-MM-DD' */
+export function today() {
+  return new Date().toISOString().slice(0, 10);
+}
 
 /**
- * True when a bonus is set and has not ended. A bonus without an end date runs.
- * @param {PointsLike} campaign
- * @param {string} [today] 'YYYY-MM-DD', default current UTC date
+ * True while a Bonus runs. A Bonus without an end date runs until a Run clears it.
+ * @param {Points} campaign
+ * @param {string} [date] 'YYYY-MM-DD', default the current UTC date
  * @returns {boolean}
  */
-export function hasBonus(campaign, today = utcToday()) {
+export function hasBonus(campaign, date = today()) {
   return (
-    campaign.bonusPoints != null &&
-    // No end date: the Bonus runs until a Run clears it.
-    (campaign.bonusEndsOn == null || campaign.bonusEndsOn >= today)
+    campaign.bonusPoints != null && (campaign.bonusEndsOn == null || campaign.bonusEndsOn >= date)
   );
 }
 
 /**
- * Points to show: bonusPoints while a bonus runs, else basePoints.
- * @param {PointsLike} campaign
- * @param {string} [today] 'YYYY-MM-DD', default current UTC date
+ * The points to show: the Bonus points while a Bonus runs, else the base points.
+ * @param {Points} campaign
+ * @param {string} [date] 'YYYY-MM-DD', default the current UTC date
  * @returns {number}
  */
-export function effectivePoints(campaign, today = utcToday()) {
-  return hasBonus(campaign, today)
+export function effectivePoints(campaign, date = today()) {
+  return hasBonus(campaign, date)
     ? /** @type {number} */ (campaign.bonusPoints)
     : campaign.basePoints;
 }

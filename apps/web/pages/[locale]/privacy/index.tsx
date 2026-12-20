@@ -3,7 +3,7 @@ import { useShared } from '@void/react';
 import { Hero } from '../../../src/Hero';
 import { localePath } from '../../../src/i18n';
 
-const REPOSITORY = 'https://github.com/pompa/eurobonus-finder';
+const repositoryUrl = 'https://github.com/pompa/eurobonus-finder';
 
 export default function PrivacyPage() {
   const { locale } = useShared();
@@ -166,7 +166,7 @@ export default function PrivacyPage() {
         <Trans>
           If this policy changes, the updated version is published here and the date at the top
           changes with it. The history of every change is public in{' '}
-          <a href={`${REPOSITORY}/commits`}>this repository</a>.
+          <a href={`${repositoryUrl}/commits`}>this repository</a>.
         </Trans>
       </p>
 
@@ -176,7 +176,7 @@ export default function PrivacyPage() {
       <p>
         <Trans>
           Questions about privacy: <strong>support@pompa.se</strong>, or{' '}
-          <a href={`${REPOSITORY}/issues/new`}>open an issue</a>.
+          <a href={`${repositoryUrl}/issues/new`}>open an issue</a>.
         </Trans>
       </p>
       <p>

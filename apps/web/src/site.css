@@ -1,4 +1,4 @@
-/* Tokens from Extension/Resources/tokens.css. Light only. */
+/* The same tokens as the extension (EuroBonus Finder/Extension/Resources/tokens.css). Light only. */
 :root {
   color-scheme: light;
   --radius-full: 9999px;
@@ -38,7 +38,7 @@ h2 {
 }
 
 .hero {
-  padding: 64px 0 24px;
+  padding: 32px 0 24px;
   text-align: center;
 }
 .hero .icon {
@@ -74,25 +74,27 @@ li {
   margin-bottom: 8px;
 }
 
-.lang-switch {
-  position: absolute;
-  top: 16px;
-  right: 20px;
+header {
+  display: flex;
+  justify-content: flex-end;
+  padding: 16px 20px 0;
+}
+.languages {
   display: flex;
   gap: 2px;
   padding: 3px;
   border-radius: var(--radius-full);
   background: var(--muted);
 }
-.lang-switch a {
+.languages a {
   padding: 5px 10px;
   border-radius: var(--radius-full);
-  color: var(--muted-foreground);
+  color: var(--foreground);
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
 }
-.lang-switch a[aria-current] {
+.languages a[aria-current] {
   background: var(--primary);
   color: var(--primary-foreground);
 }
@@ -161,7 +163,7 @@ details > :last-child {
   padding: 6px 14px;
   border-radius: var(--radius-full);
   background: var(--muted);
-  color: var(--muted-foreground);
+  color: var(--foreground);
   font-weight: 600;
   text-decoration: none;
 }
@@ -195,7 +197,7 @@ details > :last-child {
     padding: 0 20px 48px;
   }
   .hero {
-    padding-top: 56px;
+    padding-top: 24px;
   }
   .hero .icon {
     width: 96px;
@@ -214,26 +216,26 @@ details > :last-child {
   color: var(--foreground);
   font-weight: 600;
 }
-.status[data-state='all'] {
+.status[data-status='all'] {
   background: var(--primary);
   color: var(--primary-foreground);
 }
-.status[data-state='all'] .back {
+.status[data-status='all'] .back {
   background: var(--primary-foreground);
   color: var(--primary);
 }
-.status[data-state='all'] .reload {
+.status[data-status='all'] .reload {
   background: oklch(1 0 0 / 0.18);
   color: var(--primary-foreground);
 }
-.status[data-state='partial'],
-.status[data-state='notDetected'] {
+.status[data-status='partial'],
+.status[data-status='notDetected'] {
   background: oklch(0.97 0.05 85);
 }
 .status p {
   margin: 0;
 }
-.status .corner {
+.status-action {
   position: absolute;
   top: 12px;
   right: 12px;

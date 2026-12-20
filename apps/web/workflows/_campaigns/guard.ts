@@ -1,44 +1,39 @@
-// The Guard: reasons to stop a Run before it writes. Pure.
+// The Guard: reasons to stop a Run before it writes.
 import { type Campaign, Market } from '@schema';
-import type { BuildResult, Sources } from './build';
+import type { Upstreams } from './build';
 import type { Diff } from './diff';
 
-export interface MarketSummary {
-  market: Market;
-  /** Shops and domain list entries that Upstream returned. */
-  shops: number;
-  listed: number;
-  /** Shops that got no Domain. */
-  noDomain: number;
-  /** Rows in the table now, and the changes this Run would make. */
-  current: number;
-  upsert: number;
-  remove: number;
-}
-
+/** The counts of each Market: what Upstream returned, what the table has, what the Run would change. */
 export function summarize(
-  sources: Sources,
-  gaps: BuildResult['gaps'],
+  upstreams: Upstreams,
+  shopsWithoutDomain: Record<Market, string[]>,
   current: Campaign[],
   diff: Diff,
-): MarketSummary[] {
+) {
   return Market.options.map((market) => ({
     market,
-    shops: sources[market].shops.length,
-    listed: Object.keys(sources[market].list).length,
-    noDomain: gaps[market].noDomain.length,
-    current: current.filter((row) => row.market === market).length,
-    upsert: diff.upsert.filter((row) => row.market === market).length,
-    remove: diff.remove.filter((row) => row.market === market).length,
+    shopCount: upstreams[market].shops.length,
+    domainCount: Object.keys(upstreams[market].domainList).length,
+    withoutDomainCount: shopsWithoutDomain[market].length,
+    campaignCount: current.filter((campaign) => campaign.market === market).length,
+    upsertCount: diff.upsert.filter((campaign) => campaign.market === market).length,
+    removeCount: diff.remove.filter((campaign) => campaign.market === market).length,
   }));
 }
 
+type Summary = ReturnType<typeof summarize>[number];
+
 /** Why this Market must stop the Run, or null. */
-export function stopReason({ market, shops, noDomain, current, remove }: MarketSummary) {
-  if (shops === 0) return `Market ${market} has no shops.`;
-  if (noDomain * 2 > shops)
-    return `${noDomain} of ${shops} shops of Market ${market} have no Domain.`;
-  if (remove * 2 > current)
-    return `${remove} of ${current} Campaigns of Market ${market} would be deleted.`;
+export function stopReason(summary: Summary) {
+  const { market, shopCount, domainCount, withoutDomainCount, campaignCount, removeCount } =
+    summary;
+  if (shopCount === 0) return `Market ${market} has no shops.`;
+  if (domainCount === 0) return `The domain list of Market ${market} is empty.`;
+  if (withoutDomainCount * 2 > shopCount) {
+    return `${withoutDomainCount} of ${shopCount} shops of Market ${market} have no Domain.`;
+  }
+  if (removeCount * 2 > campaignCount) {
+    return `${removeCount} of ${campaignCount} Campaigns of Market ${market} would be deleted.`;
+  }
   return null;
 }

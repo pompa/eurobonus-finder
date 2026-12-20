@@ -1,11 +1,25 @@
 import type { Messages } from '@lingui/core';
 import { defineMiddleware } from 'void';
-import { isLocale, loadMessages, sourceLocale, type Locale } from '../src/i18n';
+import {
+  type Language,
+  type Locale,
+  isLocale,
+  loadMessages,
+  pageLanguage,
+  sourceLocale,
+} from '../src/i18n';
 
 declare module 'void' {
   interface CloudContextVariables {
-    /** `page` is the path without the Locale: `/privacy/`. */
-    shared: { locale: Locale; messages: Messages; page: string };
+    shared: {
+      /** From the first URL segment. */
+      locale: Locale;
+      /** The language the page shows: the Locale, or English when it has no translation. */
+      language: Language;
+      messages: Messages;
+      /** The path without the Locale: `/privacy/`. */
+      pathname: string;
+    };
   }
 }
 
@@ -16,12 +30,18 @@ export default defineMiddleware(async (c, next) => {
   if (!c.isPageRequest()) return next();
 
   const [, segment = '', ...rest] = c.req.path.split('/');
-  const locale = isLocale(segment) ? segment : sourceLocale;
+  const found = isLocale(segment);
+  const locale = found ? segment : sourceLocale;
+  const language = pageLanguage(locale);
 
-  c.set('shared', { locale, messages: await loadMessages(locale), page: `/${rest.join('/')}` });
-  c.set('headDefaults', { ...c.get('headDefaults'), htmlAttrs: { lang: locale } });
+  c.set('shared', {
+    locale,
+    language,
+    messages: await loadMessages(language),
+    // The not-found page links to the start page of each Locale.
+    pathname: found ? `/${rest.join('/')}` : '/',
+  });
+  c.set('headDefaults', { ...c.get('headDefaults'), htmlAttrs: { lang: language } });
 
-  // An unknown first segment is not found. The not-found page shows in English.
-  if (!isLocale(segment)) return c.notFound();
-  return next();
+  return found ? next() : c.notFound();
 });

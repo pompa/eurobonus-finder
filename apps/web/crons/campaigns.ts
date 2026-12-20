@@ -7,15 +7,18 @@ import Campaigns from '../workflows/campaigns';
 export const cron = '0 3 * * *';
 
 export default defineScheduled(async (controller) => {
-  const id = `campaigns-${new Date(controller.scheduledTime).toISOString().slice(0, 10)}`;
-  const log = logger.child({ component: 'cron.campaigns', instanceId: id });
+  const date = new Date(controller.scheduledTime).toISOString().slice(0, 10);
+  const log = logger.child({ component: 'cron.campaigns', instanceId: `campaigns-${date}` });
   try {
-    await Campaigns.create({ id, params: {} });
+    await Campaigns.create({ id: `campaigns-${date}`, params: {} });
     log.info('run.requested');
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    // An instance with this id exists already: this is the second fire.
-    if (/exist/i.test(message)) return log.warn('run.not_started', { error: message });
+    // Cloudflare's code for a second fire: an instance with this id exists already.
+    if (message.includes('instance.already_exists')) {
+      log.warn('run.not_started', { error: message });
+      return;
+    }
     log.error('run.failed', { error: message });
     throw error;
   }

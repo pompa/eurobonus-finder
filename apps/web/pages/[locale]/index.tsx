@@ -3,11 +3,11 @@ import { useShared } from '@void/react';
 import { Hero } from '../../src/Hero';
 import { localePath } from '../../src/i18n';
 
-const APP_STORE = 'https://link.pompa.se/eb-finder';
-const TESTFLIGHT = 'https://link.pompa.se/eb-testflight';
-const CHROME_EXTENSION =
+const appStoreUrl = 'https://link.pompa.se/eb-finder';
+const testFlightUrl = 'https://link.pompa.se/eb-testflight';
+const chromeExtensionUrl =
   'https://chromewebstore.google.com/detail/sas-eurobonus-finder/mkodkaejnhpkbmlgdbnimeaakobcoegn';
-const NEW_ISSUE = 'https://github.com/pompa/eurobonus-finder/issues/new';
+const newIssueUrl = 'https://github.com/pompa/eurobonus-finder/issues/new';
 
 export default function LandingPage() {
   const { locale } = useShared();
@@ -23,14 +23,11 @@ export default function LandingPage() {
           </Trans>
         </p>
         <p className="badges">
-          <a href={APP_STORE}>
-            <img
-              alt="App Store"
-              src="https://img.shields.io/badge/App%20Store-0071E3?style=for-the-badge&logo=appstore&logoColor=white"
-            />
+          <a href={appStoreUrl}>
+            <img alt="App Store" src="/badges/app-store.svg" width="134" height="36" />
           </a>{' '}
-          <a href={TESTFLIGHT}>
-            <img alt="TestFlight beta" src="/badges/testflight.svg" />
+          <a href={testFlightUrl}>
+            <img alt="TestFlight beta" src="/badges/testflight.svg" width="161" height="36" />
           </a>
         </p>
       </Hero>
@@ -47,7 +44,7 @@ export default function LandingPage() {
       <p>
         <Trans>
           SAS has an official{' '}
-          <a href={CHROME_EXTENSION}>
+          <a href={chromeExtensionUrl}>
             <strong>"SAS EuroBonus Finder" for Chrome</strong>
           </a>{' '}
           that solves exactly this… on desktop Chrome only. Nothing for the phone in your hand. So I
@@ -79,8 +76,8 @@ export default function LandingPage() {
       <ol>
         <li>
           <Trans>
-            <strong>Get the app</strong> from the <a href={APP_STORE}>App Store</a> on your iPhone
-            or iPad, or join the beta via <a href={TESTFLIGHT}>TestFlight</a> to try new features
+            <strong>Get the app</strong> from the <a href={appStoreUrl}>App Store</a> on your iPhone
+            or iPad, or join the beta via <a href={testFlightUrl}>TestFlight</a> to try new features
             first.
           </Trans>
         </li>
@@ -104,7 +101,7 @@ export default function LandingPage() {
       <p>
         <Trans>
           Found a bug? A partner site acting weird? A feature you're dying for?{' '}
-          <a href={NEW_ISSUE}>Open an issue</a> on GitHub.
+          <a href={newIssueUrl}>Open an issue</a> on GitHub.
         </Trans>
       </p>
 

@@ -1,14 +1,14 @@
 // Manual domains: Domains we added by hand, keyed by Market and upstream shop slug.
 // Two kinds:
 // - shops in the Market's shop list that the domain list does not have
-//   (`no_domain` in the `diff.built` log shows new gaps);
+//   (`withoutDomainCount` in the `diff.built` log shows new gaps);
 // - shops whose listed domain only redirects to the site people shop on
 //   (cosstores.com → cos.com). Checked by hand in December 2026.
 // Each entry is a host only. A host that the Market's own list gives to a
 // different shop wins over an entry here.
 import type { Market } from '@schema';
 
-export const MANUAL_DOMAINS: Record<Market, Record<string, string[]>> = {
+export const manualDomains: Record<Market, Record<string, string[]>> = {
   se: {
     amazon: ['amazon.se'],
     electrolux: ['electrolux.se'],

@@ -1,144 +1,121 @@
-// Builds the Campaign rows from the Upstream lists of every Market. Pure.
+// Builds the Campaigns of every Market from the Upstream lists.
 import { type Campaign, type Domain, Market } from '@schema';
-import { MANUAL_DOMAINS } from './manual-domains';
-import { type DomainList, type Shop, type Source, UPSTREAM } from './upstream';
+import { manualDomains } from './manual-domains';
+import { type Shop, type Upstream, upstreamLocales } from './upstream';
 
-export type Sources = Record<Market, Source>;
+export type Upstreams = Record<Market, Upstream>;
 
-export interface BuildResult {
-  rows: Campaign[];
-  /** Per Market: shops without a Domain, and list entries whose shop id is not in the shop list. */
-  gaps: Record<Market, { noDomain: string[]; missingShop: number }>;
-}
-
-/** "2026-09-20" or "20.09.2026" → "2026-09-20". */
-export function isoDate(value: string | null): string | null {
-  if (!value) return null;
-  const iso = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
-  if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
-  const eu = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(value);
-  return eu ? `${eu[3]}-${eu[2]}-${eu[1]}` : null;
-}
-
-/** "WWW.Outnorth.com/dk/" → { domain: "outnorth.com", path: "/dk" }. The path keeps its case. */
-export function toDomain(raw: string): Domain | null {
-  const [hostPart = '', ...segments] = raw.trim().split('/');
-  const domain = hostPart
-    .toLowerCase()
-    .replace(/^www\./, '')
-    .replace(/\.$/, '');
-  if (!domain) return null;
-  const path = `/${segments.join('/')}`.replace(/\/+$/, '');
+/** 'WWW.Outnorth.com/dk/' → { domain: 'outnorth.com', path: '/dk' }. The path keeps its case. */
+function parseDomain(address: string): Domain | null {
+  const url = URL.parse(`https://${address.trim().replace(/^https?:\/\//i, '')}`);
+  const domain = url?.hostname.replace(/^www\./, '').replace(/\.$/, '');
+  if (!url || !domain) return null;
+  const path = url.pathname.replace(/\/+$/, '');
   return path ? { domain, path } : { domain };
 }
 
-interface Listed {
-  /** Shop id → its Domains in this Market's own list. */
-  byShop: Map<string, Domain[]>;
-  /** Host → the shop ids this Market's own list gives it to. */
-  owners: Map<string, Set<string>>;
-}
-
-function readList(list: DomainList): Listed {
-  const byShop = new Map<string, Domain[]>();
-  const owners = new Map<string, Set<string>>();
-  for (const [raw, shopId] of Object.entries(list)) {
-    const entry = toDomain(raw);
-    if (!entry) continue;
-    byShop.set(shopId, [...(byShop.get(shopId) ?? []), entry]);
-    owners.set(entry.domain, (owners.get(entry.domain) ?? new Set()).add(shopId));
+/** A Market's domain list, by shop and by host. */
+function indexDomainList(domainList: Upstream['domainList']) {
+  const domainsByShopId = new Map<string, Domain[]>();
+  const shopIdsByHost = new Map<string, Set<string>>();
+  for (const [address, shopId] of Object.entries(domainList)) {
+    const domain = parseDomain(address);
+    if (!domain) continue;
+    domainsByShopId.set(shopId, [...(domainsByShopId.get(shopId) ?? []), domain]);
+    shopIdsByHost.set(domain.domain, (shopIdsByHost.get(domain.domain) ?? new Set()).add(shopId));
   }
-  return { byShop, owners };
+  return { domainsByShopId, shopIdsByHost };
 }
 
-const key = (d: Domain) => `${d.domain}${d.path ?? ''}`;
-const byKey = (a: Domain, b: Domain) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0);
+function domainKey(domain: Domain) {
+  return `${domain.domain}${domain.path ?? ''}`;
+}
 
-function toRow(market: Market, shop: Shop, domains: Domain[], today: string): Campaign {
-  const bonusEndsOn = isoDate(shop.campaign_ends_date);
-  // A Bonus runs when upstream flags it, it has points, and its last day has not passed.
-  const bonus =
-    shop.has_campaign && !!shop.points_campaign && (bonusEndsOn === null || bonusEndsOn >= today);
+function sortDomains(domains: Domain[]) {
+  return [...domains].sort((a, b) => domainKey(a).localeCompare(domainKey(b), 'en'));
+}
+
+/** True when no other shop has the host. */
+function isHostFree(shopIdsByHost: Map<string, Set<string>>, host: string, shopId: string) {
+  const shopIds = shopIdsByHost.get(host);
+  return !shopIds || (shopIds.size === 1 && shopIds.has(shopId));
+}
+
+function buildCampaign(market: Market, shop: Shop, domains: Domain[], today: string): Campaign {
+  const endsOn = shop.campaign_ends_date;
+  // A Bonus runs when Upstream flags it, it has points, and its last day has not passed.
+  const hasBonus =
+    shop.has_campaign && !!shop.points_campaign && (endsOn === null || endsOn >= today);
   return {
     partnerId: shop.uuid,
     market,
     name: shop.name,
-    url: `https://onlineshopping.flysas.com/${UPSTREAM[market].shopPath}/${shop.slug}/${shop.uuid}`,
+    url: `https://onlineshopping.flysas.com/${upstreamLocales[market].shopPath}/${shop.slug}/${shop.uuid}`,
     kind: shop.commission_type === 'fixed' ? 'fixed' : 'variable',
     basePoints: shop.points,
-    bonusPoints: bonus ? shop.points_campaign : null,
-    bonusEndsOn: bonus ? bonusEndsOn : null,
+    bonusPoints: hasBonus ? shop.points_campaign : null,
+    bonusEndsOn: hasBonus ? endsOn : null,
     domains,
   };
 }
 
 /**
- * One row per shop per Market. `domains` of a row, in this order:
+ * One Campaign per shop per Market. Its Domains, in this order:
  * 1. each address the Market's own list gives for the shop, path kept;
  * 2. the Manual domains of the shop, host only;
- * 3. each host another Market's list gives for the same shop id, host only.
- * A host that the Market's own list (or, for 3, a Manual domain) gives to a
- * different shop is not added by 2 and 3.
+ * 3. each host another Market's list gives for the same shop, host only.
+ * 2 and 3 skip a host that this Market gives to another shop.
  *
  * @param today 'YYYY-MM-DD' (UTC). A Bonus that ended before it is left out.
  */
-export function buildCampaigns(sources: Sources, today: string): BuildResult {
-  const markets = Market.options;
-  const listed = Object.fromEntries(markets.map((m) => [m, readList(sources[m].list)])) as Record<
-    Market,
-    Listed
-  >;
-  const rows: Campaign[] = [];
-  const gaps = {} as BuildResult['gaps'];
-
-  for (const market of markets) {
-    const { byShop, owners } = listed[market];
-    const shops = sources[market].shops;
-    const known = new Set(shops.map((s) => s.uuid));
-
-    // Hosts this Market claims: its own list, then its Manual domains.
-    const claimed = new Map([...owners].map(([host, ids]) => [host, new Set(ids)]));
-    const manual = new Map<string, string[]>();
-    for (const shop of shops) {
-      for (const raw of MANUAL_DOMAINS[market][shop.slug] ?? []) {
-        const host = toDomain(raw)?.domain;
-        const ids = host ? owners.get(host) : undefined;
-        if (!host || (ids && !(ids.size === 1 && ids.has(shop.uuid)))) continue;
-        manual.set(shop.uuid, [...(manual.get(shop.uuid) ?? []), host]);
-        claimed.set(host, (claimed.get(host) ?? new Set()).add(shop.uuid));
-      }
-    }
-
-    const noDomain: string[] = [];
-    for (const shop of shops) {
-      const seen = new Set<string>();
-      const domains: Domain[] = [];
-      const add = (entries: Domain[]) => {
-        for (const entry of entries) {
-          if (seen.has(key(entry))) continue;
-          seen.add(key(entry));
-          domains.push(entry);
-        }
-      };
-
-      add([...(byShop.get(shop.uuid) ?? [])].sort(byKey));
-      add((manual.get(shop.uuid) ?? []).map((domain) => ({ domain })));
-      const elsewhere = markets
-        .filter((other) => other !== market)
-        .flatMap((other) => listed[other].byShop.get(shop.uuid) ?? [])
-        .map(({ domain }) => ({ domain }))
-        .filter(({ domain }) => {
-          const ids = claimed.get(domain);
-          return !ids || (ids.size === 1 && ids.has(shop.uuid));
-        });
-      add(elsewhere.sort(byKey));
-
-      if (!domains.length) noDomain.push(shop.slug);
-      rows.push(toRow(market, shop, domains, today));
-    }
-
-    const missingShop = [...byShop.keys()].filter((id) => !known.has(id)).length;
-    gaps[market] = { noDomain, missingShop };
+export function buildCampaigns(upstreams: Upstreams, today: string) {
+  const domainIndexes = {} as Record<Market, ReturnType<typeof indexDomainList>>;
+  for (const market of Market.options) {
+    domainIndexes[market] = indexDomainList(upstreams[market].domainList);
   }
-  return { rows, gaps };
+
+  const campaigns: Campaign[] = [];
+  const shopsWithoutDomain = {} as Record<Market, string[]>;
+
+  for (const market of Market.options) {
+    const { shops } = upstreams[market];
+    const { domainsByShopId } = domainIndexes[market];
+    // Hosts this Market gives to a shop: its own list, then its Manual domains.
+    const shopIdsByHost = new Map(
+      [...domainIndexes[market].shopIdsByHost].map(([host, shopIds]) => [host, new Set(shopIds)]),
+    );
+
+    const manualHostsByShopId = new Map<string, string[]>();
+    for (const shop of shops) {
+      // `Object.hasOwn`: a slug such as 'constructor' must not read an inherited property.
+      if (!Object.hasOwn(manualDomains[market], shop.slug)) continue;
+      const hosts = manualDomains[market][shop.slug]!.filter((host) =>
+        isHostFree(shopIdsByHost, host, shop.uuid),
+      );
+      manualHostsByShopId.set(shop.uuid, hosts);
+      for (const host of hosts) shopIdsByHost.set(host, new Set([shop.uuid]));
+    }
+
+    shopsWithoutDomain[market] = [];
+    for (const shop of shops) {
+      const otherMarketHosts = Market.options
+        .filter((other) => other !== market)
+        .flatMap((other) => domainIndexes[other].domainsByShopId.get(shop.uuid) ?? [])
+        .map((domain) => domain.domain)
+        .filter((host) => isHostFree(shopIdsByHost, host, shop.uuid));
+
+      const domains = new Map<string, Domain>();
+      for (const domain of [
+        ...sortDomains(domainsByShopId.get(shop.uuid) ?? []),
+        ...(manualHostsByShopId.get(shop.uuid) ?? []).map((host) => ({ domain: host })),
+        ...sortDomains(otherMarketHosts.map((host) => ({ domain: host }))),
+      ]) {
+        if (!domains.has(domainKey(domain))) domains.set(domainKey(domain), domain);
+      }
+
+      if (domains.size === 0) shopsWithoutDomain[market].push(shop.slug);
+      campaigns.push(buildCampaign(market, shop, [...domains.values()], today));
+    }
+  }
+  return { campaigns, shopsWithoutDomain };
 }

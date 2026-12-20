@@ -1,9 +1,11 @@
 import { defineConfig } from '@lingui/cli';
+import { languages, sourceLocale } from './src/i18n';
 
 export default defineConfig({
-  sourceLocale: 'en',
-  locales: ['en', 'sv', 'nb', 'da', 'fi'],
-  fallbackLocales: { default: 'en' },
+  sourceLocale,
+  // Only the languages with a translation have a catalog.
+  locales: [...languages],
+  fallbackLocales: { default: sourceLocale },
   catalogs: [
     {
       path: '<rootDir>/src/locales/{locale}/messages',
