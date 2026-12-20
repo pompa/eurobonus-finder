@@ -1,6 +1,6 @@
 import Foundation
 
-/// The user's EuroBonus market — picks which partner feed the extension loads.
+/// The user's EuroBonus market — picks which Market's Campaigns the extension loads.
 /// Independent of UI language. Stored in the App Group as `setup.market`;
 /// absent means `.se` (pre-market users were Swedish).
 enum Market: String, CaseIterable, Identifiable, Codable {

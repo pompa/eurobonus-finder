@@ -110,6 +110,7 @@ One table, `campaigns`; a row is a Campaign.
 | Upstream | `fetchUpstream(market)` returns `{ domainList, shops }`; a shop is Upstream's word for a Campaign |
 | Manual domain | `manualDomains` in `workflows/_campaigns/manual-domains.ts` |
 | Guard | `stopReason(summary)` in `workflows/_campaigns/guard.ts` |
+| Match index | `hosts.{market}` in the extension's storage; built by `buildIndex` in `packages/utils/match.js` |
 
 ### Getting started
 

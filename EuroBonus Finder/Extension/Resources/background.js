@@ -1,3 +1,5 @@
+importScripts("match.js", "campaigns.js");
+
 const api = globalThis.browser || globalThis.chrome;
 
 const ALL_SITES_PATTERNS = [["*://*/*"], ["https://*/*", "http://*/*"], ["<all_urls>"]];
@@ -57,7 +59,13 @@ const resetAppAndExtension = async () => {
   return { lastResetAt };
 };
 
+// One fetch per Market at a time, however many pages ask.
+const refreshes = {};
+const refreshCampaigns = (market) =>
+  (refreshes[market] ??= EBCampaigns.refresh(market).finally(() => delete refreshes[market]));
+
 const handlers = {
+  "refresh-campaigns": ({ market }) => refreshCampaigns(market),
   "report-permissions": ({ origin, force }) => void reportGrantsToApp(origin, force),
   "get-permissions": readGrants,
   "sync-reset": applyResetsFromApp,
@@ -67,6 +75,9 @@ const handlers = {
 };
 
 api.runtime.onMessage.addListener((message) => handlers[message?.type]?.(message));
-api.runtime.onInstalled.addListener(() => api.storage.local.remove("reportedPermissions"));
+api.runtime.onInstalled.addListener(async () => {
+  await api.storage.local.remove("reportedPermissions");
+  await refreshCampaigns(await EBCampaigns.getMarket());
+});
 api.permissions.onAdded?.addListener(() => reportGrantsToApp());
 api.permissions.onRemoved?.addListener(() => reportGrantsToApp());

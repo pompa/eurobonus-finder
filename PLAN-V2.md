@@ -493,6 +493,8 @@ to 7 days. Turn them off (`observability.logs.invocation_logs = false`).
 | 5 | Deploy, rate limiting rule, domain move, CI | section 13 |
 | 6 | The matching helper; extension and app on API v1 by sections 7 and 9; delete the deployed `eb-feed` worker | separate change |
 
+**Status.** Phases 1 to 4 are merged (`main`, pull request 57; the old `main` is the tag `v1-final`). Phase 6 is in the extension: `campaigns.js` loads the list through API v1, `match.js` is copied from `packages/utils` at build time, and the build setting is `API_HOST` (was `FEED_HOST`). Not done from phase 5: the domain move, the rate limiting rule and CI. Not done from section 7: `scripting.registerContentScripts`; the content script still starts on every page and stops after one storage read and a host lookup.
+
 ## 15. Risks
 
 - **10 ms CPU on Workers Free.** A server-rendered React page or zod-parsing a

@@ -19,9 +19,9 @@ APP_BUNDLE_ID = com.example.ebfinder
 // (feed.js), e.g. eurobonusfinder://extension.
 APP_URL_SCHEME = eurobonusfinder
 
-// Host serving the partner feed (e.g. feed.example.com). Deliberately empty in
-// the repo; the extension build fails until it's set.
-FEED_HOST =
+// Host of API v1, which serves the Campaigns (e.g. api.example.com). Deliberately
+// empty in the repo; the extension build fails until it's set.
+API_HOST =
 
 // Local, git-ignored overrides for any of the above plus DEVELOPMENT_TEAM.
 // Included last so its values win. Xcode Cloud writes it from env vars

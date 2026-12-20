@@ -1,6 +1,6 @@
 (async function () {
   const api = globalThis.browser || globalThis.chrome;
-  const { t } = EBFeed;
+  const { t } = EBCampaigns;
 
   const TEST_PAGE_HOST = "eurobonus.pompa.se";
   const SAS_HOST = "onlineshopping.flysas.com";
@@ -45,12 +45,16 @@
     return;
   }
 
-  const market = await EBFeed.getMarket();
-  const shops = await EBFeed.loadFeed(market);
-  if (!shops) return;
+  // One small storage read. A page that is not a Partner, Google or SAS page stops after the host lookup below.
+  const market = await EBCampaigns.getMarket();
+  const index = await EBCampaigns.loadIndex(market);
+  if (!index) return;
 
-  const earnText = (shop) =>
-    t("earn", { points: t("points", { count: EBFeed.effectivePoints(shop) }), suffix: EBFeed.suffix(shop, market) });
+  const earnText = (campaign) =>
+    t("earn", {
+      points: t("points", { count: EBCampaigns.effectivePoints(campaign) }),
+      suffix: EBCampaigns.suffix(campaign, market),
+    });
 
   const visitPartner = (host) => {
     location.href = `https://${host}`;
@@ -228,13 +232,16 @@
     return showCoachmark({ getRect, ctaLabel: t("coachGotIt"), onCta: hint, onClose: hint, ...coachmark });
   };
 
-  const activate = async (shopKey, shop) => {
+  const activate = async (campaign) => {
     removeHint();
-    await Promise.all([EBFeed.storePendingReturn(shopKey, location.href), stampTutorial("activateTapped")]);
-    location.href = shop.url;
+    await Promise.all([
+      EBCampaigns.storePendingReturn(campaign.partnerId, location.href),
+      stampTutorial("activateTapped"),
+    ]);
+    location.href = campaign.url;
   };
 
-  const showPill = async (shopKey, shop) => {
+  const showPill = async (campaign) => {
     if (document.getElementById(PILL_ROOT_ID)) return null;
     const { root, shadow, styled } = createShadowSurface(PILL_ROOT_ID);
     if (!(await styled) || !root.isConnected) {
@@ -245,12 +252,12 @@
     const pill = document.createElement("a");
     pill.className = "eb-pill";
     pill.popover = "manual";
-    pill.href = shop.url;
-    pill.setAttribute("aria-label", `${t("activate")}: ${shop.name}. ${earnText(shop)}`);
+    pill.href = campaign.url;
+    pill.setAttribute("aria-label", `${t("activate")}: ${campaign.name}. ${earnText(campaign)}`);
     pill.innerHTML = `${EB_MARK}<span>${t("activate")}</span>`;
     pill.addEventListener("click", (e) => {
       e.preventDefault();
-      activate(shopKey, shop);
+      activate(campaign);
     });
 
     const smallViewport = document.createElement("div");
@@ -295,17 +302,19 @@
     "position:absolute;top:50%;left:50%;translate:-50% -50%;display:block;width:20px;height:20px;max-width:none;border-radius:4px";
   const important = (style) => style.replaceAll(";", " !important;") + " !important";
 
-  const addBadge = (target, shopKey) => {
+  // Set on a Google page only.
+  let campaigns = [];
+
+  const addBadge = (target, campaign) => {
     const isBadge = (el) => el && el.classList.contains(BADGE_CLASS);
     if (!target.parentNode || isBadge(target) || isBadge(target.nextElementSibling)) return;
-    const shop = shops[shopKey];
     const badge = document.createElement("span");
     badge.className = BADGE_CLASS;
     badge.style.cssText = important(BADGE_STYLE);
     badge.title = t("badgeTitle", {
-      name: shop.name,
-      points: t("points", { count: EBFeed.effectivePoints(shop) }),
-      suffix: EBFeed.suffix(shop, market),
+      name: campaign.name,
+      points: t("points", { count: EBCampaigns.effectivePoints(campaign) }),
+      suffix: EBCampaigns.suffix(campaign, market),
     });
     badge.role = "link";
     badge.ariaLabel = t("badgeAria");
@@ -318,7 +327,7 @@
       keepFromGoogle(e);
       removeHint();
       await stampTutorial("badgeTapped");
-      visitPartner(EBFeed.hostOfKey(shopKey));
+      visitPartner(campaign.domains[0].domain);
     };
     badge.addEventListener("click", openPartner);
     badge.addEventListener("keydown", (e) => (e.key === "Enter" || e.key === " ") && openPartner(e));
@@ -328,10 +337,15 @@
     target.after(badge);
   };
 
-  const shopKeyForVendor = (vendor) => {
+  // Google shows a vendor as a host ('outnorth.se') or as a name ('Outnorth').
+  const positionForVendor = (vendor) => {
     const name = vendor.trim().toLowerCase();
     const hosts = name.includes(".") ? [name] : [name, `${name}.${market}`, `${name}.com`];
-    return hosts.map((host) => EBFeed.matchKey(`https://${host}/`, shops)).find(Boolean) || null;
+    for (const host of hosts) {
+      const position = matchUrl(index, `https://${host}/`);
+      if (position >= 0) return position;
+    }
+    return matchName(index, vendor);
   };
 
   const googlePartnersOnPage = new Set();
@@ -342,10 +356,11 @@
       return elements;
     };
     const badge = (target, vendor) => {
-      const shopKey = vendor && shopKeyForVendor(vendor);
-      if (!shopKey) return;
-      googlePartnersOnPage.add(shopKey);
-      addBadge(target, shopKey);
+      const position = vendor ? positionForVendor(vendor) : -1;
+      const campaign = campaigns[position];
+      if (!campaign) return;
+      googlePartnersOnPage.add(position);
+      addBadge(target, campaign);
     };
     for (const el of undecorated("[data-dtld]")) {
       badge(el.querySelector(GOOGLE_VENDOR_LABEL) || el, el.dataset.dtld);
@@ -378,8 +393,10 @@
     );
     if (!openedByTutorialCard) return;
     await delay(BADGE_WAIT_MS);
-    const knownPartner = ["webhallen.com", `komplett.${market}`, `proshop.${market}`].find((key) => shops[key]) || Object.keys(shops)[0];
-    if (badgeFound || !knownPartner) return;
+    const knownHost = ["webhallen.com", `komplett.${market}`, `proshop.${market}`, Object.keys(index.hosts)[0]].find(
+      (host) => host in index.hosts,
+    );
+    if (badgeFound || !knownHost) return;
     showCoachmark({
       getRect: viewportCenterAnchor,
       step: 1,
@@ -387,14 +404,14 @@
       body: t("coachEmptyBody"),
       ctaLabel: `${t("coachSearchCta")} →`,
       withIcon: true,
-      onCta: () => visitPartner(EBFeed.hostOfKey(knownPartner)),
+      onCta: () => visitPartner(knownHost),
     });
   };
 
   const coachSasShopPage = async () => {
-    const shopId = location.pathname.split("/").filter(Boolean).pop();
-    const shopKey = Object.keys(shops).find((key) => (shops[key].url || "").endsWith(`/${shopId}`));
-    if (!shopKey || !(await EBFeed.getPendingReturn(shopKey))) return;
+    // The last path segment of a SAS shop page is the Partner id.
+    const partnerId = location.pathname.split("/").filter(Boolean).pop();
+    if (!partnerId || !(await EBCampaigns.getPendingReturn(partnerId))) return;
     const tutorial = await getTutorial();
     if (!tutorial.active || tutorial.returned) return;
 
@@ -433,10 +450,10 @@
     return (url.hostname + url.pathname).toLowerCase().replace(/^www\./, "").replace(/\/$/, "");
   };
 
-  const returnToOriginalPage = async (shopKey) => {
-    const pending = await EBFeed.getPendingReturn(shopKey);
+  const returnToOriginalPage = async (partnerId) => {
+    const pending = await EBCampaigns.getPendingReturn(partnerId);
     if (!pending || !isAffiliateLanding()) return false;
-    await EBFeed.clearPendingReturn(shopKey);
+    await EBCampaigns.clearPendingReturn(partnerId);
     await stampTutorial("returned");
     if (pageOf(location.href) === pageOf(pending.originalUrl)) return false;
     const original = new URL(pending.originalUrl);
@@ -460,7 +477,21 @@
     });
   };
 
+  // The pill waits until the page has loaded and the tab is in view.
+  const pageLoadedAndVisible = () =>
+    new Promise((resolve) => {
+      const check = () => {
+        if (document.readyState !== "complete" || document.hidden) return;
+        document.removeEventListener("visibilitychange", check);
+        resolve();
+      };
+      window.addEventListener("load", check, { once: true });
+      document.addEventListener("visibilitychange", check);
+      check();
+    });
+
   if (location.hostname.includes("google.")) {
+    campaigns = (await EBCampaigns.loadCampaigns(market, index)) || [];
     api.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       if (message && message.type === "ebfinder-detected") sendResponse({ matches: [...googlePartnersOnPage] });
     });
@@ -476,11 +507,15 @@
 
   if (location.hostname === SAS_HOST) return coachSasShopPage();
 
-  const shopKey = EBFeed.matchKey(location.href, shops);
-  if (!shopKey || (await returnToOriginalPage(shopKey))) return;
+  const position = matchUrl(index, location.href);
+  if (position < 0) return;
 
+  const campaign = (await EBCampaigns.loadCampaigns(market, index))?.[position];
+  if (!campaign || (await returnToOriginalPage(campaign.partnerId))) return;
+
+  await pageLoadedAndVisible();
   const tutorial = await getTutorial();
   if (tutorial.active && tutorial.returned) showDoneDialog();
-  const pill = await showPill(shopKey, shops[shopKey]);
+  const pill = await showPill(campaign);
   if (pill && tutorial.active && !tutorial.activateTapped) coachPill(pill);
 })();

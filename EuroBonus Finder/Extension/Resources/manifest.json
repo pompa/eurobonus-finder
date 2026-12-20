@@ -34,10 +34,11 @@
         "<all_urls>"
       ],
       "js": [
-        "feed.js",
+        "match.js",
+        "campaigns.js",
         "content.js"
       ],
-      "run_at": "document_end"
+      "run_at": "document_idle"
     }
   ],
   "web_accessible_resources": [
