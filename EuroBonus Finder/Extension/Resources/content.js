@@ -368,6 +368,8 @@
     const before = pill.dataset.state;
     const justActivated = state === "activated" && (before ? before !== "activated" : isAffiliateLanding());
     if (justActivated || state !== "activated") pill.classList.toggle("is-confirming", justActivated);
+    // Also on a later visit: declined cookies may have been accepted since.
+    if (state === "activated" && before !== "activated") finishTutorial();
     pill.dataset.state = state;
     pill.querySelector("span").textContent = label;
     pill.setAttribute("aria-label", `${label}: ${campaign.name}. ${earnText(campaign)}`);
@@ -471,7 +473,6 @@
       step: 2,
       title: t("coachPillTitle"),
       body: t("coachPillBody"),
-      caption: t("coachCookieCaption"),
     });
     if (!coached) unpin();
   };
@@ -634,6 +635,28 @@
     return true;
   };
 
+  // The tour ends when points are really being tracked, not when the user is merely back on the site.
+  const finishTutorial = async () => {
+    const tutorial = await getTutorial();
+    if (tutorial.active && tutorial.returned) showDoneDialog();
+  };
+
+  // SAS's login page, reached from a "Log in" pill.
+  const coachSasLogin = async () => {
+    if (!(await EBCampaigns.hasPendingLogin()) || !(await getTutorial()).active) return;
+    // Once per tab: a login can span several pages.
+    if (sessionStorage.getItem("ebfinderLoginCoached") !== null) return;
+    sessionStorage.setItem("ebfinderLoginCoached", "");
+    showCoachmark({
+      getRect: viewportCenterAnchor,
+      step: 3,
+      title: t("coachLoginTitle"),
+      body: t("coachLoginBody"),
+      ctaLabel: t("coachGotIt"),
+      withIcon: true,
+    });
+  };
+
   const showDoneDialog = () => {
     const finish = () => stampTutorial("finished");
     showCoachmark({
@@ -677,6 +700,7 @@
   }
 
   if (location.hostname === config.sasShoppingHost) return coachSasPartnerPage();
+  if (location.hostname === config.sasLoginHost) return coachSasLogin();
 
   if (matchUrl(index, location.href) < 0) return;
 
@@ -688,7 +712,6 @@
 
   await pageLoadedAndVisible();
   const tutorial = await getTutorial();
-  if (tutorial.active && tutorial.returned) showDoneDialog();
   const pill = await showPill(campaign);
   if (!pill) return;
   // The pill waits for the cookie banner to be answered: what it should say depends on the answer.

@@ -96,7 +96,7 @@
     "description": "Tutorial Coachmark: the EB pill, the blue Activate button above Safari's bar."
   },
   "coachPillBody": {
-    "message": "Den dukker op, når du besøger en aktiv partner. Tryk på Aktivér for at optjene point på købet.",
+    "message": "Den dukker op, når du besøger en partner, og siger, hvad der skal til. Tryk på den for at optjene point på købet.",
     "description": "Tutorial Coachmark."
   },
   "coachGotIt": {
@@ -108,7 +108,7 @@
     "description": "Tutorial Hint on the Badge."
   },
   "hintActivate": {
-    "message": "Tryk på Aktivér",
+    "message": "Tryk her for at optjene point",
     "description": "Tutorial Hint on the EB pill."
   },
   "hintAcceptCookies": {
@@ -134,6 +134,14 @@
   "coachSasBody": {
     "message": "Tryk på Shop nu. Er du logget ud, beder SAS dig logge ind og sender dig tilbage hertil – tryk så på Shop nu igen.",
     "description": "Tutorial Coachmark on SAS Online Shopping (match the site's button label)."
+  },
+  "coachLoginTitle": {
+    "message": "Log ind hos SAS",
+    "description": "Tutorial Coachmark on SAS's login page: title."
+  },
+  "coachLoginBody": {
+    "message": "Log ind med din EuroBonus-konto. Du kommer direkte tilbage til butikken med pointene aktiveret.",
+    "description": "Tutorial Coachmark on SAS's login page: body."
   },
   "coachDoneTitle": {
     "message": "Så er du klar",
