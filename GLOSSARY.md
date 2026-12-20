@@ -106,7 +106,7 @@ One table, `campaigns`; a row is a Campaign.
 | Domain | an entry in `domains`: `{ domain, path? }` |
 | Market | `market`: `se`, `no`, `dk`, `fi`; defined once as `Market` in `db/schema.ts` |
 | Locale | `en`, `sv`, `nb`, `da`, `fi` (`fi` is both a Market and a Locale) |
-| Language | a Locale with a translation: `en`, `sv`; `languages` in `src/i18n.ts` |
+| Language | a Locale with a translation: all five; `languages` in `src/i18n.ts` |
 | Upstream | `fetchUpstream(market)` returns `{ domainList, shops }`; a shop is Upstream's word for a Campaign |
 | Manual domain | `manualDomains` in `workflows/_campaigns/manual-domains.ts` |
 | Guard | `stopReason(summary)` in `workflows/_campaigns/guard.ts` |

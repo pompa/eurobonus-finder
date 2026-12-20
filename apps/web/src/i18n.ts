@@ -6,7 +6,7 @@ export type Locale = (typeof locales)[number];
 export const sourceLocale = 'en';
 
 /** The Locales with a translation. A page in another Locale shows English. */
-export const languages = ['en', 'sv'] as const;
+export const languages = ['en', 'sv', 'nb', 'da', 'fi'] as const;
 export type Language = (typeof languages)[number];
 
 export function isLocale(value: string): value is Locale {
@@ -22,6 +22,9 @@ export function pageLanguage(locale: Locale): Language {
 const catalogs = {
   en: () => import('./locales/en/messages.po'),
   sv: () => import('./locales/sv/messages.po'),
+  nb: () => import('./locales/nb/messages.po'),
+  da: () => import('./locales/da/messages.po'),
+  fi: () => import('./locales/fi/messages.po'),
 };
 
 export async function loadMessages(language: Language) {
