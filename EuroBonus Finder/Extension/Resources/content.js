@@ -611,9 +611,22 @@
       if (buttons.length) return buttons.at(-1);
     }
   };
-  // Beside the "⋮" button in the line it sits in: before it where it ends the line above the cards, after it otherwise.
-  // Above the cards without one.
+  // The section's heading above the cards ("Sponsored results"), when it has a line of its own.
+  const sectionHeading = (host) =>
+    [...document.querySelectorAll("[role=heading]")].findLast((heading) => {
+      const gap = host.getBoundingClientRect().top - heading.getBoundingClientRect().bottom;
+      return heading.offsetWidth && gap >= 0 && gap < 140 && getComputedStyle(heading.parentElement).display === "block";
+    });
+  // On a phone, at the end of the section heading's line. Otherwise beside the "⋮" button in the line it sits in: before it
+  // where it ends the line above the cards, after it otherwise. Above the cards without either.
   const placeSortMenu = (menu, host) => {
+    const heading = innerWidth < 600 && sectionHeading(host);
+    if (heading) {
+      heading.parentElement.style.setProperty("display", "flex", "important");
+      heading.parentElement.style.setProperty("align-items", "center", "important");
+      menu.style.setProperty("margin", "0 0 0 auto", "important");
+      return heading.after(menu);
+    }
     let slot = contextButton(host);
     while (slot && !getComputedStyle(slot.parentElement).display.includes("flex")) slot = slot.parentElement === document.body ? null : slot.parentElement;
     // A line taller than a header is the page's own layout, not the line the button sits in.
