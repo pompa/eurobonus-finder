@@ -204,11 +204,15 @@
     "description": "Popup notice body; tapping it opens the host app."
   },
   "sortByPrice": {
-    "message": "Sort by price",
-    "description": "Button on Google's results that sorts the product cards by price."
+    "message": "By price",
+    "description": "Tooltip on the sort button once the product cards are in price order."
   },
   "sortGoogleOrder": {
     "message": "Google's order",
-    "description": "The same button once sorted: puts Google's own order back."
+    "description": "Tooltip on the sort button once the product cards are back in Google's order."
+  },
+  "sortButton": {
+    "message": "Sort",
+    "description": "Button above Google's product cards that switches between Google's order and price order."
   }
 }
