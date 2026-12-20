@@ -488,14 +488,18 @@
     "border-radius:11px;background:#003df5;color:#fff;font:600 12px/22px system-ui;white-space:nowrap;cursor:pointer;" +
     "user-select:none;z-index:2147483646;opacity:1";
   const CHIP_ICON_STYLE = "display:block;width:18px;height:18px;max-width:none;border-radius:9px";
-  const CARD_RING_STYLE = "outline:3px solid #003df5;outline-offset:-3px;border-radius:12px";
+  const CARD_RING_STYLE =
+    "position:absolute;inset:0;margin:0;padding:0;border:3px solid #003df5;border-radius:12px;background:none;" +
+    "pointer-events:none;z-index:2147483645;opacity:1";
   const CARD_MIN_HEIGHT = 120;
   const important = (style) => style.replaceAll(";", " !important;") + " !important";
 
-  // A product card of a partner gets a solid ring; the badge then goes inside it.
+  // A product card of a partner gets a solid ring, drawn over the card's picture; the badge goes inside it.
   const ringCard = (card) => {
-    card.style.cssText += ";" + important(CARD_RING_STYLE);
     if (getComputedStyle(card).position === "static") card.style.setProperty("position", "relative", "important");
+    const ring = document.createElement("span");
+    ring.style.cssText = important(CARD_RING_STYLE);
+    card.append(ring);
   };
 
   const addBadge = (target, campaign, card) => {
@@ -572,7 +576,7 @@
       (badge) => {
         badgeFound = true;
         showCoachmarkThenHint({
-          getRect: () => badge.firstElementChild.getBoundingClientRect(),
+          getRect: () => (badge.childNodes.length > 1 ? badge : badge.firstElementChild).getBoundingClientRect(),
           hintText: t("hintBadge"),
           step: 1,
           title: t("coachSearchTitle"),
