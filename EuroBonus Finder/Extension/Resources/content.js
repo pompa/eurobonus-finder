@@ -147,26 +147,27 @@
   // Usercentrics keeps its element and empties its shadow tree; the others hide theirs.
   const consentBannerOpen = () =>
     [...document.querySelectorAll(config.consentBanners)].some((banner) =>
-      banner.shadowRoot ? !!banner.shadowRoot.querySelector("[role=dialog]") : banner.getClientRects().length > 0,
+      banner.shadowRoot
+        ? !!banner.shadowRoot.querySelector("[role=dialog]")
+        : banner.checkVisibility({ visibilityProperty: true }),
     );
 
-  // Calls back whenever a consent banner may have opened or closed.
+  // Calls back, once per frame at most, whenever a consent banner may have opened or closed.
   const watchConsentBanners = (onChange) => {
-    const watched = new WeakSet();
-    const watchNewBanners = () => {
+    let frame;
+    const check = () => {
       for (const banner of document.querySelectorAll(config.consentBanners)) {
-        if (watched.has(banner)) continue;
-        watched.add(banner);
         observer.observe(banner, { attributes: true });
         if (banner.shadowRoot) observer.observe(banner.shadowRoot, { childList: true, subtree: true });
       }
+      onChange();
     };
     const observer = new MutationObserver(() => {
-      watchNewBanners();
-      onChange();
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(check);
     });
     observer.observe(document.documentElement, { childList: true, subtree: true });
-    watchNewBanners();
+    check();
   };
 
   const viewportCenterAnchor = () => new DOMRect(innerWidth / 2, 72, 0, 0);
@@ -650,6 +651,5 @@
     coach = false;
     coachPill(pill);
   };
-  showWhenConsentAnswered();
   watchConsentBanners(showWhenConsentAnswered);
 })();
