@@ -482,23 +482,44 @@
     "margin:0 0 0 6px;padding:0;border:0;line-height:0;cursor:pointer;user-select:none;position:relative;z-index:2147483646;opacity:1";
   const BADGE_ICON_STYLE =
     "position:absolute;top:50%;left:50%;translate:-50% -50%;display:block;width:20px;height:20px;max-width:none;border-radius:4px";
+  // On a product card the badge is a chip in the card's corner that also says the points.
+  const CHIP_STYLE =
+    "position:absolute;top:6px;left:6px;display:flex;align-items:center;gap:4px;height:22px;padding:0 7px 0 2px;margin:0;border:0;" +
+    "border-radius:11px;background:#003df5;color:#fff;font:600 12px/22px system-ui;white-space:nowrap;cursor:pointer;" +
+    "user-select:none;z-index:2;opacity:1";
+  const CHIP_ICON_STYLE = "display:block;width:18px;height:18px;max-width:none;border-radius:9px";
+  const CARD_RING_STYLE =
+    "position:absolute;inset:0;margin:0;padding:0;border:3px solid #003df5;border-radius:12px;background:none;" +
+    "pointer-events:none;z-index:1;opacity:1";
+  const CARD_MIN_HEIGHT = 120;
   const important = (style) => style.replaceAll(";", " !important;") + " !important";
 
-  const addBadge = (target, campaign) => {
+  // A product card of a partner gets a solid ring, drawn over the card's picture; the badge goes inside it.
+  const ringCard = (card) => {
+    if (getComputedStyle(card).position === "static") card.style.setProperty("position", "relative", "important");
+    const ring = document.createElement("span");
+    ring.style.cssText = important(CARD_RING_STYLE);
+    card.append(ring);
+  };
+
+  const addBadge = (target, campaign, card) => {
     const isBadge = (el) => el && el.classList.contains(BADGE_CLASS);
     if (!target.parentNode || isBadge(target) || isBadge(target.nextElementSibling)) return;
     const badge = document.createElement("span");
     badge.className = BADGE_CLASS;
-    badge.style.cssText = important(BADGE_STYLE);
+    badge.style.cssText = important(card ? CHIP_STYLE : BADGE_STYLE);
     badge.title = t("badgeTitle", {
       name: campaign.name,
       points: t("points", { count: EBCampaigns.pointsText(campaign) }),
       suffix: EBCampaigns.suffix(campaign, market),
     });
     badge.role = "link";
-    badge.ariaLabel = t("badgeAria");
+    badge.ariaLabel = card ? badge.title : t("badgeAria");
     badge.tabIndex = 0;
-    badge.innerHTML = `<img src="${EB_ICON_URL}" alt="" draggable="false" style="${important(BADGE_ICON_STYLE)}">`;
+    badge.innerHTML = `<img src="${EB_ICON_URL}" alt="" draggable="false" style="${important(card ? CHIP_ICON_STYLE : BADGE_ICON_STYLE)}">`;
+    const points = EBCampaigns.pointsText(campaign);
+    // "as a new customer" does not fit a card's width.
+    if (card) badge.append(campaign.kind === "fixed" ? t("pointsShort", { count: points }) : `${points} ${EBCampaigns.suffix(campaign, market, true)}`);
 
     const keepFromGoogle = (e) => e.stopImmediatePropagation();
     const openPartner = async (e) => {
@@ -513,7 +534,8 @@
     for (const type of ["mousedown", "pointerdown", "touchstart"]) {
       badge.addEventListener(type, keepFromGoogle, { passive: true });
     }
-    target.after(badge);
+    if (card) card.append(badge);
+    else target.after(badge);
   };
 
   // Google shows a vendor as a host ('outnorth.se') or as a name ('Outnorth').
@@ -528,14 +550,19 @@
       for (const el of elements) el.setAttribute(DECORATED_ATTR, "");
       return elements;
     };
-    const badge = (target, vendor) => {
+    const badge = (target, vendor, card) => {
       const campaign = vendor && campaigns[positionForVendor(index, vendor)];
-      if (!campaign || !campaign.domains.length) return;
+      if (!campaign || !campaign.domains.length || card?.querySelector(`.${BADGE_CLASS}`)) return false;
       googlePartnersOnPage.add(campaign.partnerId);
-      addBadge(target, campaign);
+      if (card) ringCard(card);
+      addBadge(target, campaign, card);
+      return true;
     };
     for (const el of undecorated("[data-dtld]")) {
-      badge(el.querySelector(GOOGLE_VENDOR_LABEL) || el, el.dataset.dtld);
+      const label = el.querySelector(GOOGLE_VENDOR_LABEL);
+      const badged = badge(label || el, el.dataset.dtld, el.offsetHeight >= CARD_MIN_HEIGHT && el);
+      // A host that is no partner leaves the label to the pass below, which tries the shop's name.
+      if (badged) label?.setAttribute(DECORATED_ATTR, "");
     }
     for (const el of undecorated(GOOGLE_VENDOR_LABEL)) {
       badge(el, el.ariaLabel.replace(/^\S+\s+/, ""));
@@ -552,7 +579,7 @@
       (badge) => {
         badgeFound = true;
         showCoachmarkThenHint({
-          getRect: () => badge.firstElementChild.getBoundingClientRect(),
+          getRect: () => badge.getBoundingClientRect(),
           hintText: t("hintBadge"),
           step: 1,
           title: t("coachSearchTitle"),
