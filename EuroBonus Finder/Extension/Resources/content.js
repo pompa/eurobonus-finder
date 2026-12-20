@@ -496,8 +496,10 @@
     "font:600 12px/26px system-ui;white-space:nowrap;user-select:none;z-index:2147483647;opacity:1";
   const CHIP_STYLE = CARD_MARK_STYLE + ";bottom:0;padding:0 9px 0 6px;cursor:pointer";
   const CHIP_ICON_STYLE = "display:block;width:20px;height:20px;fill:#fff";
-  const RING_STYLE = `position:absolute;inset:0;margin:0;padding:0;border:3px solid ${EB_BLUE};background:none;pointer-events:none;z-index:2147483646;opacity:1`;
-  const RANK_STYLE = CARD_MARK_STYLE + ";top:0;padding:0 8px;pointer-events:none";
+  // The card's own outline turns blue, and the ring thickens it to 3px from the inside.
+  const RING_STYLE = `position:absolute;inset:0;margin:0;padding:0;border:0 solid ${EB_BLUE};background:none;pointer-events:none;z-index:2147483646;opacity:1`;
+  // The rank lies under the ring, so the frame runs unbroken around the card.
+  const RANK_STYLE = CARD_MARK_STYLE + ";top:0;padding:0 8px;pointer-events:none;z-index:2147483645";
   const CHEAPEST_STYLE = RANK_STYLE + ";background:#f59e0b;color:#1f1300";
   // The sort menu sits by Google's own "⋮" button: EB blue, lighter where the page is dark.
   const SORT_CHEVRON = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23${EB_BLUE.slice(1)}' stroke-width='1.5'/%3E%3C/svg%3E")`;
@@ -761,9 +763,9 @@
       return;
     }
     const radius = frameRadius(card.frame);
-    // Our ring stands in for Google's own outline, which would show as a second edge around it.
-    card.frame.style.setProperty("border-color", "transparent", "important");
-    addToFrame(card.frame, document.createElement("span"), `${RING_STYLE};border-radius:${radius}`);
+    const outline = parseFloat(getComputedStyle(card.frame).borderTopWidth);
+    card.frame.style.setProperty("border-color", EB_BLUE, "important");
+    addToFrame(card.frame, document.createElement("span"), `${RING_STYLE};border-width:${Math.max(3 - outline, 0)}px;border-radius:calc(${radius} - ${outline}px)`);
     addToFrame(card.frame, badge, `${CHIP_STYLE};border-radius:${radius} 0`);
   };
 
