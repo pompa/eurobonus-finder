@@ -499,11 +499,13 @@
     "display:block;flex:none;align-self:center;width:auto;height:28px;padding:0 26px 0 12px;appearance:none;-webkit-appearance:none;" +
     `border:1px solid ${SORT_BLUE};border-radius:14px;background:${SORT_CHEVRON} no-repeat right 10px center / 10px 6px;color:${SORT_BLUE};` +
     "font:500 13px/26px system-ui;white-space:nowrap;cursor:pointer;opacity:1";
-  // On a site's logo the badge is a round EB icon in the logo's bottom-right corner.
+  // On a site's logo the badge is a blue ring with a white gap inside it, and a round "EB" mark on its bottom-right corner.
+  const LOGO_RING_STYLE =
+    "position:absolute;inset:0;margin:0;padding:0;border:2px solid #003df5;border-radius:50%;box-sizing:border-box;background:none;" +
+    "box-shadow:inset 0 0 0 1.5px #fff;pointer-events:none;z-index:1;opacity:1";
   const LOGO_BADGE_STYLE =
-    "position:absolute;right:-5px;bottom:0;width:16px;height:16px;margin:0;padding:0;border:1.5px solid #fff;border-radius:50%;" +
-    "box-sizing:border-box;overflow:hidden;background:#003df5;line-height:0;cursor:pointer;user-select:none;z-index:1;opacity:1";
-  const LOGO_BADGE_ICON_STYLE = "display:block;width:100%;height:100%;max-width:none;scale:1.25";
+    "position:absolute;right:-7px;bottom:-1px;width:16px;height:16px;margin:0;padding:0;border:0;border-radius:50%;box-sizing:border-box;" +
+    "background:#003df5;color:#fff;font:700 8px/16px system-ui;text-align:center;white-space:nowrap;cursor:pointer;user-select:none;z-index:2;opacity:1";
   const RANK_CLASS = "ebfinder-rank";
   const CARD_MIN_HEIGHT = 120;
   const important = (style) => style.replaceAll(";", " !important;") + " !important";
@@ -591,11 +593,16 @@
     while (host.parentElement && host.offsetWidth > document.documentElement.clientWidth) host = host.parentElement;
     return host.closest("g-scrolling-carousel") || host;
   };
-  // Google's own "⋮" button for the cards: the last small button before them, in the nearest part of the page that has one.
+  // Google's own "⋮" button for the cards: the last small button just above them, in the nearest part of the page that has one.
   const contextButton = (host) => {
     for (let el = host.parentElement, i = 0; el && el !== document.body && i < 20; el = el.parentElement, i++) {
       const buttons = [...el.querySelectorAll("[role=button]")].filter(
-        (b) => b.offsetWidth && b.offsetWidth <= 56 && !host.contains(b) && b.compareDocumentPosition(host) & Node.DOCUMENT_POSITION_FOLLOWING,
+        (b) =>
+          b.offsetWidth &&
+          b.offsetWidth <= 56 &&
+          !host.contains(b) &&
+          b.compareDocumentPosition(host) & Node.DOCUMENT_POSITION_FOLLOWING &&
+          host.getBoundingClientRect().top - b.getBoundingClientRect().bottom < 96,
       );
       if (buttons.length) return buttons.at(-1);
     }
@@ -605,7 +612,8 @@
   const placeSortMenu = (menu, host) => {
     let slot = contextButton(host);
     while (slot && !getComputedStyle(slot.parentElement).display.includes("flex")) slot = slot.parentElement === document.body ? null : slot.parentElement;
-    if (!slot) {
+    // A line taller than a header is the page's own layout, not the line the button sits in.
+    if (!slot || slot.parentElement.offsetHeight > 72) {
       menu.style.setProperty("margin", "0 16px 10px auto", "important");
       return host.before(menu);
     }
@@ -655,12 +663,24 @@
   };
 
   // The site's logo in a search result: the first small square picture near the element, with the round frame Google draws around it.
+  const isLogo = (box) => box.offsetWidth >= 16 && box.offsetWidth <= 40 && box.offsetWidth === box.offsetHeight;
   const resultLogo = (el) => {
-    const isLogo = (box) => box.offsetWidth >= 16 && box.offsetWidth <= 40 && box.offsetWidth === box.offsetHeight;
     for (let i = 0; i < 8 && el; i++, el = el.parentElement) {
       let logo = [...el.querySelectorAll("img")].find(isLogo)?.parentElement;
       while (logo && isLogo(logo.parentElement)) logo = logo.parentElement;
       if (logo) return logo;
+    }
+  };
+
+  // The site a logo belongs to: the first line beside it that starts with an address, like "https://www.shop.se › path".
+  const SITE_LINE = /^(?:https?:\/\/)?((?:[\w-]+\.)+[a-z]{2,})(?=$|[\s›/])/i;
+  const logoHost = (logo) => {
+    for (let el = logo.parentElement; el && el.offsetHeight <= 130; el = el.parentElement) {
+      const lines = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let line = lines.nextNode(); line; line = lines.nextNode()) {
+        const host = line.data.trim().match(SITE_LINE)?.[1];
+        if (host) return host;
+      }
     }
   };
 
@@ -685,7 +705,7 @@
       badge.firstElementChild.style.cssText = important(CHIP_ICON_STYLE);
       badge.append(purchasePointsText(campaign, card.price));
     } else {
-      badge.innerHTML = `<img src="${EB_ICON_URL}" alt="" draggable="false" style="${important(logo ? LOGO_BADGE_ICON_STYLE : BADGE_ICON_STYLE)}">`;
+      badge.innerHTML = logo ? "EB" : `<img src="${EB_ICON_URL}" alt="" draggable="false" style="${important(BADGE_ICON_STYLE)}">`;
     }
 
     const keepFromGoogle = (e) => e.stopImmediatePropagation();
@@ -703,8 +723,8 @@
     }
     if (logo) {
       if (getComputedStyle(logo).position === "static") logo.style.setProperty("position", "relative", "important");
-      badge.style.cssText = important(LOGO_BADGE_STYLE);
-      logo.append(badge);
+      addToFrame(logo, document.createElement("span"), LOGO_RING_STYLE);
+      addToFrame(logo, badge, LOGO_BADGE_STYLE);
       return;
     }
     if (!card) {
@@ -729,28 +749,31 @@
       for (const el of elements) el.setAttribute(DECORATED_ATTR, "");
       return elements;
     };
-    const badge = (target, vendor, card) => {
-      const campaign = vendor && campaigns[positionForVendor(index, vendor)];
+    const badge = (target, position, card) => {
+      const campaign = campaigns[position];
       if (!campaign || !campaign.domains.length || card?.frame.querySelector(`.${BADGE_CLASS}`)) return false;
       googlePartnersOnPage.add(campaign.partnerId);
       addBadge(target, campaign, card);
+      if (card) card.partner = true;
       return true;
     };
     for (const el of undecorated("[data-dtld]")) {
       const label = el.querySelector(GOOGLE_VENDOR_LABEL);
-      const card = el.offsetHeight >= CARD_MIN_HEIGHT ? { frame: cardFrame(el), ...cardPrice(el) } : null;
+      const card = el.offsetHeight >= CARD_MIN_HEIGHT ? { frame: cardFrame(el), ...cardPrice(el), partner: false } : null;
       if (card) googleCards.set(el, card);
-      const badged = badge(label || el, el.dataset.dtld, card);
-      if (card) card.partner = badged;
+      const badged = badge(label || el, positionForVendor(index, el.dataset.dtld), card);
       // A host that is no partner leaves the label to the pass below, which tries the shop's name.
       if (badged) label?.setAttribute(DECORATED_ATTR, "");
     }
     for (const el of undecorated(GOOGLE_VENDOR_LABEL)) {
-      badge(el, el.ariaLabel.replace(/^\S+\s+/, ""));
+      badge(el, positionForVendor(index, el.ariaLabel.replace(/^\S+\s+/, "")), googleCards.get(el.closest("[data-dtld]")));
     }
-    // An ordinary result names its site in a line like "https://www.shop.se › path".
-    for (const el of undecorated("cite")) {
-      badge(el, el.textContent.replace(/^https?:\/\//, "").split(/[\s›/]/)[0]);
+    // Every other result that shows a site's logo: the address beside the logo says whose it is.
+    for (const img of document.querySelectorAll(`img:not([${DECORATED_ATTR}])`)) {
+      if (!isLogo(img) || img.closest("[data-dtld]")) continue;
+      img.setAttribute(DECORATED_ATTR, "");
+      const host = logoHost(img);
+      if (host) badge(img, matchUrl(index, `https://${host}/`));
     }
     rankGoogleCards();
   };
