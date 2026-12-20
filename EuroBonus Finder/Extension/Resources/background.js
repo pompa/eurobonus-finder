@@ -16,14 +16,20 @@ const readGrants = async () => {
   return { hasAllUrls: granted.includes(true) };
 };
 
+// The ping is also how the app knows the extension is on: on a Mac running the
+// iPhone app, Safari's own state check can't see Mac Safari. So it goes out when
+// the grants change, when asked, and otherwise at most once per PING_EVERY_MS.
+const PING_EVERY_MS = 60 * 60 * 1000;
+
 const reportGrantsToApp = async (origin = "", evenIfUnchanged = false) => {
   const grants = await readGrants();
   const fingerprint = JSON.stringify(grants);
   try {
-    const { reportedPermissions } = await api.storage.local.get("reportedPermissions");
-    if (!evenIfUnchanged && reportedPermissions === fingerprint) return;
+    const { reportedPermissions, reportedAt = 0 } = await api.storage.local.get(["reportedPermissions", "reportedAt"]);
+    const fresh = Date.now() - reportedAt < PING_EVERY_MS;
+    if (!evenIfUnchanged && reportedPermissions === fingerprint && fresh) return;
     await sendToApp({ type: "host-permission-ping", origin, ...grants, timestamp: Date.now() });
-    await api.storage.local.set({ reportedPermissions: fingerprint });
+    await api.storage.local.set({ reportedPermissions: fingerprint, reportedAt: Date.now() });
   } catch (e) {}
 };
 
@@ -140,8 +146,11 @@ api.runtime.onMessage.addListener((message) => handlers[message?.type]?.(message
 api.runtime.onInstalled.addListener(async () => {
   // A new build makes its lists again. `feed.*` is what versions before API v1 stored.
   const lists = EBCampaigns.MARKETS.flatMap((market) => [`matchIndex.${market}`, `campaigns.${market}`, `feed.${market}`]);
-  await api.storage.local.remove(["reportedPermissions", ...lists]);
+  await api.storage.local.remove(["reportedPermissions", "reportedAt", ...lists]);
   await refreshCampaigns(await EBCampaigns.getMarket());
 });
 api.permissions.onAdded?.addListener(() => reportGrantsToApp());
 api.permissions.onRemoved?.addListener(() => reportGrantsToApp());
+// Safari starts the background as soon as the extension is turned on, before any
+// page loads: the app's Setup hears about it right away.
+reportGrantsToApp();

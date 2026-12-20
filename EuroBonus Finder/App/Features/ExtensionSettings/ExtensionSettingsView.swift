@@ -40,7 +40,7 @@ struct ExtensionSettingsView: View {
                 } else if state.status != .enabled {
                     Text("extensionSettings.extensionHint")
                 } else if !allowed {
-                    Text("extensionSettings.permissionHint")
+                    Text(ExtensionState.isOnMac ? "extensionSettings.permissionHint.mac" : "extensionSettings.permissionHint")
                 }
             }
 
@@ -88,7 +88,8 @@ struct ExtensionSettingsView: View {
         switch state.status {
         case .enabled: "settings.extension.on"
         case .disabled, .error: "settings.extension.off"
-        case .unknown: nil
+        // On a Mac, unknown until the extension first reports in (see ExtensionState.isOnMac).
+        case .unknown: ExtensionState.isOnMac ? "setup.verify.idle" : nil
         }
     }
 }

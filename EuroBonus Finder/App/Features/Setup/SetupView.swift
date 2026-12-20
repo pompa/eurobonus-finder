@@ -223,7 +223,7 @@ struct SetupView: View {
         case .chooseRegion:
             push(.extensionSetup)
         case .extensionSetup:
-            push(state.status == .enabled ? .verify : .incomplete)
+            push(state.canVerify ? .verify : .incomplete)
         case .verify:
             push(verify.status(state) == .working ? .completed : .incomplete)
         case .completed, .incomplete:

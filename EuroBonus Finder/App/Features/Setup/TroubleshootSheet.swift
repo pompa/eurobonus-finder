@@ -10,8 +10,9 @@ struct TroubleshootSheet: View {
         NavigationStack {
             List {
                 Section {
-                    step(1, "troubleshoot.step1")
-                    step(2, "troubleshoot.step2")
+                    // Mac Safari words its settings differently (click; Edit Websites…).
+                    step(1, ExtensionState.isOnMac ? "troubleshoot.step1.mac" : "troubleshoot.step1")
+                    step(2, ExtensionState.isOnMac ? "troubleshoot.step2.mac" : "troubleshoot.step2")
                     step(3, "troubleshoot.step3")
                 } footer: {
                     Text("troubleshoot.footer")

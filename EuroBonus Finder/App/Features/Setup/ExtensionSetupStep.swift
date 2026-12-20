@@ -168,7 +168,8 @@ private struct ExtensionStatusCard: View {
                 WarningMark()
                 Text("setup.extension.disabled")
             case .unknown:
-                EmptyView()
+                // Still loading on iOS; on a Mac, until the extension first reports in.
+                if ExtensionState.isOnMac { Text("setup.verify.idle") }
             }
         }
         .font(.footnote.weight(.medium))

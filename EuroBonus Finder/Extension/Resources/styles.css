@@ -253,6 +253,134 @@
   transform: translateY(100%);
   pointer-events: none;
 }
+/* On a Mac the pill is a banner along the top edge, styled like the pull-down one: which partner this
+   is and what it gives, the pill's label as the button to press, and the dismiss cross. While points
+   are tracked it says "EuroBonus is enabled" instead, and content.js takes it away after a moment. */
+.eb-pill.is-bar {
+  inset: 0 0 auto;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: auto;
+  min-height: 48px;
+  margin: 0;
+  border-bottom: 3px solid var(--primary);
+  padding: 8px 16px;
+  border-radius: 0;
+  font: 400 14px/20px system-ui;
+  color: CanvasText;
+  white-space: normal;
+  background: Canvas;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.15);
+  cursor: pointer;
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+}
+.eb-pill.is-bar svg {
+  flex: none;
+  fill: var(--primary);
+}
+.eb-bar-about strong {
+  font-weight: 600;
+}
+/* The label, after the text: a button in EB blue. */
+.eb-pill.is-bar > span:first-of-type {
+  order: 1;
+  flex: none;
+  border-radius: 14px;
+  padding: 4px 14px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--primary);
+}
+.eb-pill.is-bar:hover > span:first-of-type {
+  filter: brightness(1.12);
+}
+.eb-pill.is-bar:active {
+  opacity: 1;
+}
+.eb-pill.is-bar:active > span:first-of-type {
+  opacity: 0.8;
+}
+/* The cross in the text colour, drawn through a mask. */
+.eb-pill.is-bar button {
+  order: 2;
+  flex: none;
+  align-self: center;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  border-radius: 50%;
+  opacity: 0.5;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.5 1.5l7 7m0-7l-7 7' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E")
+    center / 9px 9px no-repeat;
+  cursor: pointer;
+}
+.eb-pill.is-bar button:hover {
+  opacity: 0.8;
+}
+.eb-bar-enabled {
+  display: none;
+}
+/* Points are tracked: the banner stays up, saying so. */
+.eb-pill.is-bar[data-state="activated"],
+.eb-pill.is-bar[data-state="activated"].is-confirming {
+  display: flex;
+  pointer-events: auto;
+  animation: none;
+  cursor: default;
+}
+.eb-pill.is-bar[data-state="activated"] > span:first-of-type,
+.eb-pill.is-bar[data-state="activated"] .eb-bar-about {
+  display: none;
+}
+.eb-pill.is-bar[data-state="activated"] .eb-bar-enabled {
+  display: inline;
+  font-weight: 600;
+}
+/* No blue line on a Mac: the banner itself said it. */
+.eb-pill.is-bar[data-state="activated"] ~ .eb-banner:not(.is-note) {
+  display: none;
+}
+/* The checkmark in place of the EB mark, in EB blue on the page's colours. */
+.eb-pill.is-bar.is-confirming::before {
+  border-color: var(--primary);
+}
+/* While an activation runs the EB mark stays, and the spinner goes in the button, before its label. */
+.eb-pill.is-bar[data-state="working"] svg {
+  display: block;
+}
+.eb-pill.is-bar[data-state="working"]::before {
+  content: none;
+}
+.eb-pill.is-bar[data-state="working"] > span:first-of-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.eb-pill.is-bar[data-state="working"] > span:first-of-type::before {
+  content: "";
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgb(255 255 255 / 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: eb-spin 0.8s linear infinite;
+}
+/* The cross stays while the banner confirms: it can be closed before it leaves. */
+.eb-pill.is-bar.is-confirming button {
+  display: block;
+}
+.eb-pill.is-bar.is-leaving {
+  opacity: 0;
+  transform: translateY(-100%);
+  pointer-events: none;
+}
 .small-viewport-probe {
   position: fixed;
   top: 0;
@@ -409,7 +537,8 @@
   .coach-card {
     transition: none;
   }
-  .eb-pill[data-state="working"]::before {
+  .eb-pill[data-state="working"]::before,
+  .eb-pill.is-bar[data-state="working"] > span:first-of-type::before {
     animation-duration: 2.4s;
   }
   .eb-pill.is-confirming::before {

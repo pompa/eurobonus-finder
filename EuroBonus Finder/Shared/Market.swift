@@ -19,10 +19,11 @@ enum Market: String, CaseIterable, Identifiable, Codable {
         Locale.current.region.flatMap { Market(rawValue: $0.identifier.lowercased()) } ?? .se
     }
 
-    /// Stores the device region as the market unless one was already chosen.
+    /// Stores a market unless one was already chosen: the one picked on another
+    /// of the user's devices (iCloud), else the device region.
     static func preselectDeviceDefault() {
         UserDefaults.shared.update(SharedDefaultsKey.setup, fallback: Setup()) {
-            if $0.market == nil { $0.market = deviceDefault }
+            if $0.market == nil { $0.market = CloudSettings.market ?? deviceDefault }
         }
     }
 }

@@ -541,6 +541,42 @@
         }
       }
     },
+    "extensionSettings.permissionHint.mac": {
+      "comment": "extensionSettings.permissionHint on a Mac, where Safari puts website access behind Edit Websites….",
+      "extractionState": "manual",
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klik på Rediger websteder… i Safaris udvidelsesindstillinger, og sæt andre websteder til Tillad. Det opdateres, næste gang du indlæser en side."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Safari’s extension settings, click Edit Websites… and set other websites to Allow. This updates the next time you load a page."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klikkaa Safarin laajennusasetuksissa Muokkaa verkkosivustoja… ja aseta muut verkkosivustot tilaan Salli. Tieto päivittyy, kun lataat seuraavan sivun."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klikk på Rediger nettsteder… i Safaris utvidelsesinnstillinger, og sett andre nettsteder til Tillat. Det oppdateres neste gang du laster inn en side."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klicka på Redigera webbplatser… i Safaris tilläggsinställningar och ställ in andra webbplatser på Tillåt. Det uppdateras nästa gång du läser in en sida."
+          }
+        }
+      }
+    },
     "extensionSettings.permissions": {
       "comment": "Extension settings — row for the extension's website access (Safari's Other Websites).",
       "extractionState": "manual",
@@ -2521,6 +2557,42 @@
         }
       }
     },
+    "troubleshoot.step1.mac": {
+      "comment": "Troubleshoot sheet — step 1, on a Mac (the iPhone app running there): click, not tap.",
+      "extractionState": "manual",
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Åbn Safaris udvidelsesindstillinger, og vælg EuroBonus Finder."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Safari's extension settings and select EuroBonus Finder."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avaa Safarin laajennusasetukset ja valitse EuroBonus Finder."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Åpne Safaris utvidelsesinnstillinger og velg EuroBonus Finder."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna Safaris tilläggsinställningar och markera EuroBonus Finder."
+          }
+        }
+      }
+    },
     "troubleshoot.step2": {
       "comment": "Troubleshoot sheet — step 2. Matches Safari's own labels.",
       "extractionState": "manual",
@@ -2553,6 +2625,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ställ in Andra webbplatser på Tillåt."
+          }
+        }
+      }
+    },
+    "troubleshoot.step2.mac": {
+      "comment": "Troubleshoot sheet — step 2, on a Mac. Matches Mac Safari's labels: the Edit Websites… button, then the \"When visiting other websites\" menu.",
+      "extractionState": "manual",
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klik på Rediger websteder…, og sæt derefter Ved besøg på andre websteder til Tillad."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Click Edit Websites…, then set When visiting other websites to Allow."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klikkaa Muokkaa verkkosivustoja… ja aseta Muilla verkkosivustoilla vierailtaessa -asetukseksi Salli."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klikk på Rediger nettsteder…, og sett deretter Ved besøk på andre nettsteder til Tillat."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klicka på Redigera webbplatser… och ställ sedan in När du besöker andra webbplatser på Tillåt."
           }
         }
       }

@@ -42,9 +42,15 @@ final class ExtensionState {
         rateLimitedUntil != nil
     }
 
+    /// The iPhone app running on a Mac (Apple silicon): its extension runs in Mac
+    /// Safari, but Safari's state check reports it off even while it runs. There
+    /// the extension's own ping is the only signal (see `readPermissionPing`).
+    static let isOnMac = ProcessInfo.processInfo.isiOSAppOnMac
+
     func refresh() async {
         // The permission ping is a cheap synchronous read — pick it up immediately.
         readPermissionPing()
+        guard !Self.isOnMac else { return }
 
         // The state check bridges into Safari and can't be cancelled, so apply
         // its result when it lands rather than blocking the UI on it…
@@ -140,13 +146,14 @@ final class ExtensionState {
     }
 
     /// Installed but not fully usable: switched off, errored, or enabled without
-    /// all-websites access. `.unknown` (still loading) stays quiet so we never
-    /// flash a false warning on launch.
+    /// all-websites access. `.unknown` (still loading) stays quiet on iOS so we
+    /// never flash a false warning on launch.
     var needsAttention: Bool {
         switch status {
         case .disabled, .error: true
         case .enabled: hostPermission == .someWebsites
-        case .unknown: false
+        // A Mac knows only once the extension has reported in, so until then it asks.
+        case .unknown: Self.isOnMac
         }
     }
 
@@ -170,8 +177,13 @@ final class ExtensionState {
     }
 
     /// Reads the extension's last ping from the App Group. Cheap: the Test page
-    /// flow polls it while waiting for Safari.
+    /// flow polls it while waiting for Safari. On a Mac it also decides `status`:
+    /// a ping means the extension has run here; none yet stays `.unknown`, since
+    /// the app can't tell off from not-yet-used.
     func readPermissionPing() {
+        defer {
+            if Self.isOnMac { status = lastPingAt == nil ? .unknown : .enabled }
+        }
         guard let permissions = UserDefaults.shared.decode(Permissions.self, forKey: SharedDefaultsKey.permissions) else {
             hostPermission = .unknown
             lastPingAt = nil
@@ -179,5 +191,12 @@ final class ExtensionState {
         }
         lastPingAt = Date(timeIntervalSince1970: permissions.pingedAt)
         hostPermission = permissions.hasAllUrls ? .allWebsites : .someWebsites
+    }
+
+    /// Whether Setup's extension step leads on to the Test page: once the
+    /// extension is on, and on a Mac also before its first ping, because there
+    /// the Test page is how the app learns it's on.
+    var canVerify: Bool {
+        status == .enabled || (Self.isOnMac && status == .unknown)
     }
 }
