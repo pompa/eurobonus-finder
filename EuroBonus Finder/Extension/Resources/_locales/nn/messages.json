@@ -202,5 +202,13 @@
   "popupSetupDesc": {
     "message": "EuroBonus Finder treng tilgang til alle nettstader for å finne partnarar. Trykk for å opne appen.",
     "description": "Popup notice body; tapping it opens the host app."
+  },
+  "sortByPrice": {
+    "message": "Sorter etter pris",
+    "description": "Button on Google's results that sorts the product cards by price."
+  },
+  "sortGoogleOrder": {
+    "message": "Googles rekkjefølgje",
+    "description": "The same button once sorted: puts Google's own order back."
   }
 }
