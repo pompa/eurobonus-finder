@@ -111,6 +111,10 @@
     "message": "Tap Activate",
     "description": "Tutorial Hint on the EB pill."
   },
+  "hintAcceptCookies": {
+    "message": "EuroBonus points here. Accept cookies so your purchase is tracked.",
+    "description": "Hint on the accept button of a Partner site's cookie banner."
+  },
   "hintShop": {
     "message": "Tap Shop now",
     "description": "Tutorial Hint on SAS Online Shopping's shop button (match the site's label)."

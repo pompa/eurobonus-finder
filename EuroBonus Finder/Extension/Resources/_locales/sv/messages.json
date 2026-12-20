@@ -111,6 +111,10 @@
     "message": "Tryck på Aktivera",
     "description": "Tutorial Hint on the EB pill."
   },
+  "hintAcceptCookies": {
+    "message": "EuroBonus-poäng här. Acceptera cookies så att köpet registreras.",
+    "description": "Hint on the accept button of a Partner site's cookie banner."
+  },
   "hintShop": {
     "message": "Tryck på Shoppa nu",
     "description": "Tutorial Hint on SAS Online Shopping's shop button (match the site's label)."
