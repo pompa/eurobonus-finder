@@ -155,8 +155,8 @@ globalThis.EBCampaigns = (() => {
     campaign.bonusPoints != null &&
     (campaign.bonusEndsOn == null || campaign.bonusEndsOn >= new Date().toISOString().slice(0, 10));
 
-  const pointsText = (campaign) =>
-    (hasBonus(campaign) ? campaign.bonusPoints : campaign.basePoints).toLocaleString("sv-SE");
+  const points = (campaign) => (hasBonus(campaign) ? campaign.bonusPoints : campaign.basePoints);
+  const pointsText = (campaign) => points(campaign).toLocaleString("sv-SE");
 
   // The page a user was on when they tapped Activate, by Partner id.
   const pendingReturnKey = (partnerId) => `pendingSasShoppingReturn.${partnerId}`;
@@ -218,6 +218,7 @@ globalThis.EBCampaigns = (() => {
     refresh,
     t,
     suffix,
+    points,
     pointsText,
     storePendingReturn,
     clearPendingReturn,

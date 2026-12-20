@@ -482,24 +482,156 @@
     "margin:0 0 0 6px;padding:0;border:0;line-height:0;cursor:pointer;user-select:none;position:relative;z-index:2147483646;opacity:1";
   const BADGE_ICON_STYLE =
     "position:absolute;top:50%;left:50%;translate:-50% -50%;display:block;width:20px;height:20px;max-width:none;border-radius:4px";
-  // On a product card the badge is a chip in the card's corner that also says the points.
-  const CHIP_STYLE =
-    "position:absolute;top:6px;left:6px;display:flex;align-items:center;gap:4px;height:22px;padding:0 7px 0 2px;margin:0;border:0;" +
-    "border-radius:11px;background:#003df5;color:#fff;font:600 12px/22px system-ui;white-space:nowrap;cursor:pointer;" +
-    "user-select:none;z-index:2;opacity:1";
-  const CHIP_ICON_STYLE = "display:block;width:18px;height:18px;max-width:none;border-radius:9px";
-  const CARD_RING_STYLE =
-    "position:absolute;inset:0;margin:0;padding:0;border:3px solid #003df5;border-radius:12px;background:none;" +
-    "pointer-events:none;z-index:1;opacity:1";
+  // On a product card the badge is a tab in the bottom corner of the card's ring, clear of a shop's own
+  // labels at the top, and says the points the purchase gives. The price rank is a tab in the top corner.
+  const CARD_MARK_STYLE =
+    "position:absolute;right:0;display:flex;align-items:center;gap:4px;height:26px;margin:0;border:0;color:#fff;background:#003df5;" +
+    "font:600 12px/26px system-ui;white-space:nowrap;user-select:none;z-index:2147483647;opacity:1";
+  const CHIP_STYLE = CARD_MARK_STYLE + ";bottom:0;padding:0 9px 0 6px;cursor:pointer";
+  const CHIP_ICON_STYLE = "display:block;width:20px;height:20px;fill:#fff";
+  const RING_STYLE = "position:absolute;inset:0;margin:0;padding:0;border:3px solid #003df5;background:none;pointer-events:none;z-index:2147483646;opacity:1";
+  const RANK_STYLE = CARD_MARK_STYLE + ";top:0;padding:0 8px;pointer-events:none";
+  const CHEAPEST_STYLE = RANK_STYLE + ";background:#f59e0b;color:#1f1300";
+  // An outline in the EB blue, lighter where the page is dark.
+  const SORT_BLUE = matchMedia("(prefers-color-scheme: dark)").matches ? "#8ab4f8" : "#003df5";
+  const SORT_BUTTON_STYLE =
+    "display:flex;align-items:center;gap:6px;position:relative;width:fit-content;height:32px;margin:0 16px 10px auto;padding:0 12px 0 8px;" +
+    `border:1px solid ${SORT_BLUE};border-radius:16px;background:none;color:${SORT_BLUE};font:500 14px/30px system-ui;white-space:nowrap;cursor:pointer;opacity:1`;
+  const SORT_TIP_STYLE =
+    "position:absolute;right:100%;top:50%;translate:0 -50%;margin:0 8px 0 0;padding:0 8px;border-radius:6px;background:#202124;color:#fff;" +
+    "font:500 12px/24px system-ui;white-space:nowrap;pointer-events:none";
+  const RANK_CLASS = "ebfinder-rank";
   const CARD_MIN_HEIGHT = 120;
   const important = (style) => style.replaceAll(";", " !important;") + " !important";
 
-  // A product card of a partner gets a solid ring, drawn over the card's picture; the badge goes inside it.
-  const ringCard = (card) => {
-    if (getComputedStyle(card).position === "static") card.style.setProperty("position", "relative", "important");
-    const ring = document.createElement("span");
-    ring.style.cssText = important(CARD_RING_STYLE);
-    card.append(ring);
+  // The card's outer border: the outermost element around it that is about the card's size,
+  // which leaves out the row the cards sit in.
+  const cardFrame = (card) => {
+    const fits = (el) => el !== document.body && el.offsetWidth < card.offsetWidth * 1.2 && el.offsetHeight < card.offsetHeight * 1.5;
+    let frame = card;
+    while (frame.parentElement && fits(frame.parentElement)) frame = frame.parentElement;
+    if (getComputedStyle(frame).position === "static") frame.style.setProperty("position", "relative", "important");
+    // What is added to the frame goes over all of the card, and over nothing outside it.
+    frame.style.setProperty("isolation", "isolate", "important");
+    return frame;
+  };
+  const frameRadius = (frame) => {
+    const radius = getComputedStyle(frame).borderTopLeftRadius;
+    return parseFloat(radius) ? radius : "12px";
+  };
+  const addToFrame = (frame, element, style) => {
+    element.style.cssText = important(style);
+    frame.append(element);
+  };
+
+  // A line that starts with an amount: "1 299,00 kr", "kr 1.299,00", "79,95 €". The first is the card's price;
+  // one after a "+" is shipping. "99 kr/mån" and an amount inside a title are no price.
+  const GAP = "[ \\u00a0\\u202f]?";
+  const AMOUNT = "(\\d[\\d \\u00a0\\u202f.]*(?:,\\d\\d)?)";
+  const CURRENCY = "(?:kr|€)(?![\\w/])";
+  const PRICE = new RegExp(`^(\\+${GAP})?(?:${AMOUNT}${GAP}${CURRENCY}|${CURRENCY}${GAP}${AMOUNT})`, "gm");
+  const cardPrice = (card) => {
+    const amounts = [...card.innerText.matchAll(PRICE)].map(([, plus, before, after]) => ({
+      shipping: !!plus,
+      amount: parseFloat((before || after).replace(/[^\d,]/g, "").replace(",", ".")),
+    }));
+    const price = amounts.find((a) => !a.shipping)?.amount;
+    return price && { price, total: price + (amounts.find((a) => a.shipping)?.amount || 0) };
+  };
+
+  // What the purchase gives: a set number for a new customer, a share of the price, or the rate when no price is known.
+  const purchasePointsText = (campaign, price) => {
+    const text = (points) => t("pointsShort", { count: points.toLocaleString("sv-SE") });
+    const rate = EBCampaigns.points(campaign);
+    if (campaign.kind === "fixed") return text(rate);
+    return price ? text(Math.round((price * rate) / 100)) : `${text(rate)} ${EBCampaigns.suffix(campaign, market, true)}`;
+  };
+
+  // Every product card with a price says its place by price, shipping included; the cheapest has a star.
+  // Equal prices share a place. Sorting puts the cards in that order, within the row Google laid them out in.
+  const googleCards = new Map();
+  let sortedByPrice = false;
+  const rankGoogleCards = () => {
+    for (const card of googleCards.keys()) if (!card.isConnected) googleCards.delete(card);
+    const frames = new Set();
+    const priced = [...googleCards.values()].filter((c) => c.total && !frames.has(c.frame) && frames.add(c.frame));
+    const byPrice = priced.length > 1 ? priced.sort((a, b) => a.total - b.total) : [];
+    for (const rank of document.querySelectorAll(`.${RANK_CLASS}`)) {
+      if (!byPrice.some((c) => c.frame === rank.parentElement)) rank.remove();
+    }
+    for (const { frame, total } of byPrice) {
+      const place = byPrice.findIndex((c) => c.total === total) + 1;
+      // Below zero, so what has no price ("Show more from…") comes after the cards.
+      frame.style.setProperty("order", sortedByPrice ? place - byPrice.length - 1 : "", "important");
+      const text = place === 1 ? "★ 1" : String(place);
+      let rank = frame.querySelector(`.${RANK_CLASS}`);
+      if (rank?.textContent === text) continue;
+      if (!rank) {
+        rank = document.createElement("span");
+        rank.className = RANK_CLASS;
+        rank.ariaHidden = "true";
+        frame.append(rank);
+      }
+      rank.textContent = text;
+      rank.style.cssText = important(`${place === 1 ? CHEAPEST_STYLE : RANK_STYLE};border-radius:0 ${frameRadius(frame)}`);
+    }
+    showSortButton(byPrice);
+  };
+
+  // A button above the row of product cards, on the right, that sorts them by price and puts Google's order back.
+  let sortButton;
+  const rowHost = (row) => {
+    let host = row;
+    while (host.parentElement && host.offsetWidth > document.documentElement.clientWidth) host = host.parentElement;
+    return host.closest("g-scrolling-carousel") || host;
+  };
+  // Cards slide from where they were to where the new order puts them, from no further than a screen away.
+  const slideCards = (reorder) => {
+    const frames = [...googleCards.values()].map((c) => c.frame);
+    const before = frames.map((frame) => frame.getBoundingClientRect().left);
+    reorder();
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    frames.forEach((frame, i) => {
+      const moved = Math.max(-innerWidth, Math.min(innerWidth, before[i] - frame.getBoundingClientRect().left));
+      if (moved) frame.animate([{ translate: `${moved}px 0` }, { translate: "0 0" }], { duration: 400, easing: "cubic-bezier(0.2, 0, 0, 1)" });
+    });
+  };
+  const newSortButton = () => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.style.cssText = important(SORT_BUTTON_STYLE);
+    button.innerHTML = `${EB_MARK}${t("sortButton")}<span></span>`;
+    button.firstElementChild.style.cssText = important(`${CHIP_ICON_STYLE};fill:${SORT_BLUE}`);
+    const tip = button.lastElementChild;
+    // Not !important, which an animation cannot override.
+    tip.style.cssText = `${important(SORT_TIP_STYLE)};opacity:0`;
+    button.addEventListener("click", () => {
+      slideCards(() => {
+        sortedByPrice = !sortedByPrice;
+        rankGoogleCards();
+        // Back to the start of the row, where the cheapest now is.
+        for (let el = button.nextElementSibling?.querySelector(`.${RANK_CLASS}`); el && el !== button.parentElement; el = el.parentElement) {
+          el.scrollLeft = 0;
+        }
+      });
+      // Says which order the cards are in now, then fades.
+      tip.textContent = t(sortedByPrice ? "sortByPrice" : "sortGoogleOrder");
+      tip.animate([{ opacity: 1 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: 2000, fill: "forwards" });
+    });
+    return button;
+  };
+  const showSortButton = (byPrice) => {
+    // The first row of ranked cards on the page; sorting needs it to lay its cards out in a line.
+    const row = document.querySelector(`.${RANK_CLASS}`)?.parentElement.parentElement;
+    if (!byPrice.length || getComputedStyle(row).display !== "flex") {
+      sortedByPrice = false;
+      for (const { frame } of googleCards.values()) frame.style.removeProperty("order");
+      return sortButton?.remove();
+    }
+    sortButton ||= newSortButton();
+    sortButton.ariaPressed = String(sortedByPrice);
+    const host = rowHost(row);
+    if (sortButton.nextElementSibling !== host) host.before(sortButton);
   };
 
   const addBadge = (target, campaign, card) => {
@@ -507,7 +639,6 @@
     if (!target.parentNode || isBadge(target) || isBadge(target.nextElementSibling)) return;
     const badge = document.createElement("span");
     badge.className = BADGE_CLASS;
-    badge.style.cssText = important(card ? CHIP_STYLE : BADGE_STYLE);
     badge.title = t("badgeTitle", {
       name: campaign.name,
       points: t("points", { count: EBCampaigns.pointsText(campaign) }),
@@ -516,10 +647,14 @@
     badge.role = "link";
     badge.ariaLabel = card ? badge.title : t("badgeAria");
     badge.tabIndex = 0;
-    badge.innerHTML = `<img src="${EB_ICON_URL}" alt="" draggable="false" style="${important(card ? CHIP_ICON_STYLE : BADGE_ICON_STYLE)}">`;
-    const points = EBCampaigns.pointsText(campaign);
-    // "as a new customer" does not fit a card's width.
-    if (card) badge.append(campaign.kind === "fixed" ? t("pointsShort", { count: points }) : `${points} ${EBCampaigns.suffix(campaign, market, true)}`);
+    if (card) {
+      // The bare EB mark: the tab is its tile.
+      badge.innerHTML = EB_MARK;
+      badge.firstElementChild.style.cssText = important(CHIP_ICON_STYLE);
+      badge.append(purchasePointsText(campaign, card.price));
+    } else {
+      badge.innerHTML = `<img src="${EB_ICON_URL}" alt="" draggable="false" style="${important(BADGE_ICON_STYLE)}">`;
+    }
 
     const keepFromGoogle = (e) => e.stopImmediatePropagation();
     const openPartner = async (e) => {
@@ -534,8 +669,14 @@
     for (const type of ["mousedown", "pointerdown", "touchstart"]) {
       badge.addEventListener(type, keepFromGoogle, { passive: true });
     }
-    if (card) card.append(badge);
-    else target.after(badge);
+    if (!card) {
+      badge.style.cssText = important(BADGE_STYLE);
+      target.after(badge);
+      return;
+    }
+    const radius = frameRadius(card.frame);
+    addToFrame(card.frame, document.createElement("span"), `${RING_STYLE};border-radius:${radius}`);
+    addToFrame(card.frame, badge, `${CHIP_STYLE};border-radius:${radius} 0`);
   };
 
   // Google shows a vendor as a host ('outnorth.se') or as a name ('Outnorth').
@@ -552,21 +693,23 @@
     };
     const badge = (target, vendor, card) => {
       const campaign = vendor && campaigns[positionForVendor(index, vendor)];
-      if (!campaign || !campaign.domains.length || card?.querySelector(`.${BADGE_CLASS}`)) return false;
+      if (!campaign || !campaign.domains.length || card?.frame.querySelector(`.${BADGE_CLASS}`)) return false;
       googlePartnersOnPage.add(campaign.partnerId);
-      if (card) ringCard(card);
       addBadge(target, campaign, card);
       return true;
     };
     for (const el of undecorated("[data-dtld]")) {
       const label = el.querySelector(GOOGLE_VENDOR_LABEL);
-      const badged = badge(label || el, el.dataset.dtld, el.offsetHeight >= CARD_MIN_HEIGHT && el);
+      const card = el.offsetHeight >= CARD_MIN_HEIGHT ? { frame: cardFrame(el), ...cardPrice(el) } : null;
+      if (card) googleCards.set(el, card);
+      const badged = badge(label || el, el.dataset.dtld, card);
       // A host that is no partner leaves the label to the pass below, which tries the shop's name.
       if (badged) label?.setAttribute(DECORATED_ATTR, "");
     }
     for (const el of undecorated(GOOGLE_VENDOR_LABEL)) {
       badge(el, el.ariaLabel.replace(/^\S+\s+/, ""));
     }
+    rankGoogleCards();
   };
 
   const coachGoogleSearch = async () => {
