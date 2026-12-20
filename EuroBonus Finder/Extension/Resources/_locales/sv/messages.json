@@ -43,9 +43,13 @@
     "message": "Aktivera",
     "description": "EB pill: shop via SAS."
   },
+  "pillWorking": {
+    "message": "Aktiverar…",
+    "description": "EB pill: shown with a spinner while the activation runs."
+  },
   "pillActivated": {
     "message": "Aktiverad",
-    "description": "EB pill: points are being tracked for this Partner."
+    "description": "EB pill: shown with a checkmark for a moment after an activation, before the pill fades out."
   },
   "pillLoginRequired": {
     "message": "Logga in",

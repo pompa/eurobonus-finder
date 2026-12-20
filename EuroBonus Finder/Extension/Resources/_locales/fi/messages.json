@@ -43,9 +43,13 @@
     "message": "Aktivoi",
     "description": "EB pill: shop via SAS."
   },
+  "pillWorking": {
+    "message": "Aktivoidaan…",
+    "description": "EB pill: shown with a spinner while the activation runs."
+  },
   "pillActivated": {
     "message": "Aktivoitu",
-    "description": "EB pill: points are being tracked for this Partner."
+    "description": "EB pill: shown with a checkmark for a moment after an activation, before the pill fades out."
   },
   "pillLoginRequired": {
     "message": "Kirjaudu",

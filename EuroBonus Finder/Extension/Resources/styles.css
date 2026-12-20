@@ -5,6 +5,15 @@
 :host {
   color-scheme: light dark;
   --primary: light-dark(#003df5, #295eff);
+  /* Tailwind's red, blue, emerald and amber: 500, with 700 (light) or 400 (dark) as foreground. */
+  --destructive: light-dark(#ef4444, color-mix(in srgb, #ef4444 90%, #fff));
+  --destructive-foreground: light-dark(#b91c1c, #f87171);
+  --info: #3b82f6;
+  --info-foreground: light-dark(#1d4ed8, #60a5fa);
+  --success: #10b981;
+  --success-foreground: light-dark(#047857, #34d399);
+  --warning: #f59e0b;
+  --warning-foreground: light-dark(#b45309, #fbbf24);
 }
 [hidden] {
   display: none !important;
@@ -89,13 +98,74 @@
     transform: translateY(100%);
   }
 }
-/* The ring: green while points are tracked, yellow when the user has something to do. */
+/* While points are tracked there is nothing to do: the pill is hidden. */
 .eb-pill[data-state="activated"] {
-  outline: 2px solid #34c759;
+  display: none;
 }
+/* Right after an activation it confirms with a checkmark, then slides down and fades out. */
+.eb-pill[data-state="activated"].is-confirming {
+  display: flex;
+  pointer-events: none;
+  animation: eb-confirm 2.6s ease forwards;
+}
+.eb-pill.is-confirming svg {
+  display: none;
+}
+.eb-pill.is-confirming::before {
+  content: "";
+  box-sizing: border-box;
+  width: 8px;
+  height: 14px;
+  margin: 0 7px 3px;
+  border: solid #fff;
+  border-width: 0 2.5px 2.5px 0;
+  rotate: 45deg;
+  animation: eb-check 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4) backwards;
+}
+@keyframes eb-confirm {
+  0%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(100%);
+    visibility: hidden;
+  }
+}
+@keyframes eb-check {
+  from {
+    scale: 0;
+  }
+}
+/* A glowing ring when the user has something to do. The glow is weaker in light mode, so it is denser there. */
 .eb-pill[data-state="cookiesNeeded"],
 .eb-pill[data-state="loginRequired"] {
-  outline: 2px solid #ffcc00;
+  box-shadow:
+    0 0 0 2px var(--warning),
+    0 0 14px 4px
+      light-dark(color-mix(in srgb, var(--warning) 90%, transparent), color-mix(in srgb, var(--warning) 65%, transparent)),
+    0 4px 16px rgb(0 0 0 / 0.2);
+}
+/* While an activation runs, a spinner takes the place of the EB mark. */
+.eb-pill[data-state="working"] svg {
+  display: none;
+}
+.eb-pill[data-state="working"]::before {
+  content: "";
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  margin: 0 2px;
+  border: 2px solid rgb(255 255 255 / 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: eb-spin 0.8s linear infinite;
+}
+@keyframes eb-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 .eb-pill svg {
   width: 22px;
@@ -237,5 +307,11 @@
   .coach-overlay,
   .coach-card {
     transition: none;
+  }
+  .eb-pill[data-state="working"]::before {
+    animation-duration: 2.4s;
+  }
+  .eb-pill.is-confirming::before {
+    animation: none;
   }
 }
