@@ -4,7 +4,8 @@ import { isLocale, loadMessages, sourceLocale, type Locale } from '../src/i18n';
 
 declare module 'void' {
   interface CloudContextVariables {
-    shared: { locale: Locale; messages: Messages };
+    /** `page` is the path without the Locale: `/privacy/`. */
+    shared: { locale: Locale; messages: Messages; page: string };
   }
 }
 
@@ -14,10 +15,10 @@ declare module 'void' {
 export default defineMiddleware(async (c, next) => {
   if (!c.isPageRequest()) return next();
 
-  const segment = c.req.path.split('/')[1] ?? '';
+  const [, segment = '', ...rest] = c.req.path.split('/');
   const locale = isLocale(segment) ? segment : sourceLocale;
 
-  c.set('shared', { locale, messages: await loadMessages(locale) });
+  c.set('shared', { locale, messages: await loadMessages(locale), page: `/${rest.join('/')}` });
   c.set('headDefaults', { ...c.get('headDefaults'), htmlAttrs: { lang: locale } });
 
   // An unknown first segment is not found. The not-found page shows in English.

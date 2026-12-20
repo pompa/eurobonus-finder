@@ -9,7 +9,37 @@ export default defineConfig({
     // English URLs have no Locale prefix. One entry per page.
     rewrites: {
       '/': '/en/',
+      '/privacy/': '/en/privacy/',
+      '/test-extension/': '/en/test-extension/',
+      '/disclaimer/': '/en/disclaimer/',
+      '/partners/': '/en/partners/',
     },
+  },
+  head: {
+    title: 'EuroBonus Finder',
+    titleTemplate: '%s | EuroBonus Finder',
+    meta: [
+      { charset: 'utf-8' },
+      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+      { property: 'og:type', content: 'website' },
+      { property: 'og:site_name', content: 'EuroBonus Finder' },
+      { property: 'og:image', content: '/icon-256.png' },
+      { name: 'twitter:card', content: 'summary' },
+    ],
+    link: [
+      { rel: 'icon', href: '/icon-64.png', type: 'image/png' },
+      { rel: 'apple-touch-icon', href: '/icon-256.png' },
+    ],
+    // OpenPanel: page views and referrers, no cookies. Only on the public site.
+    script: [
+      {
+        innerHTML: `if (location.hostname === 'eurobonus.pompa.se') {
+  window.op = window.op || function () { (window.op.q = window.op.q || []).push(arguments); };
+  window.op('init', { clientId: 'd70ed8e7-942f-45b7-8a03-c1ff8219e212', trackScreenViews: true, trackOutgoingLinks: true, trackAttributes: true });
+  document.head.appendChild(Object.assign(document.createElement('script'), { src: 'https://openpanel.dev/op1.js', defer: true }));
+}`,
+      },
+    ],
   },
   worker: {
     compatibility_date: '2026-03-24',

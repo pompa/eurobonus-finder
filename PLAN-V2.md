@@ -52,7 +52,7 @@ gained.
 - Root `pnpm-workspace.yaml`: `packages: [apps/*, packages/*]`, plus the
   `catalog`, `overrides` and `allowBuilds` blocks.
 - Root `vite.config.ts`: `defaultPackage: './apps/web'`, and lint and format
-  ignore patterns for `EuroBonus Finder/**`, `docs/**`, `fastlane/**`.
+  ignore patterns for `EuroBonus Finder/**`, `fastlane/**`.
 - Root `.gitignore` gets `node_modules/`, `dist/`, `.wrangler/`, `.dev.vars`.
 - Create the app with `vp create void` in `apps/` (mentioned in the Void docs,
   not documented). Fallback from the quickstart: `vp add -D void`, then
@@ -422,7 +422,9 @@ Lingui, set up by following <https://lingui.dev/setup.md>:
 | Partners (new) | `/partners/` | `/sv/partners/`, … |
 
 The Test page keeps its contract with the extension: host
-`eurobonus.pompa.se`, `main .hero`, `<html lang>`, and `test-extension.js`.
+`eurobonus.pompa.se` and `<html data-ebfinder-access>`. The status box is the
+React component `src/ExtensionStatus.tsx`; it replaces `test-extension.js`, which
+changed the page before React hydrated it.
 
 Privacy text: only the paragraph that says "static file, no application
 server, no database" changes. The App Store label stays "Data Not Collected".
@@ -473,7 +475,7 @@ to 7 days. Turn them off (`observability.logs.invocation_logs = false`).
 2. Start the workflow once; compare counts with today's feed (727 Partners).
 3. Move `eurobonus.pompa.se`: remove it from GitHub Pages, confirm the
    `github.io` DNS record is gone, `void domain add eurobonus.pompa.se`.
-4. Done on this branch: `.github/workflows/pages.yml`, `scripts/build-site.mjs`, the page sources and `docs/template.html` are deleted. `docs/` keeps the icons and the Test page script until phase 4 moves them.
+4. Done on this branch: `.github/workflows/pages.yml`, `scripts/build-site.mjs`, the page sources and `docs/` are deleted. The icons are in `apps/web/public/`.
 5. Keep the deployed `eb-feed` worker until no released build reads it. Tag `main` before this branch replaces it.
 
 ## 14. Order of work
