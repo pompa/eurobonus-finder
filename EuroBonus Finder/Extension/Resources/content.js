@@ -310,12 +310,13 @@
     pill.className = "eb-pill";
     pill.popover = "manual";
     pill.href = campaign.url;
-    pill.innerHTML = `${EB_MARK}<span></span>`;
+    pill.innerHTML = `${EB_MARK}<span>${t("activate")}</span>`;
     pill.addEventListener("click", (e) => {
       e.preventDefault();
       activate(campaign);
     });
-    await renderPillState(pill, campaign);
+    // Not awaited: the pill shows at once and its state follows.
+    renderPillState(pill, campaign);
     watchPillState(pill, campaign);
 
     const smallViewport = document.createElement("div");

@@ -52,7 +52,7 @@
     "description": "EB pill: a SAS Online Shopping login is needed before activating."
   },
   "pillCookiesNeeded": {
-    "message": "Godkänn cookies",
+    "message": "Acceptera cookies",
     "description": "EB pill: activated, but the Partner's site has not stored the affiliate cookie."
   },
   "close": {
