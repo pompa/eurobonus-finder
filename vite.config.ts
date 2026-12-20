@@ -1,0 +1,21 @@
+import { defineConfig } from 'vite-plus';
+
+const ignorePatterns = [
+  'EuroBonus Finder/**',
+  'fastlane/**',
+  '**/.void/**',
+  '**/dist/**',
+  // The release scripts and the root documents keep their own style.
+  'scripts/**',
+  '/*.md',
+];
+
+export default defineConfig({
+  defaultPackage: './apps/web',
+  lint: {
+    ignorePatterns,
+    options: { typeAware: true, typeCheck: true },
+  },
+  // Single quotes, as in the Void guides.
+  fmt: { ignorePatterns, singleQuote: true },
+});

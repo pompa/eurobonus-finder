@@ -74,3 +74,13 @@ fastlane/test_output/
 *.log
 _site/
 fastlane/.env
+
+# Web (pnpm workspace: apps/*, packages/*)
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+.void/
+
+# JS workspace packages (the Swift "Packages/" rule above also matches on macOS)
+!/packages/

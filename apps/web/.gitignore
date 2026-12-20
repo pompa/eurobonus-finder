@@ -1,0 +1,13 @@
+node_modules
+dist
+.void
+.wrangler
+.cloudflare
+.void-wrangler.jsonc
+.env
+.env.*
+*.tsbuildinfo
+.DS_Store
+
+# Lingui: `lingui compile` output. The Vite plugin compiles the .po files on import.
+src/locales/*/messages.js
