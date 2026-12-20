@@ -49,7 +49,7 @@
   },
   "pillActivated": {
     "message": "Activated",
-    "description": "EB pill: points are being tracked for this Partner."
+    "description": "EB pill: shown with a checkmark for a moment after an activation, before the pill fades out."
   },
   "pillLoginRequired": {
     "message": "Log in",

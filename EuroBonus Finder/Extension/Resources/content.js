@@ -268,7 +268,7 @@
   // This page's address with the landing's tracking parameters, when the click lands on this site.
   const landingOnThisPage = (landing) => {
     const url = URL.parse(landing || "");
-    if (url?.hostname.replace(/^www\./, "") !== location.hostname.replace(/^www\./, "")) return null;
+    if (!url?.search || url.hostname.replace(/^www\./, "") !== location.hostname.replace(/^www\./, "")) return null;
     const here = new URL(location.href);
     for (const [name, value] of url.searchParams) here.searchParams.set(name, value);
     return here.href;
@@ -288,10 +288,14 @@
     location.href = landingOnThisPage(click?.landing) || click?.link || campaign.url;
   };
 
-  // The pill's label and ring say what the user has to do for points to be tracked.
+  // The pill's label and ring say what the user has to do for points to be tracked. Once they are, it is
+  // hidden; when that happens in front of the user, it confirms with a checkmark and fades out.
   const showPillState = (pill, campaign, state) => {
     const labels = { activated: "pillActivated", cookiesNeeded: "pillCookiesNeeded", loginRequired: "pillLoginRequired", working: "pillWorking" };
     const label = t(labels[state] || "activate");
+    const before = pill.dataset.state;
+    const justActivated = state === "activated" && (before ? before !== "activated" : isAffiliateLanding());
+    if (justActivated || state !== "activated") pill.classList.toggle("is-confirming", justActivated);
     pill.dataset.state = state;
     pill.querySelector("span").textContent = label;
     pill.setAttribute("aria-label", `${label}: ${campaign.name}. ${earnText(campaign)}`);
@@ -315,6 +319,12 @@
     });
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) render();
+    });
+    // Back to this page after an activation that left it: the spinner is over.
+    addEventListener("pageshow", (event) => {
+      if (!event.persisted) return;
+      delete pill.dataset.state;
+      render();
     });
   };
 

@@ -5,6 +5,15 @@
 :host {
   color-scheme: light dark;
   --primary: light-dark(#003df5, #295eff);
+  /* Tailwind's red, blue, emerald and amber: 500, with 700 (light) or 400 (dark) as foreground. */
+  --destructive: light-dark(#ef4444, color-mix(in srgb, #ef4444 90%, #fff));
+  --destructive-foreground: light-dark(#b91c1c, #f87171);
+  --info: #3b82f6;
+  --info-foreground: light-dark(#1d4ed8, #60a5fa);
+  --success: #10b981;
+  --success-foreground: light-dark(#047857, #34d399);
+  --warning: #f59e0b;
+  --warning-foreground: light-dark(#b45309, #fbbf24);
 }
 [hidden] {
   display: none !important;
@@ -89,49 +98,53 @@
     transform: translateY(100%);
   }
 }
-/* While points are tracked the pill steps aside: the EB mark and a checkmark, in the corner. */
+/* While points are tracked there is nothing to do: the pill is hidden. */
 .eb-pill[data-state="activated"] {
-  margin-right: 12px;
-  padding: 0 10px;
-}
-.eb-pill[data-state="activated"] span {
   display: none;
 }
-.eb-pill[data-state="activated"]::after {
+/* Right after an activation it confirms with a checkmark, then fades out. */
+.eb-pill[data-state="activated"].is-confirming {
+  display: flex;
+  pointer-events: none;
+  animation: eb-confirm 2.6s ease forwards;
+}
+.eb-pill.is-confirming svg {
+  display: none;
+}
+.eb-pill.is-confirming::before {
   content: "";
   box-sizing: border-box;
-  width: 7px;
-  height: 13px;
-  margin: 0 3px 3px 0;
+  width: 8px;
+  height: 14px;
+  margin: 0 7px 3px;
   border: solid #fff;
   border-width: 0 2.5px 2.5px 0;
-  transform: rotate(45deg);
+  rotate: 45deg;
+  animation: eb-check 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4) backwards;
 }
-/* A yellow ring when the user has something to do. */
-.eb-pill[data-state="cookiesNeeded"],
-.eb-pill[data-state="loginRequired"] {
-  --ring: #ffd60a;
+@keyframes eb-confirm {
+  0%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
 }
+@keyframes eb-check {
+  from {
+    scale: 0;
+  }
+}
+/* A glowing ring when the user has something to do. The glow is weaker in light mode, so it is denser there. */
 .eb-pill[data-state="cookiesNeeded"],
 .eb-pill[data-state="loginRequired"] {
   box-shadow:
-    0 0 0 2px var(--ring),
-    0 0 10px 3px color-mix(in srgb, var(--ring) 65%, transparent),
+    0 0 0 2px var(--warning),
+    0 0 14px 4px
+      light-dark(color-mix(in srgb, var(--warning) 90%, transparent), color-mix(in srgb, var(--warning) 65%, transparent)),
     0 4px 16px rgb(0 0 0 / 0.2);
-}
-/* A glow is weaker on a light page: it gets a deeper colour and a wider, denser halo. */
-@media (prefers-color-scheme: light) {
-  .eb-pill[data-state="cookiesNeeded"],
-  .eb-pill[data-state="loginRequired"] {
-    --ring: #ffb300;
-  }
-  .eb-pill[data-state="cookiesNeeded"],
-  .eb-pill[data-state="loginRequired"] {
-    box-shadow:
-      0 0 0 2px var(--ring),
-      0 0 14px 5px color-mix(in srgb, var(--ring) 85%, transparent),
-      0 4px 16px rgb(0 0 0 / 0.2);
-  }
 }
 /* While an activation runs, a spinner takes the place of the EB mark. */
 .eb-pill[data-state="working"] svg {
@@ -293,5 +306,11 @@
   .coach-overlay,
   .coach-card {
     transition: none;
+  }
+  .eb-pill[data-state="working"]::before {
+    animation-duration: 2.4s;
+  }
+  .eb-pill.is-confirming::before {
+    animation: none;
   }
 }
