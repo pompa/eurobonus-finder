@@ -378,7 +378,7 @@
     pill.querySelector("span").textContent = label;
     pill.setAttribute("aria-label", `${label}: ${campaign.name}. ${earnText(campaign)}`);
     // The banner comes down once on its own, so the blue line it leaves behind is known as ours.
-    if (justActivated) peekBanner(pill.nextElementSibling);
+    if (justActivated && pill.isConnected) peekBanner(pill.nextElementSibling);
   };
 
   const renderPillState = async (pill, campaign) => {
@@ -456,9 +456,23 @@
     const peek = () => banner.checkVisibility() && !banner.classList.contains("is-peeking") && peekBanner(banner);
     banner.addEventListener("click", peek);
     // Pulling down on a page that is at its top pulls the banner down with it.
+    // Nothing under the finger may have scrolled either: a menu or a page that scrolls in a box of its own.
+    const atTop = (el) => !el || (el.scrollTop <= 0 && atTop(el.parentElement));
     let pullFrom = null;
-    addEventListener("touchstart", (e) => (pullFrom = scrollY <= 0 ? e.touches[0].clientY : null), { passive: true });
-    addEventListener("touchmove", (e) => pullFrom !== null && e.touches[0].clientY - pullFrom > 60 && peek(), { passive: true });
+    addEventListener(
+      "touchstart",
+      (e) => (pullFrom = e.touches.length === 1 && scrollY <= 0 && atTop(e.target) ? e.touches[0].clientY : null),
+      { passive: true },
+    );
+    addEventListener(
+      "touchmove",
+      (e) => {
+        if (pullFrom === null || e.touches[0].clientY - pullFrom <= 60) return;
+        pullFrom = null;
+        peek();
+      },
+      { passive: true },
+    );
     return banner;
   };
 
