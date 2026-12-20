@@ -169,10 +169,14 @@ globalThis.EBCampaigns = (() => {
   // The Partner whose pill sent the user to log in. Good for as long as its pending return.
   const storePendingLogin = (partnerId) => write({ pendingLogin: partnerId });
 
+  const clearPendingLogin = () => remove("pendingLogin");
+
+  // The Partner and the page to go back to, or nothing when no login is pending.
   const takePendingLogin = async () => {
     const partnerId = await read("pendingLogin");
-    await remove("pendingLogin");
-    return partnerId && (await getPendingReturn(partnerId)) ? partnerId : null;
+    await clearPendingLogin();
+    const pending = partnerId && (await getPendingReturn(partnerId));
+    return pending ? { partnerId, originalUrl: pending.originalUrl } : null;
   };
 
   // When the user last activated a Partner, by Partner id. Activations that no longer hold are dropped.
@@ -210,6 +214,7 @@ globalThis.EBCampaigns = (() => {
     clearPendingReturn,
     getPendingReturn,
     storePendingLogin,
+    clearPendingLogin,
     takePendingLogin,
     recordActivation,
     readActivationState,

@@ -44,20 +44,20 @@
 
   sendToBackground({ type: "report-permissions", origin: location.origin, force: openedBySetup });
   if (location.hostname === config.sasShoppingHost) {
-    // After a login the pill asked for: activate the Partner through its affiliate link,
-    // which leads back to the page the user was on.
+    // After a login the pill asked for: activate the Partner through its affiliate link, which leads
+    // back to the page the user was on. Without a click the user goes back there all the same.
     let activating = false;
     const activateAfterLogin = async () => {
-      if (activating) return;
+      if (activating || document.hidden) return;
       activating = true;
-      const partnerId = await EBCampaigns.takePendingLogin();
-      const click = partnerId && (await sendToBackground({ type: "create-click", shopId: partnerId }));
-      if (click?.link) location.replace(click.link);
+      const pending = await EBCampaigns.takePendingLogin();
+      const click = pending && (await sendToBackground({ type: "create-click", shopId: pending.partnerId }));
+      if (pending) location.replace(click?.link || pending.originalUrl);
       activating = false;
     };
     const sendShoppingToken = async () => {
       await sendToBackground({ type: "keep-shopping-token", token: shoppingToken() });
-      if (shoppingToken()) activateAfterLogin();
+      if ((await sendToBackground({ type: "shopping-login" })) > Date.now()) activateAfterLogin();
     };
     sendShoppingToken();
     // A login or logout that does not reload the page.
@@ -609,6 +609,8 @@
   const stored = await EBCampaigns.load(market);
   const campaign = stored && stored.campaigns[matchUrl(stored.index, location.href)];
   if (!campaign || (await returnToOriginalPage(campaign.partnerId))) return;
+  // Back on a Partner's site without having logged in: the login is no longer pending.
+  EBCampaigns.clearPendingLogin();
 
   await pageLoadedAndVisible();
   const tutorial = await getTutorial();
