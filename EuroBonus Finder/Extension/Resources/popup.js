@@ -21,7 +21,7 @@
       .map(
         (campaign) => `
           <li>
-            <a href="${campaign.url}" target="_blank" rel="noopener noreferrer">
+            <a href="${escapeHtml(campaign.url)}" target="_blank" rel="noopener noreferrer">
               <span>${escapeHtml(campaign.name)}<small>${t("pointsShort", { count: EBCampaigns.pointsText(campaign) })} ${EBCampaigns.suffix(campaign, market, true)}</small></span>
               <span aria-hidden="true">›</span>
             </a>

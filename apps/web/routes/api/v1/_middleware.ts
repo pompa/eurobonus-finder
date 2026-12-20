@@ -24,7 +24,13 @@ const logAndCache = defineMiddleware(async (c, next) => {
 export default every(
   // A script on another origin may read the ETag: the extension uses it as the list's version.
   cors({ origin: '*', allowMethods: ['GET'], exposeHeaders: ['ETag'] }),
-  // A 304 keeps the CORS header, or a browser blocks it.
-  etag({ retainedHeaders: [...RETAINED_304_HEADERS, 'access-control-allow-origin'] }),
+  // A 304 keeps the CORS headers, or a browser blocks it.
+  etag({
+    retainedHeaders: [
+      ...RETAINED_304_HEADERS,
+      'access-control-allow-origin',
+      'access-control-expose-headers',
+    ],
+  }),
   logAndCache,
 );

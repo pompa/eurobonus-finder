@@ -2,7 +2,7 @@
 // user's Market from API v1 and stores it under two keys:
 //   matchIndex.{market}  the Match index; read on every page
 //   campaigns.{market}   the Campaigns; read only on a match, on Google and in the popup
-// `retry.{market}` holds the pause after the server answers 429 or 5xx.
+// `retry.{market}` holds the pause after the server answers without a usable list.
 // `buildIndex` comes from match.js (packages/utils/match.js), loaded before this file.
 globalThis.EBCampaigns = (() => {
   const api = globalThis.browser || globalThis.chrome;
@@ -83,38 +83,39 @@ globalThis.EBCampaigns = (() => {
         credentials: "omit",
         signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
       });
-      if (response.status === 429 || response.status >= 500) {
-        // The server asks for less: wait 15 minutes, then twice as long each time, up to 6 hours.
+      const body = response.ok ? await response.json().catch(() => null) : null;
+      // Activate opens `url`, so only links to SAS Online Shopping are kept.
+      const campaigns = (Array.isArray(body?.campaigns) ? body.campaigns : []).filter(
+        (campaign) => typeof campaign?.url === "string" && campaign.url.startsWith(SAS_URL),
+      );
+      if (!campaigns.length) {
+        // The server answered without a usable list: wait 15 minutes, then twice as long each time, up to 6 hours.
         const wait = Math.min(FIRST_RETRY_MS * 2 ** retry.failures, LONGEST_RETRY_MS);
         await write({ [retryKey(market)]: { failures: retry.failures + 1, notBefore: Date.now() + wait } });
         return false;
       }
-      if (!response.ok) return false;
-      const { campaigns } = await response.json();
-      // Activate opens `url`, so only links to SAS Online Shopping are kept.
-      const usable = Array.isArray(campaigns) ? campaigns.filter((campaign) => campaign.url.startsWith(SAS_URL)) : [];
-      if (!usable.length) return false;
-      const stored = await read(matchIndexKey(market));
       const version = response.headers.get("ETag") || String(Date.now());
-      if (stored && stored.version === version) {
-        await write({ [matchIndexKey(market)]: { ...stored, checkedAt: Date.now() } });
+      const index = await read(matchIndexKey(market));
+      const stored = await read(campaignsKey(market));
+      if (index && stored && index.version === version && stored.version === version) {
+        await write({ [matchIndexKey(market)]: { ...index, checkedAt: Date.now() } });
       } else {
         await api.storage.local.set({
-          [matchIndexKey(market)]: { ...buildIndex(usable), version, checkedAt: Date.now() },
-          [campaignsKey(market)]: { campaigns: usable, version },
+          [matchIndexKey(market)]: { ...buildIndex(campaigns), version, checkedAt: Date.now() },
+          [campaignsKey(market)]: { campaigns, version },
         });
       }
       await remove(retryKey(market));
       return true;
     } catch (e) {
-      // Offline, a timeout or a full disk. The next page asks again.
+      // Offline, a timeout or a full disk: no pause. The next page asks again.
       return false;
     }
   };
 
   const t = (key, vars = {}) =>
     Object.entries(vars).reduce(
-      (message, [name, value]) => message.replaceAll(`{${name}}`, value),
+      (message, [name, value]) => message.replaceAll(`{${name}}`, () => value),
       api.i18n.getMessage(key) || key,
     );
 
@@ -149,6 +150,8 @@ globalThis.EBCampaigns = (() => {
 
   return {
     appURL: (path) => APP_URL + path,
+    MARKETS,
+    FETCH_TIMEOUT_MS,
     getMarket,
     refreshMarketFromApp,
     loadIndex,

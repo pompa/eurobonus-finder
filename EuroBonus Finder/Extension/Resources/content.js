@@ -50,7 +50,10 @@
   let index = await EBCampaigns.loadIndex(market);
   if (!index) {
     // Nothing is stored yet (first run, or after a reset): wait for the list once.
-    await sendToBackground({ type: "refresh-campaigns", market });
+    await Promise.race([
+      sendToBackground({ type: "refresh-campaigns", market }),
+      delay(EBCampaigns.FETCH_TIMEOUT_MS + 1000),
+    ]);
     index = await EBCampaigns.loadIndex(market);
   }
   if (!index) return;
