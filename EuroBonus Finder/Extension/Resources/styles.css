@@ -89,13 +89,69 @@
     transform: translateY(100%);
   }
 }
-/* The ring: green while points are tracked, yellow when the user has something to do. */
+/* While points are tracked the pill steps aside: the EB mark and a checkmark, in the corner. */
 .eb-pill[data-state="activated"] {
-  outline: 2px solid #34c759;
+  margin-right: 12px;
+  padding: 0 10px;
+}
+.eb-pill[data-state="activated"] span {
+  display: none;
+}
+.eb-pill[data-state="activated"]::after {
+  content: "";
+  box-sizing: border-box;
+  width: 7px;
+  height: 13px;
+  margin: 0 3px 3px 0;
+  border: solid #fff;
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg);
+}
+/* A yellow ring when the user has something to do. */
+.eb-pill[data-state="cookiesNeeded"],
+.eb-pill[data-state="loginRequired"] {
+  --ring: #ffd60a;
 }
 .eb-pill[data-state="cookiesNeeded"],
 .eb-pill[data-state="loginRequired"] {
-  outline: 2px solid #ffcc00;
+  box-shadow:
+    0 0 0 2px var(--ring),
+    0 0 10px 3px color-mix(in srgb, var(--ring) 65%, transparent),
+    0 4px 16px rgb(0 0 0 / 0.2);
+}
+/* A glow is weaker on a light page: it gets a deeper colour and a wider, denser halo. */
+@media (prefers-color-scheme: light) {
+  .eb-pill[data-state="cookiesNeeded"],
+  .eb-pill[data-state="loginRequired"] {
+    --ring: #ffb300;
+  }
+  .eb-pill[data-state="cookiesNeeded"],
+  .eb-pill[data-state="loginRequired"] {
+    box-shadow:
+      0 0 0 2px var(--ring),
+      0 0 14px 5px color-mix(in srgb, var(--ring) 85%, transparent),
+      0 4px 16px rgb(0 0 0 / 0.2);
+  }
+}
+/* While an activation runs, a spinner takes the place of the EB mark. */
+.eb-pill[data-state="working"] svg {
+  display: none;
+}
+.eb-pill[data-state="working"]::before {
+  content: "";
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  margin: 0 2px;
+  border: 2px solid rgb(255 255 255 / 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: eb-spin 0.8s linear infinite;
+}
+@keyframes eb-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 .eb-pill svg {
   width: 22px;

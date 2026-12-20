@@ -265,22 +265,42 @@
     return showCoachmark({ getRect, ctaLabel: t("coachGotIt"), onCta: hint, onClose: hint, ...coachmark });
   };
 
-  const activate = async (campaign) => {
+  // This page's address with the landing's tracking parameters, when the click lands on this site.
+  const landingOnThisPage = (landing) => {
+    const url = URL.parse(landing || "");
+    if (url?.hostname.replace(/^www\./, "") !== location.hostname.replace(/^www\./, "")) return null;
+    const here = new URL(location.href);
+    for (const [name, value] of url.searchParams) here.searchParams.set(name, value);
+    return here.href;
+  };
+
+  // Activates in place when the click lands on this site, through the affiliate link when it lands
+  // elsewhere, and through SAS Online Shopping when there is no click (no login, or it was refused).
+  const activate = async (pill, campaign) => {
+    if (pill.dataset.state === "working") return;
     removeHint();
-    await Promise.all([
+    showPillState(pill, campaign, "working");
+    const [click] = await Promise.all([
+      sendToBackground({ type: "create-click", shopId: campaign.partnerId }),
       EBCampaigns.storePendingReturn(campaign.partnerId, location.href),
       stampTutorial("activateTapped"),
     ]);
-    location.href = campaign.url;
+    location.href = landingOnThisPage(click?.landing) || click?.link || campaign.url;
   };
 
   // The pill's label and ring say what the user has to do for points to be tracked.
-  const renderPillState = async (pill, campaign) => {
-    const state = await EBCampaigns.readActivationState(campaign, affiliateCookieNames().length > 0);
-    const label = t({ activated: "pillActivated", cookiesNeeded: "pillCookiesNeeded", loginRequired: "pillLoginRequired" }[state] || "activate");
+  const showPillState = (pill, campaign, state) => {
+    const labels = { activated: "pillActivated", cookiesNeeded: "pillCookiesNeeded", loginRequired: "pillLoginRequired", working: "pillWorking" };
+    const label = t(labels[state] || "activate");
     pill.dataset.state = state;
     pill.querySelector("span").textContent = label;
     pill.setAttribute("aria-label", `${label}: ${campaign.name}. ${earnText(campaign)}`);
+  };
+
+  const renderPillState = async (pill, campaign) => {
+    const state = await EBCampaigns.readActivationState(campaign, affiliateCookieNames().length > 0);
+    // An activation in progress keeps its spinner until the page reloads.
+    if (pill.dataset.state !== "working") showPillState(pill, campaign, state);
   };
 
   // The state changes when an affiliate cookie comes or goes, when an activation is recorded,
@@ -313,7 +333,7 @@
     pill.innerHTML = `${EB_MARK}<span>${t("activate")}</span>`;
     pill.addEventListener("click", (e) => {
       e.preventDefault();
-      activate(campaign);
+      activate(pill, campaign);
     });
     // Not awaited: the pill shows at once and its state follows.
     renderPillState(pill, campaign);

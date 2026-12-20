@@ -43,6 +43,10 @@
     "message": "Aktivera",
     "description": "EB pill: shop via SAS."
   },
+  "pillWorking": {
+    "message": "Aktiverar…",
+    "description": "EB pill: shown with a spinner while the activation runs."
+  },
   "pillActivated": {
     "message": "Aktiverad",
     "description": "EB pill: points are being tracked for this Partner."
