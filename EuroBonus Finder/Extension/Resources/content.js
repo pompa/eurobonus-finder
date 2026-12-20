@@ -274,6 +274,30 @@
     location.href = campaign.url;
   };
 
+  // The pill's label and ring say what the user has to do for points to be tracked.
+  const renderPillState = async (pill, campaign) => {
+    const state = await EBCampaigns.readActivationState(campaign, affiliateCookieNames().length > 0);
+    const label = t({ activated: "pillActivated", cookiesNeeded: "pillCookiesNeeded", loginRequired: "pillLoginRequired" }[state] || "activate");
+    pill.dataset.state = state;
+    pill.querySelector("span").textContent = label;
+    pill.setAttribute("aria-label", `${label}: ${campaign.name}. ${earnText(campaign)}`);
+  };
+
+  // The state changes when an affiliate cookie comes or goes, when an activation is recorded,
+  // and when the user comes back to the tab, perhaps after logging in on another.
+  const watchPillState = (pill, campaign) => {
+    const render = () => renderPillState(pill, campaign);
+    globalThis.cookieStore?.addEventListener("change", (event) => {
+      if ([...event.changed, ...event.deleted].some((cookie) => config.affiliateCookie.test(cookie.name))) render();
+    });
+    api.storage.onChanged.addListener((changes) => {
+      if (changes.activations) render();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) render();
+    });
+  };
+
   const showPill = async (campaign) => {
     if (document.getElementById(PILL_ROOT_ID)) return null;
     const { root, shadow, styled } = createShadowSurface(PILL_ROOT_ID);
@@ -286,12 +310,14 @@
     pill.className = "eb-pill";
     pill.popover = "manual";
     pill.href = campaign.url;
-    pill.setAttribute("aria-label", `${t("activate")}: ${campaign.name}. ${earnText(campaign)}`);
     pill.innerHTML = `${EB_MARK}<span>${t("activate")}</span>`;
     pill.addEventListener("click", (e) => {
       e.preventDefault();
       activate(campaign);
     });
+    // Not awaited: the pill shows at once and its state follows.
+    renderPillState(pill, campaign);
+    watchPillState(pill, campaign);
 
     const smallViewport = document.createElement("div");
     smallViewport.className = "small-viewport-probe";
