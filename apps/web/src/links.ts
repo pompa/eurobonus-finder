@@ -1,3 +1,5 @@
+import type { Language } from './i18n';
+
 /** Addresses outside this website, in one place. */
 export const appStoreUrl = 'https://link.pompa.se/eb-finder';
 export const testFlightUrl = 'https://link.pompa.se/eb-testflight';
@@ -10,7 +12,10 @@ export const supportEmail = 'support@pompa.se';
 export const supportMailto = 'mailto:support+ebfinder@pompa.se';
 
 // Apple's "Get extensions to customize Safari on iPhone" exists in these languages.
-export const appleExtensionsGuide = {
+export const appleExtensionsGuide: Record<Language, string> = {
   en: 'https://support.apple.com/en-us/102343',
   sv: 'https://support.apple.com/sv-se/102343',
+  nb: 'https://support.apple.com/no-no/102343',
+  da: 'https://support.apple.com/da-dk/102343',
+  fi: 'https://support.apple.com/fi-fi/102343',
 };

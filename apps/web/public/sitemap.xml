@@ -2,18 +2,42 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://eurobonus.pompa.se/</loc></url>
   <url><loc>https://eurobonus.pompa.se/sv/</loc></url>
+  <url><loc>https://eurobonus.pompa.se/nb/</loc></url>
+  <url><loc>https://eurobonus.pompa.se/da/</loc></url>
+  <url><loc>https://eurobonus.pompa.se/fi/</loc></url>
   <url><loc>https://eurobonus.pompa.se/about/</loc></url>
   <url><loc>https://eurobonus.pompa.se/sv/about/</loc></url>
+  <url><loc>https://eurobonus.pompa.se/nb/about/</loc></url>
+  <url><loc>https://eurobonus.pompa.se/da/about/</loc></url>
+  <url><loc>https://eurobonus.pompa.se/fi/about/</loc></url>
   <url><loc>https://eurobonus.pompa.se/downloads/</loc></url>
   <url><loc>https://eurobonus.pompa.se/sv/downloads/</loc></url>
+  <url><loc>https://eurobonus.pompa.se/nb/downloads/</loc></url>
+  <url><loc>https://eurobonus.pompa.se/da/downloads/</loc></url>
+  <url><loc>https://eurobonus.pompa.se/fi/downloads/</loc></url>
   <url><loc>https://eurobonus.pompa.se/partners/</loc></url>
   <url><loc>https://eurobonus.pompa.se/sv/partners/</loc></url>
+  <url><loc>https://eurobonus.pompa.se/nb/partners/</loc></url>
+  <url><loc>https://eurobonus.pompa.se/da/partners/</loc></url>
+  <url><loc>https://eurobonus.pompa.se/fi/partners/</loc></url>
   <url><loc>https://eurobonus.pompa.se/support/</loc></url>
   <url><loc>https://eurobonus.pompa.se/sv/support/</loc></url>
+  <url><loc>https://eurobonus.pompa.se/nb/support/</loc></url>
+  <url><loc>https://eurobonus.pompa.se/da/support/</loc></url>
+  <url><loc>https://eurobonus.pompa.se/fi/support/</loc></url>
   <url><loc>https://eurobonus.pompa.se/privacy/</loc></url>
   <url><loc>https://eurobonus.pompa.se/sv/privacy/</loc></url>
+  <url><loc>https://eurobonus.pompa.se/nb/privacy/</loc></url>
+  <url><loc>https://eurobonus.pompa.se/da/privacy/</loc></url>
+  <url><loc>https://eurobonus.pompa.se/fi/privacy/</loc></url>
   <url><loc>https://eurobonus.pompa.se/terms/</loc></url>
   <url><loc>https://eurobonus.pompa.se/sv/terms/</loc></url>
+  <url><loc>https://eurobonus.pompa.se/nb/terms/</loc></url>
+  <url><loc>https://eurobonus.pompa.se/da/terms/</loc></url>
+  <url><loc>https://eurobonus.pompa.se/fi/terms/</loc></url>
   <url><loc>https://eurobonus.pompa.se/test-extension/</loc></url>
   <url><loc>https://eurobonus.pompa.se/sv/test-extension/</loc></url>
+  <url><loc>https://eurobonus.pompa.se/nb/test-extension/</loc></url>
+  <url><loc>https://eurobonus.pompa.se/da/test-extension/</loc></url>
+  <url><loc>https://eurobonus.pompa.se/fi/test-extension/</loc></url>
 </urlset>
