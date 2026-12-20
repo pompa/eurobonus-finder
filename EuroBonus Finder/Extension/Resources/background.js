@@ -1,4 +1,4 @@
-importScripts("match.js", "campaigns.js");
+importScripts("match.js", "activation.js", "campaigns.js");
 
 const api = globalThis.browser || globalThis.chrome;
 
@@ -69,18 +69,29 @@ const refreshCampaigns = (market, force) =>
     ? EBCampaigns.refresh(market, true)
     : (refreshes[market] ??= EBCampaigns.refresh(market).finally(() => delete refreshes[market]));
 
+// When the login ends, or 0 for no token or one that cannot be read.
+const tokenExpiry = (token) => {
+  try {
+    return JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).exp * 1000 || 0;
+  } catch (e) {
+    return 0;
+  }
+};
+
 // The SAS Online Shopping login is kept in session storage: in memory, gone when Safari closes.
-const keepShoppingToken = (shoppingToken) =>
-  shoppingToken ? api.storage.session.set({ shoppingToken }) : api.storage.session.remove("shoppingToken");
+// Only when it ends is stored on disk, where a page's activation state can read it.
+const keepShoppingToken = async (token) => {
+  const shoppingLoginExpiresAt = tokenExpiry(token);
+  if (shoppingLoginExpiresAt) {
+    await api.storage.session.set({ shoppingToken: token });
+    await api.storage.local.set({ shoppingLoginExpiresAt });
+  } else {
+    await api.storage.session.remove("shoppingToken");
+    await api.storage.local.remove("shoppingLoginExpiresAt");
+  }
+};
 
 const readShoppingToken = async () => (await api.storage.session.get("shoppingToken")).shoppingToken;
-
-const tokenExpiry = (token) => JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).exp * 1000;
-
-const shoppingLogin = async () => {
-  const token = await readShoppingToken();
-  return token ? { expiresAt: tokenExpiry(token) } : null;
-};
 
 const requestClick = (token, shopId, market) => {
   const { language, country } = config.loyaltyKeyLocales[market];
@@ -108,8 +119,12 @@ const followLink = (link) =>
 // `link` is missing when Loyalty Key refused the click, `landing` when the link could not be followed.
 const createClick = async ({ shopId }) => {
   const token = await readShoppingToken();
-  if (!token) return { status: 401 };
-  const response = await requestClick(token, shopId, await EBCampaigns.getMarket());
+  const response = token && (await requestClick(token, shopId, await EBCampaigns.getMarket()));
+  // No login, or one that Loyalty Key no longer accepts.
+  if (!response || response.status === 401) {
+    await keepShoppingToken();
+    return { status: 401 };
+  }
   const body = await response.json().catch(() => null);
   const link = body?.data?.[0]?.affiliate_url;
   return { status: response.status, link, landing: link && (await followLink(link)) };
@@ -124,7 +139,6 @@ const handlers = {
   "reset-tutorial": () => setTutorial({}),
   reset: resetAppAndExtension,
   "keep-shopping-token": ({ token }) => void keepShoppingToken(token),
-  "shopping-login": shoppingLogin,
   "create-click": createClick,
 };
 

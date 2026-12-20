@@ -44,7 +44,12 @@
 
   sendToBackground({ type: "report-permissions", origin: location.origin, force: openedBySetup });
   if (location.hostname === config.sasShoppingHost) {
-    sendToBackground({ type: "keep-shopping-token", token: shoppingToken() });
+    const sendShoppingToken = () => sendToBackground({ type: "keep-shopping-token", token: shoppingToken() });
+    sendShoppingToken();
+    // A login or logout that does not reload the page.
+    globalThis.cookieStore?.addEventListener("change", (event) => {
+      if ([...event.changed, ...event.deleted].some((cookie) => cookie.name === "TOKEN")) sendShoppingToken();
+    });
   }
 
   // What the popup and the Dev page ask this page.
@@ -528,7 +533,9 @@
 
   const stored = await EBCampaigns.load(market);
   const campaign = stored && stored.campaigns[matchUrl(stored.index, location.href)];
-  if (!campaign || (await returnToOriginalPage(campaign.partnerId))) return;
+  if (!campaign) return;
+  if (isAffiliateLanding()) await EBCampaigns.recordActivation(campaign.partnerId);
+  if (await returnToOriginalPage(campaign.partnerId)) return;
 
   await pageLoadedAndVisible();
   const tutorial = await getTutorial();

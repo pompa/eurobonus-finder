@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vp dev",
-    "check": "vp check",
+    "check": "vp check && node --test packages/utils/",
     "build": "vp build"
   },
   "devDependencies": {

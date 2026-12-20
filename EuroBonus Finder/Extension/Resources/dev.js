@@ -30,11 +30,10 @@
   };
 
   const checks = {
-    login: async () => {
-      const login = await api.runtime.sendMessage({ type: "shopping-login" });
-      return login ? { expires: new Date(login.expiresAt).toISOString() } : "not logged in";
+    state: async () => {
+      const cookies = await api.tabs.sendMessage(tab.id, { type: "ebfinder-affiliate-cookies" });
+      return { state: await EBCampaigns.readActivationState(campaign.partnerId, cookies.length > 0), cookies };
     },
-    cookies: async () => api.tabs.sendMessage(tab.id, { type: "ebfinder-affiliate-cookies" }),
     click: async () => {
       const click = await api.runtime.sendMessage({ type: "create-click", shopId: campaign.partnerId });
       return { status: click.status, link: describeUrl(click.link), landing: describeUrl(click.landing) };

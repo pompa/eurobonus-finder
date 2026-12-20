@@ -176,8 +176,8 @@ targets:
     # settings: campaigns.js carries __API_HOST__ / __APP_URL_SCHEME__ placeholders
     # filled from $(API_HOST) / $(APP_URL_SCHEME) (Config/Build.xcconfig), and __CONFIGURATION__
     # (Debug or Release), which decides whether the popup links to the Dev page. manifest.json and campaigns.js are excluded
-    # from the resource copy above; this phase generates the bundled copies. It also writes match.js:
-    # packages/utils/match.js without its `export` keywords, because content
+    # from the resource copy above; this phase generates the bundled copies. It also writes match.js and activation.js:
+    # their sources in packages/utils without the `export` keywords, because content
     # scripts are not modules. Declared
     # input/output keep incremental builds correct; sandboxing is disabled for this
     # target (above) because the sandbox blocks writing into the .appex on signed
@@ -203,6 +203,7 @@ targets:
             -e "s/__CONFIGURATION__/${CONFIGURATION}/g" \
             "$SCRIPT_INPUT_FILE_1" > "$SCRIPT_OUTPUT_FILE_1"
           sed -e 's/^export //' "$SCRIPT_INPUT_FILE_2" > "$SCRIPT_OUTPUT_FILE_2"
+          sed -e 's/^export //' "$SCRIPT_INPUT_FILE_3" > "$SCRIPT_OUTPUT_FILE_3"
           # The Dev page is for Debug builds only.
           if [ "$CONFIGURATION" != "Debug" ]; then
             rm -f "$(dirname "$SCRIPT_OUTPUT_FILE_0")"/dev.html "$(dirname "$SCRIPT_OUTPUT_FILE_0")"/dev.js
@@ -211,10 +212,12 @@ targets:
           - $(SRCROOT)/Extension/Resources/manifest.json
           - $(SRCROOT)/Extension/Resources/campaigns.js
           - $(SRCROOT)/../packages/utils/match.js
+          - $(SRCROOT)/../packages/utils/activation.js
         outputFiles:
           - $(BUILT_PRODUCTS_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/manifest.json
           - $(BUILT_PRODUCTS_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/campaigns.js
           - $(BUILT_PRODUCTS_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/match.js
+          - $(BUILT_PRODUCTS_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/activation.js
 
   # UI tests that exist only to capture App Store screenshots
   # (`fastlane screenshots`). SnapshotHelper.swift is vendored from fastlane;
