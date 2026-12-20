@@ -5,7 +5,7 @@ import { pageHead } from '../../../src/head';
 export const head = defineHead((c) =>
   pageHead(
     c,
-    msg`Disclaimer`,
+    msg`Terms`,
     msg`EuroBonus Finder is an independent project, not affiliated with SAS or EuroBonus.`,
   ),
 );

@@ -2,8 +2,7 @@ import { Trans } from '@lingui/react/macro';
 import { useShared } from '@void/react';
 import { Hero } from '../../../src/Hero';
 import { localePath } from '../../../src/i18n';
-
-const repositoryUrl = 'https://github.com/pompa/eurobonus-finder';
+import { repositoryUrl } from '../../../src/links';
 
 export default function PrivacyPage() {
   const { locale } = useShared();
@@ -196,7 +195,7 @@ export default function PrivacyPage() {
       <p>
         <Trans>
           EuroBonus Finder is an independent project and is not affiliated with SAS, EuroBonus, or
-          any shopping partner. See the <a href={localePath(locale, '/disclaimer/')}>disclaimer</a>.
+          any shopping partner. See the <a href={localePath(locale, '/terms/')}>terms</a>.
         </Trans>
       </p>
     </main>

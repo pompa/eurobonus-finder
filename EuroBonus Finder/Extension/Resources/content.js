@@ -81,8 +81,10 @@
     if (answer) sendResponse(answer());
   });
 
-  // The test page on our website reads this to show whether the extension has access.
+  // The Test and Verify pages on our website read these to show whether the extension has access.
+  // The version first: it tells the page the extension runs, even while the background script starts.
   if (location.hostname === config.host) {
+    document.documentElement.dataset.ebfinderVersion = api.runtime.getManifest().version;
     const grants = await sendToBackground({ type: "get-permissions" });
     document.documentElement.dataset.ebfinderAccess = grants && grants.hasAllUrls ? "all" : "partial";
     return;

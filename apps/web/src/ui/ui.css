@@ -1,0 +1,280 @@
+/* The website's Base UI components (src/ui), in the extension's look. */
+
+/* Button: `.btn` comes from extension.css. Base UI marks states with data attributes. */
+.btn[data-disabled] {
+  opacity: 0.4;
+  cursor: default;
+}
+.btn:focus-visible,
+.select-trigger:focus-visible,
+.accordion-trigger:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .btn-secondary:hover:not([data-disabled]) {
+    background: color-mix(in srgb, var(--tertiary-fill) 80%, var(--label) 8%);
+  }
+  .btn-primary:hover:not([data-disabled]) {
+    background: color-mix(in srgb, var(--primary) 88%, #000);
+  }
+}
+.btn-icon {
+  width: 34px;
+}
+.btn-icon svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+/* Select. */
+.select-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--tertiary-fill);
+  color: var(--foreground);
+  font: 700 14px/1 var(--font-sans);
+  cursor: pointer;
+}
+.select-trigger > svg,
+.select-icon svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+.select-icon svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.6;
+}
+.select-positioner {
+  z-index: 50;
+  outline: 0;
+}
+.select-popup {
+  min-width: max(180px, var(--anchor-width));
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--secondary-grouped-background);
+  box-shadow:
+    0 0 0 0.5px var(--separator),
+    0 12px 40px rgb(0 0 0 / 0.18);
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity 150ms ease,
+    scale 150ms ease;
+  outline: 0;
+}
+.select-popup[data-starting-style],
+.select-popup[data-ending-style] {
+  opacity: 0;
+  scale: 0.96;
+}
+.select-list {
+  max-height: var(--available-height);
+  overflow-y: auto;
+  outline: 0;
+}
+.select-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  color: var(--label);
+  font-size: 16px;
+  cursor: default;
+  user-select: none;
+  outline: 0;
+}
+.select-item[data-highlighted] {
+  background: var(--tertiary-fill);
+}
+.select-item[data-selected] {
+  font-weight: 600;
+}
+.select-indicator svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Accordion: an inset grouped list. */
+.accordion {
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--secondary-grouped-background);
+}
+.accordion-item + .accordion-item {
+  border-top: 0.5px solid var(--separator);
+}
+.accordion-header {
+  margin: 0;
+  font: inherit;
+}
+.accordion-trigger {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  border: 0;
+  background: none;
+  color: var(--foreground);
+  font: 600 16px/1.4 var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+}
+.accordion-trigger svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--secondary-label);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: rotate 200ms ease;
+}
+.accordion-trigger[data-panel-open] svg {
+  rotate: 180deg;
+}
+.accordion-panel {
+  height: var(--accordion-panel-height);
+  overflow: hidden;
+  transition: height 220ms ease;
+}
+.accordion-panel[data-starting-style],
+.accordion-panel[data-ending-style] {
+  height: 0;
+}
+.accordion-content {
+  padding: 0 20px 16px;
+}
+.accordion-content > :first-child {
+  margin-top: 0;
+}
+.accordion-content > :last-child {
+  margin-bottom: 0;
+}
+
+/* Sheet: Base UI's Drawer as an iOS bottom sheet. */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  opacity: calc(0.3 * (1 - var(--drawer-swipe-progress)));
+  transition: opacity 450ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+@supports (-webkit-touch-callout: none) {
+  /* iOS 26+: cover the whole visual viewport. */
+  .sheet-backdrop {
+    position: absolute;
+    min-height: 100dvh;
+  }
+}
+.sheet-backdrop[data-starting-style],
+.sheet-backdrop[data-ending-style] {
+  opacity: 0;
+}
+.sheet-backdrop[data-swiping] {
+  transition-duration: 0ms;
+}
+.sheet-backdrop[data-ending-style] {
+  transition-duration: calc(var(--drawer-swipe-strength) * 400ms);
+}
+.sheet-viewport {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.sheet {
+  --bleed: 3rem;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 560px;
+  max-height: calc(85% + var(--bleed));
+  margin-bottom: calc(-1 * var(--bleed));
+  padding: 8px 16px calc(20px + env(safe-area-inset-bottom, 0px) + var(--bleed));
+  border-radius: 28px 28px 0 0;
+  background: var(--grouped-background);
+  color: var(--label);
+  box-shadow: 0 -8px 40px rgb(0 0 0 / 0.2);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: 0;
+  transform: translateY(var(--drawer-swipe-movement-y));
+  transition: transform 450ms cubic-bezier(0.32, 0.72, 0, 1);
+  will-change: transform;
+}
+@supports (-webkit-touch-callout: none) {
+  .sheet {
+    max-height: calc(85vh + var(--bleed));
+  }
+}
+.sheet[data-starting-style],
+.sheet[data-ending-style] {
+  transform: translateY(calc(100% - var(--bleed) + 2px));
+}
+.sheet[data-ending-style] {
+  transition-duration: calc(var(--drawer-swipe-strength) * 400ms);
+}
+.sheet-handle {
+  width: 36px;
+  height: 5px;
+  margin: 0 auto 8px;
+  border-radius: 3px;
+  background: var(--tertiary-fill);
+}
+.sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 4px 12px;
+}
+.sheet-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--label);
+}
+
+.separator {
+  height: 0.5px;
+  margin: 16px 0;
+  background: var(--separator);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .sheet-backdrop,
+  .select-popup,
+  .accordion-panel {
+    transition-duration: 0ms;
+  }
+}

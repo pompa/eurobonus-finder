@@ -1,0 +1,16 @@
+/** Addresses outside this website, in one place. */
+export const appStoreUrl = 'https://link.pompa.se/eb-finder';
+export const testFlightUrl = 'https://link.pompa.se/eb-testflight';
+export const testFlightAppUrl = 'https://apps.apple.com/app/testflight/id899247664';
+export const chromeExtensionUrl =
+  'https://chromewebstore.google.com/detail/sas-eurobonus-finder/mkodkaejnhpkbmlgdbnimeaakobcoegn';
+export const repositoryUrl = 'https://github.com/pompa/eurobonus-finder';
+export const newIssueUrl = `${repositoryUrl}/issues/new`;
+export const supportEmail = 'support@pompa.se';
+export const supportMailto = 'mailto:support+ebfinder@pompa.se';
+
+// Apple's "Get extensions to customize Safari on iPhone" exists in these languages.
+export const appleExtensionsGuide = {
+  en: 'https://support.apple.com/en-us/102343',
+  sv: 'https://support.apple.com/sv-se/102343',
+};

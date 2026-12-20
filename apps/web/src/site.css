@@ -1,21 +1,29 @@
-/* The same tokens as the extension (EuroBonus Finder/Extension/Resources/tokens.css). Light only. */
+/*
+ * The website's layout. Colours, buttons and cards come from the extension: extension.css.
+ * Pages sit on iOS's grouped background, with content in the extension's coach cards.
+ */
 :root {
-  color-scheme: light;
   --radius-full: 9999px;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.2178 0 0);
-  --primary: oklch(0.486 0.2721 263.825); /* SAS royal blue, #003DF5 */
-  --primary-foreground: oklch(1 0 0);
-  --muted: oklch(0.967 0.0029 264.542);
-  --muted-foreground: oklch(0.551 0.0234 264.364);
-  --border: oklch(0.92 0.003 264);
+  --background: var(--grouped-background);
+  --foreground: var(--label);
+  --primary-foreground: #fff;
+  --muted: var(--tertiary-fill);
+  --muted-foreground: var(--secondary-label);
+  --border: var(--separator);
   --shadow-popover: 0 25px 50px -12px oklch(0 0 0 / 0.25);
   --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --page-width: 760px;
+  --header-height: 60px;
 }
 * {
   box-sizing: border-box;
 }
+html {
+  scroll-padding-top: calc(var(--header-height) + 16px);
+}
 body {
+  /* Base UI: iOS 26 Safari backdrops cover the page with position: absolute. */
+  position: relative;
   margin: 0;
   font-family: var(--font-sans);
   background: var(--background);
@@ -23,8 +31,12 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
+.root {
+  /* Base UI's popups render in portals above this stacking context. */
+  isolation: isolate;
+}
 main {
-  max-width: 680px;
+  max-width: var(--page-width);
   margin: 0 auto;
   padding: 0 24px 64px;
 }
@@ -33,15 +45,204 @@ a {
 }
 strong,
 h1,
-h2 {
+h2,
+h3 {
   color: var(--foreground);
 }
+ul,
+ol {
+  padding-left: 22px;
+}
+li {
+  margin-bottom: 8px;
+}
+code {
+  font-size: 0.92em;
+}
 
+/* Buttons: sizes on top of the extension's. */
+.btn-small {
+  height: 32px;
+  padding: 0 14px;
+  font-size: 15px;
+}
+.btn-small svg {
+  width: 16px;
+  height: 16px;
+}
+.btn-large {
+  height: 48px;
+  padding: 0 24px;
+  border-radius: 24px;
+}
+
+/* Navigation banner. A size container: its layout follows the space it has (SiteHeader.tsx). */
+.site-header {
+  container: site-header / inline-size;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: color-mix(in srgb, var(--grouped-background) 82%, transparent);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 0.5px solid var(--separator);
+}
+.site-header-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 1040px;
+  height: var(--header-height);
+  margin: 0 auto;
+  padding: 0 20px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: var(--foreground);
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.site-nav {
+  display: flex;
+  gap: 4px;
+  margin-right: auto;
+}
+.site-nav a {
+  padding: 6px 12px;
+  border-radius: var(--radius-full);
+  color: var(--foreground);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.site-nav a:hover {
+  background: var(--tertiary-fill);
+}
+.site-nav a[aria-current] {
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+}
+.site-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.menu-trigger {
+  display: none;
+}
+.menu-trigger svg {
+  width: 18px;
+  height: 18px;
+}
+@container site-header (width < 760px) {
+  .site-nav,
+  .site-actions .wide-only {
+    display: none;
+  }
+  .menu-trigger {
+    display: inline-flex;
+  }
+  .site-header-bar {
+    padding: 0 12px 0 16px;
+  }
+}
+/* Narrow, with the App Store button in the bar: the icon alone stands for the name. */
+@container site-header (width < 460px) {
+  html:not([data-app-store='no']) .brand span {
+    display: none;
+  }
+}
+@container site-header (width < 340px) {
+  .brand span {
+    display: none;
+  }
+}
+
+/* The menu sheet's content. */
+.sheet-nav {
+  overflow: hidden;
+  margin-bottom: 16px;
+  border-radius: 16px;
+  background: var(--secondary-grouped-background);
+}
+.sheet-nav a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 50px;
+  padding: 0 16px;
+  color: var(--label);
+  font-size: 17px;
+  text-decoration: none;
+}
+.sheet-nav a + a {
+  border-top: 0.5px solid var(--separator);
+}
+.sheet-nav a[aria-current] {
+  color: var(--primary);
+  font-weight: 600;
+}
+.sheet-nav svg {
+  width: 16px;
+  height: 16px;
+  color: var(--secondary-label);
+}
+.sheet-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 50px;
+  padding: 0 8px 0 16px;
+  border-radius: 16px;
+  background: var(--secondary-grouped-background);
+  color: var(--label);
+  font-size: 17px;
+}
+
+/* Where the App Store can't help, the Downloads page takes its place (src/appStore.ts). */
+html[data-app-store='no'] .app-store-only,
+html:not([data-app-store='no']) .no-app-store-only {
+  display: none !important;
+}
+
+/* Footer. */
+.site-footer {
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 24px 24px calc(40px + env(safe-area-inset-bottom));
+  border-top: 0.5px solid var(--separator);
+  font-size: 13px;
+}
+.site-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-bottom: 12px;
+}
+.site-footer a {
+  color: var(--foreground);
+  font-weight: 600;
+  text-decoration: none;
+}
+.site-footer p {
+  margin: 0;
+}
+
+/* Page top. */
 .hero {
-  padding: 32px 0 24px;
+  padding: 40px 0 28px;
   text-align: center;
 }
 .hero .icon {
+  margin: 0 auto;
   width: 112px;
   height: 112px;
   border-radius: 26px;
@@ -58,98 +259,169 @@ h1 {
   margin: 0 auto 20px;
   font-size: 18px;
 }
-.hero .badges img {
-  height: 36px;
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
 }
 h2 {
   font-size: 26px;
   letter-spacing: -0.01em;
   margin: 48px 0 12px;
 }
-ul,
-ol {
-  padding-left: 22px;
-}
-li {
-  margin-bottom: 8px;
+.section-title {
+  margin: 40px 4px 14px;
+  font-size: 22px;
 }
 
-header {
+/* App icons on the Downloads page's cards. */
+.store-icon {
+  display: block;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 16px;
+  border-radius: 13px;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.15);
+}
+
+/* Where it runs, on the Downloads page. */
+.availability {
+  padding: 0;
+  list-style: none;
+}
+.availability li {
   display: flex;
-  justify-content: flex-end;
-  padding: 16px 20px 0;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 10px 0;
 }
-.languages {
-  display: flex;
-  gap: 2px;
-  padding: 3px;
-  border-radius: var(--radius-full);
-  background: var(--muted);
+.availability li + li {
+  border-top: 0.5px solid var(--separator);
 }
-.languages a {
-  padding: 5px 10px;
-  border-radius: var(--radius-full);
-  color: var(--foreground);
-  font-size: 13px;
-  font-weight: 700;
-  text-decoration: none;
+.availability strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
 }
-.languages a[aria-current] {
-  background: var(--primary);
-  color: var(--primary-foreground);
+.availability strong::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--secondary-label);
 }
-
-footer {
-  max-width: 680px;
-  margin: 0 auto;
-  padding: 0 24px 48px;
-  font-size: 14px;
+.availability [data-available='yes'] strong::before {
+  background: var(--success);
 }
-footer a {
-  margin-right: 16px;
+.availability [data-available='no'] strong::before {
+  background: var(--destructive);
 }
 
-/* Accordion on the Test page. */
-details {
-  border-top: 1px solid var(--border);
-  padding: 4px 0;
+/* Content panels: the coach card, stacked. */
+.panel {
+  margin: 0 0 16px;
 }
-details:last-of-type {
-  border-bottom: 1px solid var(--border);
+.panel > p + p,
+.panel > p + ul,
+.panel > ul + p {
+  margin-top: 12px;
 }
-summary {
+.panel ul,
+.panel ol {
+  margin: 12px 0 0;
+  color: var(--secondary-label);
+}
+.panel .coach-title {
+  margin-right: 0;
+}
+.panel-icon {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+}
+.panel-icon svg {
+  width: 24px;
+  height: 24px;
+}
+.panel.highlight {
+  outline: 2px solid var(--primary);
+}
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 16px;
-  padding: 14px 0;
-  cursor: pointer;
+  margin-bottom: 16px;
+}
+.features .panel {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.features .coach-title {
+  font-size: 19px;
+  line-height: 24px;
+}
+.features .coach-footer {
+  margin-top: auto;
+  padding-top: 20px;
+}
+.callout {
+  margin-top: 40px;
+}
+.steps {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 0;
   list-style: none;
-  font-weight: 600;
-  color: var(--foreground);
 }
-summary::-webkit-details-marker {
-  display: none;
+.steps li {
+  align-items: flex-start;
+  margin: 0;
+  padding: 16px;
+  font-size: 16px;
+  line-height: 1.45;
 }
-summary::after {
-  content: '';
+.step-number {
+  display: flex;
   flex: none;
-  width: 10px;
-  height: 10px;
-  margin-right: 6px;
-  border-right: 2px solid var(--muted-foreground);
-  border-bottom: 2px solid var(--muted-foreground);
-  transform: rotate(45deg);
-  transition: transform 200ms ease;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 15px;
+  color: #fff;
+  background: var(--primary);
 }
-details[open] summary::after {
-  transform: rotate(-135deg);
+.compact-steps li {
+  margin-bottom: 4px;
 }
-details > :not(summary) {
-  margin-top: 0;
+.checklist {
+  padding: 0;
+  list-style: none;
 }
-details > :last-child {
-  margin-bottom: 14px;
+.checklist li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.checklist svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--success);
 }
 
 /* Partners page. */
@@ -157,12 +429,12 @@ details > :last-child {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 0 0 24px;
+  margin: 0 0 16px;
 }
 .markets a {
   padding: 6px 14px;
   border-radius: var(--radius-full);
-  background: var(--muted);
+  background: var(--tertiary-fill);
   color: var(--foreground);
   font-weight: 600;
   text-decoration: none;
@@ -173,7 +445,10 @@ details > :last-child {
 }
 .partners {
   list-style: none;
-  padding: 0;
+  margin: 0;
+  padding: 0 20px;
+  border-radius: 24px;
+  background: var(--secondary-grouped-background);
 }
 .partners li {
   display: flex;
@@ -181,7 +456,9 @@ details > :last-child {
   gap: 16px;
   margin: 0;
   padding: 12px 0;
-  border-top: 1px solid var(--border);
+}
+.partners li + li {
+  border-top: 0.5px solid var(--separator);
 }
 .partners a {
   font-weight: 600;
@@ -194,10 +471,10 @@ details > :last-child {
 
 @media (max-width: 480px) {
   main {
-    padding: 0 20px 48px;
+    padding: 0 16px 48px;
   }
   .hero {
-    padding-top: 24px;
+    padding-top: 28px;
   }
   .hero .icon {
     width: 96px;
@@ -206,93 +483,87 @@ details > :last-child {
   }
 }
 
-/* Status box on the Test page. */
-.status {
-  position: relative;
-  margin: 0 0 32px;
-  padding: 18px 56px 18px 20px;
-  border-radius: 16px;
-  background: var(--muted);
-  color: var(--foreground);
-  font-weight: 600;
+/* Status card of the Verify and Test pages. */
+.status-card {
+  margin: 0 0 16px;
 }
-.status[data-status='all'] {
-  background: var(--primary);
-  color: var(--primary-foreground);
+.status-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
 }
-.status[data-status='all'] .back {
-  background: var(--primary-foreground);
-  color: var(--primary);
-}
-.status[data-status='all'] .reload {
-  background: oklch(1 0 0 / 0.18);
-  color: var(--primary-foreground);
-}
-.status[data-status='partial'],
-.status[data-status='notDetected'] {
-  background: oklch(0.97 0.05 85);
-}
-.status p {
-  margin: 0;
-}
-.status-action {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 32px;
-  height: 32px;
+.status-mark {
   display: flex;
   align-items: center;
   justify-content: center;
-}
-.status .spinner {
-  width: 20px;
-  height: 20px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  border: 2.5px solid oklch(0 0 0 / 0.12);
+  font: 800 22px/1 var(--font-sans);
+  color: #fff;
+  background: var(--warning);
+}
+.status-mark[data-tone='success'] {
+  background: var(--success);
+}
+.status-mark[data-tone='destructive'] {
+  background: var(--destructive);
+}
+.status-mark svg {
+  width: 26px;
+  height: 26px;
+  animation: eb-check 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4) backwards;
+}
+.status-mark.spinner {
+  width: 32px;
+  height: 32px;
+  margin: 6px;
+  border: 3px solid var(--tertiary-fill);
   border-top-color: var(--primary);
-  animation: spin 0.8s linear infinite;
+  background: none;
+  animation: eb-spin 0.8s linear infinite;
 }
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-.status .reload {
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  cursor: pointer;
-  background: oklch(0 0 0 / 0.06);
-  color: var(--foreground);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.status .back {
-  display: block;
-  margin: 16px -36px 0 0;
-  padding: 15px 22px;
+.status-chip {
+  padding: 4px 12px;
   border-radius: var(--radius-full);
-  background: var(--primary);
-  color: var(--primary-foreground);
-  text-decoration: none;
-  font-size: 17px;
-  font-weight: 700;
-  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--secondary-label);
+  background: var(--tertiary-fill);
+  white-space: nowrap;
 }
-@media (min-width: 600px) {
-  .status .back {
-    display: inline-block;
-    margin-right: 0;
-    padding: 11px 20px;
-    font-size: 15px;
-  }
+.status-card .coach-title {
+  margin-right: 0;
 }
+.status-card[data-state='all'] {
+  box-shadow: 0 12px 40px color-mix(in srgb, var(--success) 25%, transparent);
+}
+.status-steps {
+  display: block;
+  margin: 0 0 16px;
+  padding: 16px 20px;
+}
+.status-steps ol {
+  margin: 0;
+  padding-left: 20px;
+}
+.status-steps li:last-child {
+  margin-bottom: 0;
+}
+.puzzle {
+  width: 1.1em;
+  height: 1.1em;
+  vertical-align: -0.2em;
+  fill: var(--primary);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .status .spinner {
+  .status-mark.spinner {
     animation-duration: 2s;
+  }
+  .status-mark svg {
+    animation: none;
   }
 }
