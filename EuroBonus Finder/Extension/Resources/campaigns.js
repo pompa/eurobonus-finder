@@ -178,7 +178,7 @@ globalThis.EBCampaigns = (() => {
   const storePendingLogin = (partnerId) => write({ pendingLogin: partnerId });
 
   const clearPendingLogin = () => remove("pendingLogin");
-  const hasPendingLogin = async () => !!(await read("pendingLogin"));
+  const hasPendingLogin = async () => !!(await getPendingReturn(await read("pendingLogin")));
 
   // The Partner and the page to go back to, or nothing when no login is pending.
   const takePendingLogin = async () => {

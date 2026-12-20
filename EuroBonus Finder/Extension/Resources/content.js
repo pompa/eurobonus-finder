@@ -368,7 +368,8 @@
     const before = pill.dataset.state;
     const justActivated = state === "activated" && (before ? before !== "activated" : isAffiliateLanding());
     if (justActivated || state !== "activated") pill.classList.toggle("is-confirming", justActivated);
-    if (justActivated) finishTutorial();
+    // Also on a later visit: declined cookies may have been accepted since.
+    if (state === "activated" && before !== "activated") finishTutorial();
     pill.dataset.state = state;
     pill.querySelector("span").textContent = label;
     pill.setAttribute("aria-label", `${label}: ${campaign.name}. ${earnText(campaign)}`);
@@ -472,7 +473,6 @@
       step: 2,
       title: t("coachPillTitle"),
       body: t("coachPillBody"),
-      caption: t("coachCookieCaption"),
     });
     if (!coached) unpin();
   };
@@ -644,6 +644,9 @@
   // SAS's login page, reached from a "Log in" pill.
   const coachSasLogin = async () => {
     if (!(await EBCampaigns.hasPendingLogin()) || !(await getTutorial()).active) return;
+    // Once per tab: a login can span several pages.
+    if (sessionStorage.getItem("ebfinderLoginCoached") !== null) return;
+    sessionStorage.setItem("ebfinderLoginCoached", "");
     showCoachmark({
       getRect: viewportCenterAnchor,
       step: 3,

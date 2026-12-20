@@ -140,7 +140,7 @@
     "description": "Tutorial Coachmark on SAS's login page: title."
   },
   "coachLoginBody": {
-    "message": "Log in with your EuroBonus account. You come straight back to the shop with your points activated.",
+    "message": "Log in with your EuroBonus account. You'll come straight back to the shop with your points activated.",
     "description": "Tutorial Coachmark on SAS's login page: body."
   },
   "coachDoneTitle": {
