@@ -484,8 +484,12 @@
     "position:absolute;top:50%;left:50%;translate:-50% -50%;display:block;width:20px;height:20px;max-width:none;border-radius:4px";
   // On a product card the badge is a tab in the bottom corner of the card's ring, clear of a shop's own
   // labels at the top, and says the points the purchase gives. The price rank is a tab in the top corner.
-  // EB blue, softer on a dark page.
-  const EB_BLUE = matchMedia("(prefers-color-scheme: dark)").matches ? "#4c7dea" : "#003df5";
+  // EB blue, softer on a dark page. The page's own background decides, since a site's theme need not follow the system's.
+  const pageIsDark = () => {
+    const [r, g, b, alpha = 1] = getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g).map(Number);
+    return alpha ? r + g + b < 384 : matchMedia("(prefers-color-scheme: dark)").matches;
+  };
+  const EB_BLUE = pageIsDark() ? "#4c7dea" : "#003df5";
   const CARD_MARK_STYLE =
     "position:absolute;right:0;display:flex;align-items:center;gap:4px;height:26px;margin:0;border:0;color:#fff;" +
     `background:${EB_BLUE};` +
@@ -498,9 +502,11 @@
   // The sort menu sits by Google's own "⋮" button: EB blue, lighter where the page is dark.
   const SORT_CHEVRON = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23${EB_BLUE.slice(1)}' stroke-width='1.5'/%3E%3C/svg%3E")`;
   const SORT_MENU_STYLE =
-    "display:block;flex:none;align-self:center;width:auto;height:28px;padding:0 26px 0 12px;appearance:none;-webkit-appearance:none;" +
+    "position:relative;display:block;flex:none;align-self:center;width:auto;height:28px;padding:0 26px 0 12px;box-sizing:border-box;" +
     `border:1px solid ${EB_BLUE};border-radius:14px;background:${SORT_CHEVRON} no-repeat right 10px center / 10px 6px;color:${EB_BLUE};` +
     "font:500 13px/26px system-ui;white-space:nowrap;cursor:pointer;opacity:1";
+  // The menu itself lies unseen over the "Sort" label, so the label stays put and the system's menu marks the chosen order.
+  const SORT_SELECT_STYLE = "position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;appearance:none;-webkit-appearance:none;cursor:pointer;opacity:0";
   // On a site's logo the badge is a blue ring with a white gap inside it, and a round "EB" mark on its bottom-right corner.
   const LOGO_RING_STYLE =
     `position:absolute;inset:0;margin:0;padding:0;border:2px solid ${EB_BLUE};border-radius:50%;box-sizing:border-box;background:none;` +
@@ -651,13 +657,16 @@
   };
   let sortMenu;
   const newSortMenu = () => {
-    const menu = document.createElement("select");
-    menu.ariaLabel = t("sortButton");
+    const menu = document.createElement("label");
+    const select = document.createElement("select");
     menu.style.cssText = important(SORT_MENU_STYLE);
-    for (const order of ["google", "price", "partners"]) menu.add(new Option(t(`sort_${order}`), order));
-    menu.addEventListener("change", () =>
+    select.style.cssText = important(SORT_SELECT_STYLE);
+    select.ariaLabel = t("sortButton");
+    for (const order of ["google", "price", "partners"]) select.add(new Option(t(`sort_${order}`), order));
+    menu.append(t("sortButton"), select);
+    select.addEventListener("change", () =>
       slideCards(() => {
-        sortOrder = menu.value;
+        sortOrder = select.value;
         rankGoogleCards();
         // Back to the start of the row, where the first card now is.
         const row = document.querySelector(`.${RANK_CLASS}`).parentElement.parentElement;
@@ -675,7 +684,7 @@
       return sortMenu?.remove();
     }
     sortMenu ||= newSortMenu();
-    sortMenu.value = sortOrder;
+    sortMenu.lastChild.value = sortOrder;
     if (!sortMenu.isConnected) placeSortMenu(sortMenu, rowHost(row));
   };
 
