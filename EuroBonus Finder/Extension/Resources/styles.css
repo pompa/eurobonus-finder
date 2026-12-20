@@ -89,6 +89,16 @@
     transform: translateY(100%);
   }
 }
+/* The ring: green while points are tracked, yellow when the user has something to do. */
+.eb-pill[data-state="activated"] {
+  outline: 2px solid #34c759;
+  outline-offset: 2px;
+}
+.eb-pill[data-state="cookiesNeeded"],
+.eb-pill[data-state="loginRequired"] {
+  outline: 2px solid #ffcc00;
+  outline-offset: 2px;
+}
 .eb-pill svg {
   width: 22px;
   height: 22px;

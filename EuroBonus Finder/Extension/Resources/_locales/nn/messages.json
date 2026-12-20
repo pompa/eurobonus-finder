@@ -43,6 +43,18 @@
     "message": "Aktiver",
     "description": "EB pill: shop via SAS."
   },
+  "pillActivated": {
+    "message": "Aktivert",
+    "description": "EB pill: points are being tracked for this Partner."
+  },
+  "pillLoginRequired": {
+    "message": "Logg inn",
+    "description": "EB pill: a SAS Online Shopping login is needed before activating."
+  },
+  "pillCookiesNeeded": {
+    "message": "Godta informasjonskapslar",
+    "description": "EB pill: activated, but the Partner's site has not stored the affiliate cookie."
+  },
   "close": {
     "message": "Lukk",
     "description": "Close button label."
