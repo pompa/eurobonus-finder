@@ -218,5 +218,9 @@
   "sort_partners": {
     "message": "EuroBonus",
     "description": "Sort menu option: EuroBonus partners' product cards first, then by price."
+  },
+  "pillDismissTip": {
+    "message": "EuroBonus Finder finns i adressfältets meny",
+    "description": "Shown briefly in the pill the first time it is dismissed: where the extension can be opened from."
   }
 }

@@ -166,30 +166,36 @@
   height: 22px;
   fill: currentColor;
 }
-/* Dismiss, at the pill's right end: the whole end is the target, the circle is drawn inside it.
+/* Dismiss, at the pill's right end: a small, quiet cross, so it is not pressed by mistake.
    Not while the pill is working, confirming or being pointed at by the tutorial. */
 .eb-pill button {
   align-self: stretch;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  margin: 0 -14px 0 -2px;
+  width: 22px;
+  margin: 0 -8px 0 0;
   border: 0;
   padding: 0;
   font-size: 0;
-  background: none;
-}
-.eb-pill button::before {
-  content: "×";
-  width: 24px;
-  border-radius: 12px;
-  font: 400 18px/24px system-ui;
-  color: #fff;
-  background: rgb(255 255 255 / 0.2);
+  opacity: 0.6;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.5 1.5l7 7m0-7l-7 7' fill='none' stroke='%23fff' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E")
+    center / 9px 9px no-repeat;
 }
 .eb-pill.is-pinned button,
 .eb-pill[data-state="working"] button,
 .eb-pill.is-confirming button {
+  display: none;
+}
+/* The first dismissal says where the same actions live, then the pill leaves. */
+.eb-pill.is-leaving {
+  font-weight: 500;
+  font-size: 13px;
+  max-width: calc(100vw - 16px);
+  height: auto;
+  min-height: 32px;
+  white-space: normal;
+  pointer-events: none;
+  animation: eb-confirm 4s linear forwards;
+}
+.eb-pill.is-leaving button {
   display: none;
 }
 .eb-pill:active {

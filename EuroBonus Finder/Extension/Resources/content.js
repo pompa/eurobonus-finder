@@ -377,8 +377,8 @@
 
   const renderPillState = async (pill, campaign) => {
     const state = await EBCampaigns.readActivationState(campaign, affiliateCookieNames().length > 0);
-    // An activation in progress keeps its spinner until the page reloads.
-    if (pill.dataset.state !== "working") showPillState(pill, campaign, state);
+    // An activation in progress keeps its spinner until the page reloads, and a dismissed pill its parting note.
+    if (pill.dataset.state !== "working" && !pill.classList.contains("is-leaving")) showPillState(pill, campaign, state);
   };
 
   // The state changes when an affiliate cookie comes or goes, when an activation is recorded,
@@ -411,12 +411,21 @@
       return false;
     }
   };
-  const dismissPill = (root) => {
+  const dismissPill = async (root, pill) => {
     try {
       sessionStorage.setItem("ebfinderPillDismissed", "");
     } catch {}
     removeHint();
-    root.remove();
+    const { pillDismissTipShown } = await api.storage.local.get(["pillDismissTipShown"]).catch(() => ({ pillDismissTipShown: true }));
+    if (pillDismissTipShown) return root.remove();
+    // The first time, the pill says where the same actions are before it leaves.
+    api.storage.local.set({ pillDismissTipShown: true }).catch(() => {});
+    delete pill.dataset.state;
+    pill.querySelector("span").textContent = t("pillDismissTip");
+    pill.setAttribute("aria-label", t("pillDismissTip"));
+    pill.role = "status";
+    pill.classList.add("is-leaving");
+    pill.addEventListener("animationend", () => root.remove(), { once: true });
   };
 
   const showPill = async (campaign) => {
@@ -434,7 +443,7 @@
     pill.innerHTML = `${EB_MARK}<span>${t("activate")}</span><button type="button" aria-label="${t("close")}">×</button>`;
     pill.addEventListener("click", (e) => {
       e.preventDefault();
-      if (e.target.closest("button")) return dismissPill(root);
+      if (e.target.closest("button")) return dismissPill(root, pill);
       // Cookies were declined after an activation: the site's banner comes back, where we know how.
       if (pill.dataset.state === "cookiesNeeded" && reopenConsentBanner()) return;
       activate(pill, campaign);
@@ -496,8 +505,10 @@
     "font:600 12px/26px system-ui;white-space:nowrap;user-select:none;z-index:2147483647;opacity:1";
   const CHIP_STYLE = CARD_MARK_STYLE + ";bottom:0;padding:0 9px 0 6px;cursor:pointer";
   const CHIP_ICON_STYLE = "display:block;width:20px;height:20px;fill:#fff";
-  const RING_STYLE = `position:absolute;inset:0;margin:0;padding:0;border:3px solid ${EB_BLUE};background:none;pointer-events:none;z-index:2147483646;opacity:1`;
-  const RANK_STYLE = CARD_MARK_STYLE + ";top:0;padding:0 8px;pointer-events:none";
+  // The card's own outline turns blue, and the ring thickens it to 3px from the inside.
+  const RING_STYLE = `position:absolute;inset:0;margin:0;padding:0;border:0 solid ${EB_BLUE};background:none;pointer-events:none;z-index:2147483646;opacity:1`;
+  // The rank lies under the ring, so the frame runs unbroken around the card.
+  const RANK_STYLE = CARD_MARK_STYLE + ";top:0;padding:0 8px;pointer-events:none;z-index:2147483645";
   const CHEAPEST_STYLE = RANK_STYLE + ";background:#f59e0b;color:#1f1300";
   // The sort menu sits by Google's own "⋮" button: EB blue, lighter where the page is dark.
   const SORT_CHEVRON = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23${EB_BLUE.slice(1)}' stroke-width='1.5'/%3E%3C/svg%3E")`;
@@ -761,9 +772,9 @@
       return;
     }
     const radius = frameRadius(card.frame);
-    // Our ring stands in for Google's own outline, which would show as a second edge around it.
-    card.frame.style.setProperty("border-color", "transparent", "important");
-    addToFrame(card.frame, document.createElement("span"), `${RING_STYLE};border-radius:${radius}`);
+    const outline = parseFloat(getComputedStyle(card.frame).borderTopWidth);
+    card.frame.style.setProperty("border-color", EB_BLUE, "important");
+    addToFrame(card.frame, document.createElement("span"), `${RING_STYLE};border-width:${Math.max(3 - outline, 0)}px;border-radius:calc(${radius} - ${outline}px)`);
     addToFrame(card.frame, badge, `${CHIP_STYLE};border-radius:${radius} 0`);
   };
 
