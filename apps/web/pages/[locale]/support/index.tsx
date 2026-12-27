@@ -80,7 +80,13 @@ export default function SupportPage() {
         <Trans>Common questions</Trans>
       </h2>
       <Accordion>
-        <AccordionItem title={<Trans>I don't see the EB pill on a partner's website</Trans>}>
+        <AccordionItem title={<Trans>I don't see the EB button in a shop</Trans>}>
+          <p>
+            <Trans>
+              Did you close the button with ×? Open the shop in a new tab. Also check that the app
+              is set to the region you shop in.
+            </Trans>
+          </p>
           <p>
             <Trans>
               Safari decides where extensions may run. Open{' '}

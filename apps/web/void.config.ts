@@ -11,6 +11,7 @@ export default defineConfig({
       '/': '/en/',
       '/about/': '/en/about/',
       '/downloads/': '/en/downloads/',
+      '/features/': '/en/features/',
       '/partners/': '/en/partners/',
       '/platforms/': '/en/platforms/',
       '/privacy/': '/en/privacy/',

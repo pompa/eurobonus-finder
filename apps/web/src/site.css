@@ -271,6 +271,10 @@ h1 {
   justify-content: center;
   gap: 12px;
 }
+.hero .hero-note {
+  margin-bottom: 0;
+  font-size: 15px;
+}
 h2 {
   font-size: 26px;
   letter-spacing: -0.01em;
@@ -323,23 +327,11 @@ h2 {
 .platforms tbody td {
   color: var(--secondary-label);
 }
-.works {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.works svg {
-  width: 16px;
-  height: 16px;
-  color: var(--destructive);
-}
-.works[data-works='yes'] {
-  color: var(--label);
-}
-.works[data-works='yes'] svg {
-  color: var(--success);
-}
-.platforms-note {
+
+/* A line or a button on its own below the content. */
+.page-note,
+.page-action {
+  margin: 24px 0 0;
   text-align: center;
 }
 
@@ -394,8 +386,10 @@ h2 {
   margin-top: auto;
   padding-top: 20px;
 }
-.callout {
-  margin-top: 40px;
+/* The landing page's questions, in the width of the other pages below the wide features. */
+.faq {
+  max-width: calc(var(--page-width) - 48px);
+  margin: 72px auto 0;
 }
 .steps {
   display: grid;

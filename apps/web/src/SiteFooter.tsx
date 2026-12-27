@@ -11,6 +11,7 @@ export function SiteFooter() {
   const { t } = useLingui();
   const { locale } = useShared();
   const links = [
+    { path: '/features/', label: <Trans>Features</Trans> },
     { path: '/about/', label: <Trans>About</Trans> },
     { path: '/partners/', label: <Trans>Partners</Trans> },
     { path: '/downloads/', label: <Trans>Downloads</Trans> },

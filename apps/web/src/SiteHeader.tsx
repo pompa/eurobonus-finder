@@ -15,6 +15,7 @@ export function SiteHeader() {
   const { locale, pathname } = useShared();
   const [menuOpen, setMenuOpen] = useState(false);
   const links = [
+    { path: '/features/', label: t`Features` },
     { path: '/support/', label: t`Support` },
     { path: '/about/', label: t`About` },
   ];

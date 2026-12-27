@@ -6,7 +6,7 @@ export const head = defineHead((c) => ({
   ...pageHead(
     c,
     msg`EuroBonus Finder: EuroBonus partners in Safari`,
-    msg`A Safari extension for iPhone, iPad and Mac that shows when a shop is a SAS EuroBonus partner.`,
+    msg`Never miss your bonus points again when you shop. A free Safari extension for iPhone, iPad and Mac that shows which shops give SAS EuroBonus points.`,
   ),
   titleTemplate: '',
 }));

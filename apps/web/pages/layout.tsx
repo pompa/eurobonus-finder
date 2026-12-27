@@ -7,6 +7,7 @@ import { SiteHeader } from '../src/SiteHeader';
 import '../src/extension.css';
 import '../src/site.css';
 import '../src/ui/ui.css';
+import '../src/features/features.css';
 
 export default function Layout({ children }: { children: ReactNode }) {
   const { language, messages } = useShared();

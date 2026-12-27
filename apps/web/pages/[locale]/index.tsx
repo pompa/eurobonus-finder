@@ -1,121 +1,118 @@
 import { Trans } from '@lingui/react/macro';
 import { useShared } from '@void/react';
+import { CoreFeatures } from '../../src/features/CoreFeatures';
 import { Hero } from '../../src/Hero';
-import { GetTheApp } from '../../src/SiteHeader';
-import { Card, CardActions, CardIcon, LinkButton } from '../../src/ui';
 import { localePath } from '../../src/i18n';
-import { ArrowRightIcon, SafariIcon, ShieldIcon, SparkIcon } from '../../src/icons';
+import { ArrowRightIcon } from '../../src/icons';
+import { chromeExtensionUrl } from '../../src/links';
+import { GetTheApp } from '../../src/SiteHeader';
+import { Accordion, AccordionItem, LinkButton } from '../../src/ui';
 
 export default function LandingPage() {
   const { locale } = useShared();
   return (
-    <main>
+    <main className="wide">
       <Hero
         title="EuroBonus Finder"
         icon={<img className="icon eb-icon" src="/icon-256.png" width="112" height="112" alt="" />}
       >
         <p>
           <Trans>
-            Never miss <strong>EuroBonus points</strong> again. Get a nudge in Safari when the shop
-            you're in is a partner.
+            Never miss your <strong>bonus points</strong> again when you shop.
           </Trans>
         </p>
         <p className="hero-actions">
           <GetTheApp size="large" />
         </p>
+        <p className="hero-note">
+          <Trans>Free for Safari on iPhone, iPad and Mac</Trans>
+        </p>
       </Hero>
 
-      <div className="features">
-        <Card
-          icon={
-            <CardIcon>
-              <SafariIcon />
-            </CardIcon>
-          }
-          title={<Trans>Works where the official one doesn't</Trans>}
-        >
-          <p>
-            <Trans>Safari on iPhone, iPad and Mac, the places you actually shop.</Trans>
-          </p>
-        </Card>
-        <Card
-          icon={
-            <CardIcon>
-              <SparkIcon />
-            </CardIcon>
-          }
-          title={<Trans>Same data as the official extension</Trans>}
-        >
-          <p>
-            <Trans>
-              We read the same partner list SAS uses for its own Chrome extension, so shops and
-              points are always up to date.
-            </Trans>
-          </p>
-        </Card>
-        <Card
-          icon={
-            <CardIcon>
-              <ShieldIcon />
-            </CardIcon>
-          }
-          title={<Trans>Private by design</Trans>}
-        >
-          <p>
-            <Trans>
-              No accounts, no tracking, no ads. The check runs on your device.{' '}
-              <a href={localePath(locale, '/privacy/')}>Privacy Policy</a>
-            </Trans>
-          </p>
-        </Card>
-      </div>
+      <CoreFeatures />
+      <p className="page-action">
+        <LinkButton variant="secondary" href={localePath(locale, '/features/')}>
+          <Trans>See all features</Trans>
+          <ArrowRightIcon />
+        </LinkButton>
+      </p>
 
-      <h2 className="section-title">
-        <Trans>How it works</Trans>
-      </h2>
-      <ol className="steps">
-        <li className="card">
-          <span className="step-number">1</span>
-          <span>
-            <Trans>
-              <strong>Get the app</strong> from the App Store on your iPhone, iPad or Mac.
-            </Trans>
-          </span>
-        </li>
-        <li className="card">
-          <span className="step-number">2</span>
-          <span>
-            <Trans>
-              <strong>Enable the extension</strong> in Settings → Apps → Safari → Extensions, and
-              allow it on all websites. On a Mac: Safari → Settings → Extensions.
-            </Trans>
-          </span>
-        </li>
-        <li className="card">
-          <span className="step-number">3</span>
-          <span>
-            <Trans>
-              <strong>Shop as usual.</strong> When a site earns EuroBonus points, EuroBonus Finder
-              gives you a nudge to log in via SAS first. That's it: points secured.
-            </Trans>
-          </span>
-        </li>
-      </ol>
-
-      <Card className="callout" title={<Trans>Why it exists</Trans>}>
-        <p>
+      <div className="faq">
+        <h2 className="section-title">
+          <Trans>Common questions</Trans>
+        </h2>
+        <Accordion>
+          <AccordionItem title={<Trans>What does it cost?</Trans>}>
+            <p>
+              <Trans>Nothing. The app is free, with no ads and no purchases in it.</Trans>
+            </p>
+          </AccordionItem>
+          <AccordionItem title={<Trans>How do I earn points?</Trans>}>
+            <p>
+              <Trans>
+                Shop in Safari as usual. When the shop is a partner, an EB button appears at the
+                bottom of the page, or at the top on a Mac. Tap it before you pay. SAS and the shop
+                then add the points to your EuroBonus account, which can take a while.
+              </Trans>
+            </p>
+          </AccordionItem>
+          <AccordionItem title={<Trans>Do I need a EuroBonus account?</Trans>}>
+            <p>
+              <Trans>
+                Yes, to earn points. Membership is free, and you log in with SAS. You don't need an
+                account with us.
+              </Trans>
+            </p>
+          </AccordionItem>
+          <AccordionItem title={<Trans>Which shops give points?</Trans>}>
+            <p>
+              <Trans>
+                The partners in SAS Online Shopping in Sweden, Norway, Denmark and Finland. We
+                update the <a href={localePath(locale, '/partners/')}>partner list</a> every night.
+              </Trans>
+            </p>
+          </AccordionItem>
+          <AccordionItem title={<Trans>Which devices does it work on?</Trans>}>
+            <p>
+              <Trans>
+                iPhone, iPad and Mac with Apple silicon, in Safari. See{' '}
+                <a href={localePath(locale, '/platforms/')}>which versions we support</a>. For other
+                computers, SAS has its own <a href={chromeExtensionUrl}>extension for Chrome</a>.
+              </Trans>
+            </p>
+          </AccordionItem>
+          <AccordionItem title={<Trans>Does it work in the shops' own apps?</Trans>}>
+            <p>
+              <Trans>
+                No. It works on the shops' websites in Safari, not in their apps or in other
+                browsers.
+              </Trans>
+            </p>
+          </AccordionItem>
+          <AccordionItem title={<Trans>Why does it need access to all websites?</Trans>}>
+            <p>
+              <Trans>
+                Any website can be a partner, so the extension has to check each one. The check
+                happens on your device, and we never see which websites you visit. Read the{' '}
+                <a href={localePath(locale, '/privacy/')}>Privacy Policy</a>.
+              </Trans>
+            </p>
+          </AccordionItem>
+          <AccordionItem title={<Trans>Is it made by SAS?</Trans>}>
+            <p>
+              <Trans>
+                No. EuroBonus Finder is an independent project, not affiliated with SAS or
+                EuroBonus. <a href={localePath(locale, '/about/')}>Read why it exists</a>.
+              </Trans>
+            </p>
+          </AccordionItem>
+        </Accordion>
+        <p className="page-note">
           <Trans>
-            My wife and I shop almost entirely on our phones, and we kept discovering <em>after</em>{' '}
-            checkout that the store was a EuroBonus partner all along. Tons of points, gone. Poof.
+            More questions? Go to <a href={localePath(locale, '/support/')}>Support</a>.
           </Trans>
         </p>
-        <CardActions>
-          <LinkButton variant="secondary" href={localePath(locale, '/about/')}>
-            <Trans>Read the story</Trans>
-            <ArrowRightIcon />
-          </LinkButton>
-        </CardActions>
-      </Card>
+      </div>
     </main>
   );
 }

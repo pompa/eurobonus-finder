@@ -1,10 +1,9 @@
 import { Trans } from '@lingui/react/macro';
-import type { ReactNode } from 'react';
 import { Hero } from '../../../src/Hero';
-import { CheckIcon, CrossIcon } from '../../../src/icons';
 import { chromeExtensionUrl } from '../../../src/links';
 import { minimumIos } from '../../../src/verify/platform';
 
+// The app on a Mac is the iPad app, so its minimum macOS version is the iOS one.
 export default function PlatformsPage() {
   return (
     <main>
@@ -21,64 +20,42 @@ export default function PlatformsPage() {
               <th scope="col">
                 <Trans>Device</Trans>
               </th>
-              <th scope="col">Safari</th>
               <th scope="col">
-                <Trans>Other browsers</Trans>
-              </th>
-              <th scope="col">
-                <Trans>Needs</Trans>
+                <Trans>Version</Trans>
               </th>
             </tr>
           </thead>
           <tbody>
-            <Platform name="iPhone" safari needs={<Trans>iOS {minimumIos} or later</Trans>} />
-            <Platform name="iPad" safari needs={<Trans>iPadOS {minimumIos} or later</Trans>} />
-            <Platform name="Mac" safari needs={<Trans>Apple silicon</Trans>} />
-            <Platform name="Android" />
-            <Platform name="Windows, Linux" />
+            <tr>
+              <th scope="row">iPhone</th>
+              <td>
+                <Trans>iOS {minimumIos} or later</Trans>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">iPad</th>
+              <td>
+                <Trans>iPadOS {minimumIos} or later</Trans>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <Trans>Mac with Apple silicon</Trans>
+              </th>
+              <td>
+                <Trans>macOS {minimumIos} or later</Trans>
+              </td>
+            </tr>
           </tbody>
         </table>
       </div>
 
-      <p className="platforms-note">
+      <p className="page-note">
         <Trans>
-          Using Chrome on a computer? SAS has its own{' '}
-          <a href={chromeExtensionUrl}>EuroBonus Finder for Chrome</a>.
+          Looking for another platform? We suggest{' '}
+          <a href={chromeExtensionUrl}>SAS's official extension</a> for Chrome on a computer.
         </Trans>
       </p>
     </main>
-  );
-}
-
-/** One device. No other browser than Safari runs the extension. */
-function Platform({
-  name,
-  safari = false,
-  needs = '–',
-}: {
-  name: string;
-  safari?: boolean;
-  needs?: ReactNode;
-}) {
-  return (
-    <tr>
-      <th scope="row">{name}</th>
-      <td>
-        <Works yes={safari} />
-      </td>
-      <td>
-        <Works yes={false} />
-      </td>
-      <td>{needs}</td>
-    </tr>
-  );
-}
-
-function Works({ yes }: { yes: boolean }) {
-  return (
-    <span className="works" data-works={yes ? 'yes' : 'no'}>
-      {yes ? <CheckIcon /> : <CrossIcon />}
-      {yes ? <Trans>Yes</Trans> : <Trans>No</Trans>}
-    </span>
   );
 }

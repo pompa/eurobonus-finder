@@ -6,6 +6,6 @@ export const head = defineHead((c) =>
   pageHead(
     c,
     msg`Where it runs`,
-    msg`The devices and browsers EuroBonus Finder works on: Safari on iPhone, iPad and Mac.`,
+    msg`EuroBonus Finder works in Safari on iPhone, iPad and Mac. See which versions we support.`,
   ),
 );
