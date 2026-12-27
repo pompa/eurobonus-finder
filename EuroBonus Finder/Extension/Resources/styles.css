@@ -184,8 +184,8 @@
 .eb-pill.is-confirming button {
   display: none;
 }
-/* The banner's panel lies above the top edge with only its blue bottom border showing. It is there
-   while points are tracked, and for the note after the first dismissal. A tap pulls it down for a moment. */
+/* The banner comes down from the top edge for a moment: while points are tracked, to say so, and for
+   the note on where to find the extension. */
 .eb-banner {
   position: fixed;
   inset: 0 0 auto;
@@ -199,20 +199,9 @@
   color: CanvasText;
   background: none;
   pointer-events: none;
-  -webkit-tap-highlight-color: transparent;
 }
-.eb-pill[data-state="activated"] ~ .eb-banner,
-.eb-banner.is-note {
+.eb-banner.is-peeking {
   display: block;
-}
-/* The line alone is too thin to hit: the target is a finger-sized strip in the middle of the top
-   edge, short of the corners where a site keeps its own buttons. */
-.eb-banner::before {
-  content: "";
-  position: absolute;
-  inset: 0 25% auto;
-  height: 44px;
-  pointer-events: auto;
 }
 .eb-banner-panel {
   box-sizing: border-box;
@@ -220,11 +209,23 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
+  min-height: 48px;
   border-bottom: 3px solid var(--primary);
-  padding: 10px 16px;
+  padding: 8px 16px;
   background: Canvas;
-  transform: translateY(calc(3px - 100%));
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.15);
+  transform: translateY(-120%);
   pointer-events: auto;
+  animation: eb-peek 6s ease forwards;
+}
+/* It waits while the pointer or the keyboard is on it. */
+.eb-banner-panel:has(:focus-visible) {
+  animation-play-state: paused;
+}
+@media (hover: hover) {
+  .eb-banner-panel:hover {
+    animation-play-state: paused;
+  }
 }
 .eb-banner svg {
   flex: none;
@@ -235,13 +236,31 @@
 .eb-banner svg:last-child {
   fill: currentColor;
 }
-.eb-banner.is-peeking .eb-banner-panel {
-  box-shadow: 0 4px 16px rgb(0 0 0 / 0.15);
-  animation: eb-peek 4s ease forwards;
+.eb-banner button {
+  position: relative;
+  flex: none;
+  margin: 0 0 0 4px;
+  border: 0;
+  border-radius: 14px;
+  padding: 4px 14px;
+  font: 600 14px/20px system-ui;
+  color: #fff;
+  background: var(--primary);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* A finger-sized target. */
+.eb-banner button::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+}
+.eb-banner button:active {
+  opacity: 0.8;
 }
 @keyframes eb-peek {
-  8%,
-  90% {
+  6%,
+  94% {
     transform: none;
   }
 }
@@ -253,9 +272,8 @@
   transform: translateY(100%);
   pointer-events: none;
 }
-/* On a Mac the pill is a banner along the top edge, styled like the pull-down one: which partner this
-   is and what it gives, the pill's label as the button to press, and the dismiss cross. While points
-   are tracked it says "EuroBonus is enabled" instead, and content.js takes it away after a moment. */
+/* On a Mac the pill is a banner along the top edge, styled like the one above: which partner this is
+   and what it gives, the pill's label as the button to press, and the dismiss cross. */
 .eb-pill.is-bar {
   inset: 0 0 auto;
   justify-content: center;
@@ -323,32 +341,9 @@
 .eb-pill.is-bar button:hover {
   opacity: 0.8;
 }
-.eb-bar-enabled {
+/* Points are tracked: the banner that says so takes its place. */
+.eb-pill.is-bar[data-state="activated"] {
   display: none;
-}
-/* Points are tracked: the banner stays up, saying so. */
-.eb-pill.is-bar[data-state="activated"],
-.eb-pill.is-bar[data-state="activated"].is-confirming {
-  display: flex;
-  pointer-events: auto;
-  animation: none;
-  cursor: default;
-}
-.eb-pill.is-bar[data-state="activated"] > span:first-of-type,
-.eb-pill.is-bar[data-state="activated"] .eb-bar-about {
-  display: none;
-}
-.eb-pill.is-bar[data-state="activated"] .eb-bar-enabled {
-  display: inline;
-  font-weight: 600;
-}
-/* No blue line on a Mac: the banner itself said it. */
-.eb-pill.is-bar[data-state="activated"] ~ .eb-banner:not(.is-note) {
-  display: none;
-}
-/* The checkmark in place of the EB mark, in EB blue on the page's colours. */
-.eb-pill.is-bar.is-confirming::before {
-  border-color: var(--primary);
 }
 /* While an activation runs the EB mark stays, and the spinner goes in the button, before its label. */
 .eb-pill.is-bar[data-state="working"] svg {
@@ -371,15 +366,6 @@
   border-top-color: #fff;
   border-radius: 50%;
   animation: eb-spin 0.8s linear infinite;
-}
-/* The cross stays while the banner confirms: it can be closed before it leaves. */
-.eb-pill.is-bar.is-confirming button {
-  display: block;
-}
-.eb-pill.is-bar.is-leaving {
-  opacity: 0;
-  transform: translateY(-100%);
-  pointer-events: none;
 }
 .small-viewport-probe {
   position: fixed;
@@ -545,7 +531,7 @@
     animation: none;
   }
   /* The banner appears and goes without sliding; its animation still has to end. */
-  .eb-banner.is-peeking .eb-banner-panel {
+  .eb-banner-panel {
     animation-timing-function: step-start;
   }
 }

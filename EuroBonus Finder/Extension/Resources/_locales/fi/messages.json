@@ -233,10 +233,46 @@
   },
   "bannerActivated": {
     "message": "EuroBonus on käytössä",
-    "description": "Banner at the top of a partner site, pulled down by a tap, while points are tracked."
+    "description": "Banner at the top of a partner site, shown for a moment while points are tracked. Also a heading in the popup."
   },
   "bannerExtensions": {
     "message": "Avaa EuroBonus Finder Laajennukset-valikosta",
-    "description": "Banner shown once, the first time the pill is dismissed. 'Extensions' is Safari's menu, marked with a puzzle piece shown after the text."
+    "description": "Banner shown the first time the pill is dismissed, and when the banner's Open button cannot open the extension. 'Extensions' is Safari's menu, marked with a puzzle piece shown after the text."
+  },
+  "bannerOpen": {
+    "message": "Avaa",
+    "description": "Button in the banner that says EuroBonus is enabled: opens the extension's popup. Keep it to one word."
+  },
+  "bannerOpenLabel": {
+    "message": "Avaa EuroBonus Finder",
+    "description": "What a screen reader says for the banner's Open button."
+  },
+  "popupActivatedDesc": {
+    "message": "Aktivoitu {time}. Tee ostoksesi tavalliseen tapaan ja maksa täällä Safarissa.",
+    "description": "Popup on a partner site while points are tracked, under 'EuroBonus is enabled'. {time} = day and time of the activation."
+  },
+  "popupTerms": {
+    "message": "Katso ehdot SAS:n sivuilta",
+    "description": "Popup button while points are tracked: opens the partner's page at SAS Online Shopping."
+  },
+  "popupCookiesTitle": {
+    "message": "Evästeet tarvitaan",
+    "description": "Popup on a partner site: activated, but the site's cookies were declined."
+  },
+  "popupCookiesDesc": {
+    "message": "Hyväksy kaupan evästeet, jotta ostos rekisteröityy.",
+    "description": "Popup, under popupCookiesTitle."
+  },
+  "popupReadyTitle": {
+    "message": "Ei vielä aktivoitu",
+    "description": "Popup on a partner site before points are activated."
+  },
+  "popupReadyDesc": {
+    "message": "Aktivoi ennen maksamista, niin ansaitset pisteitä.",
+    "description": "Popup, under popupReadyTitle, when the user is logged in."
+  },
+  "popupLoginDesc": {
+    "message": "Kirjaudu SAS:n sivulla ennen maksamista, niin ansaitset pisteitä.",
+    "description": "Popup, under popupReadyTitle, when the user has to log in."
   }
 }

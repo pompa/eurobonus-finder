@@ -18,9 +18,6 @@
   const PILL_RISE_MS = 320;
   // Safari on a Mac. iPad Safari also says "Macintosh", but has touch points.
   const ON_MAC = /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints === 0;
-  // How long the Mac banner says "EuroBonus is enabled" before it leaves, and how long leaving takes.
-  const BAR_ENABLED_MS = 5000;
-  const BAR_LEAVE_MS = 320;
   const STYLESHEET_TIMEOUT_MS = 5000;
   const TUTORIAL_STEP_COUNT = 4;
   const COACH_GUTTER = 12;
@@ -79,6 +76,7 @@
   const googlePartnersOnPage = new Set();
   const answers = {
     "ebfinder-affiliate-cookies": affiliateCookieNames,
+    "ebfinder-reopen-consent": () => reopenConsentBanner(),
     "ebfinder-detected": () => ({ matches: [...googlePartnersOnPage] }),
   };
   api.runtime.onMessage.addListener((message, _sender, sendResponse) => {
@@ -371,8 +369,8 @@
       landingOnThisPage(click?.landing) || click?.link || (loginNeeded ? config.loyaltyKeyLogin : campaign.url);
   };
 
-  // On a Mac, once points are tracked the banner says so for a moment, then leaves the page for good.
-  // It says so once per site for as long as the tab lives, like a dismissal (see pillDismissed).
+  // While points are tracked, the banner says so once per site for as long as the tab lives,
+  // like a dismissal (see pillDismissed), and every time an activation succeeds.
   const enabledShown = () => {
     try {
       return sessionStorage.getItem("ebfinderEnabledShown") !== null;
@@ -380,22 +378,16 @@
       return false;
     }
   };
-  const leaveSoon = (pill) => {
-    if ("leaving" in pill.dataset) return;
-    pill.dataset.leaving = "";
+  const showEnabledBanner = (banner) => {
     try {
       sessionStorage.setItem("ebfinderEnabledShown", "");
     } catch {}
-    setTimeout(() => {
-      pill.classList.add("is-leaving");
-      setTimeout(() => pill.getRootNode().host?.remove(), BAR_LEAVE_MS);
-    }, BAR_ENABLED_MS);
+    peekBanner(banner);
   };
 
   // The pill's label says what the user has to do for points to be tracked. Once they are, it is
   // hidden; when that happens in front of the user, it confirms with a checkmark and fades out.
-  // The Mac's banner is the same element in another layout (see showPill): there, tracked points
-  // show as "EuroBonus is enabled" until leaveSoon takes the banner away.
+  // The banner takes over from there: it says that EuroBonus is enabled, and leaves.
   const showPillState = (pill, campaign, state) => {
     const labels = { activated: "pillActivated", cookiesNeeded: "pillCookiesNeeded", loginRequired: "pillLoginRequired", working: "pillWorking" };
     const label = t(labels[state] || "activate");
@@ -406,12 +398,10 @@
     if (state === "activated" && before !== "activated") finishTutorial();
     pill.dataset.state = state;
     pill.querySelector("span").textContent = label;
-    const enabledOnMac = state === "activated" && ON_MAC;
-    pill.setAttribute("aria-label", enabledOnMac ? t("bannerActivated") : `${label}: ${campaign.name}. ${earnText(campaign)}`);
-    if (enabledOnMac) leaveSoon(pill);
-    // The banner comes down once on its own, so the blue line it leaves behind is known as ours.
-    // Not on a Mac, where the banner itself says it.
-    else if (justActivated && pill.isConnected) peekBanner(pill.nextElementSibling);
+    pill.setAttribute("aria-label", `${label}: ${campaign.name}. ${earnText(campaign)}`);
+    if (justActivated || (state === "activated" && before !== "activated" && !enabledShown())) {
+      showEnabledBanner(pill.nextElementSibling);
+    }
   };
 
   const renderPillState = async (pill, campaign) => {
@@ -460,13 +450,10 @@
     // The first time, the banner says where the same actions are before everything leaves.
     api.storage.local.set({ pillDismissTipShown: true }).catch(() => {});
     pill.remove();
-    banner.innerHTML = `<span class="eb-banner-panel">${EB_MARK}<span>${t("bannerExtensions")}</span>${EXTENSIONS_ICON}</span>`;
-    banner.role = "status";
-    banner.classList.add("is-note");
-    peekBanner(banner).then(() => root.remove());
+    showExtensionsNote(banner).then(() => root.remove());
   };
 
-  // The banner pulls down from the top edge, stays for a moment and goes back up.
+  // The banner comes down from the top edge, stays for a moment and goes back up.
   const peekBanner = (banner) =>
     new Promise((resolve) => {
       banner.classList.add("is-peeking");
@@ -479,34 +466,24 @@
         { once: true },
       );
     });
-  // While points are tracked, a blue line along the top edge stands in for the pill; a tap on it pulls the banner down.
-  // Not on a Mac, where the banner itself says so and leaves; there it only carries the note after a dismissal.
+  // Where to find the extension in Safari, for when we cannot open it.
+  const showExtensionsNote = (banner) => {
+    banner.innerHTML = `<div class="eb-banner-panel">${EB_MARK}<span>${t("bannerExtensions")}</span>${EXTENSIONS_ICON}</div>`;
+    return peekBanner(banner);
+  };
+
+  // Says that EuroBonus is enabled. Its button opens the extension, which says more (popup.js).
   const newBanner = () => {
-    const banner = document.createElement("button");
-    banner.type = "button";
+    const banner = document.createElement("div");
     banner.className = "eb-banner";
+    banner.role = "status";
     banner.popover = "manual";
-    banner.innerHTML = `<span class="eb-banner-panel">${EB_MARK}<span>${t("bannerActivated")}</span></span>`;
-    const peek = () => banner.checkVisibility() && !banner.classList.contains("is-peeking") && peekBanner(banner);
-    banner.addEventListener("click", peek);
-    // Pulling down on a page that is at its top pulls the banner down with it.
-    // Nothing under the finger may have scrolled either: a menu or a page that scrolls in a box of its own.
-    const atTop = (el) => !el || (el.scrollTop <= 0 && atTop(el.parentElement));
-    let pullFrom = null;
-    addEventListener(
-      "touchstart",
-      (e) => (pullFrom = e.touches.length === 1 && scrollY <= 0 && atTop(e.target) ? e.touches[0].clientY : null),
-      { passive: true },
-    );
-    addEventListener(
-      "touchmove",
-      (e) => {
-        if (pullFrom === null || e.touches[0].clientY - pullFrom <= 60) return;
-        pullFrom = null;
-        peek();
-      },
-      { passive: true },
-    );
+    banner.innerHTML =
+      `<div class="eb-banner-panel">${EB_MARK}<span>${t("bannerActivated")}</span>` +
+      `<button type="button" aria-label="${t("bannerOpenLabel")}">${t("bannerOpen")}</button></div>`;
+    banner.querySelector("button").addEventListener("click", async () => {
+      if (!(await sendToBackground({ type: "open-popup" }))) showExtensionsNote(banner);
+    });
     return banner;
   };
 
@@ -533,40 +510,28 @@
         Object.assign(document.createElement("strong"), { textContent: t("bannerTitle", { name: campaign.name }) }),
         ` ${earnText(campaign)}`,
       );
-      const enabled = Object.assign(document.createElement("span"), {
-        className: "eb-bar-enabled",
-        textContent: t("bannerActivated"),
-      });
-      pill.querySelector("button").before(about, enabled);
+      pill.querySelector("button").before(about);
     }
     pill.addEventListener("click", (e) => {
       e.preventDefault();
       if (e.target.closest("button")) return dismissPill(root, pill, banner);
-      // Only the Mac's banner is still there while points are tracked: nothing to press.
-      if (pill.dataset.state === "activated") return;
       // Cookies were declined after an activation: the site's banner comes back, where we know how.
       if (pill.dataset.state === "cookiesNeeded" && reopenConsentBanner()) return;
       activate(pill, campaign);
     });
-    // Not awaited: the pill shows at once and its state follows. The Mac's banner says more, so it waits
-    // for the state, and stays away when it would only repeat that points are tracked.
-    // (Read before rendering, which marks it shown.)
-    const shownBefore = ON_MAC && enabledShown();
-    const rendered = renderPillState(pill, campaign);
-    if (ON_MAC) {
-      await rendered;
-      if (pill.dataset.state === "activated" && !pill.classList.contains("is-confirming") && shownBefore) {
-        root.remove();
-        return null;
-      }
-    }
-    watchPillState(pill, campaign);
-
     const smallViewport = document.createElement("div");
     smallViewport.className = "small-viewport-probe";
     shadow.append(pill, banner, smallViewport);
     pill.showPopover();
     banner.showPopover();
+    // Not awaited: the pill shows at once and its state follows. The Mac's banner says more, so it waits.
+    const rendered = renderPillState(pill, campaign);
+    if (ON_MAC) {
+      pill.hidden = true;
+      await rendered;
+      pill.hidden = false;
+    }
+    watchPillState(pill, campaign);
     // A Mac's window has no Safari bars that come and go.
     if (ON_MAC) return pill;
 

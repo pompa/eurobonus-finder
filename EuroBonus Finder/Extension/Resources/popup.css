@@ -36,6 +36,23 @@ strong {
   border-radius: 16px;
   background: -apple-system-secondary-grouped-background;
 }
+/* A mark before the activation state: a check when points are on, an exclamation mark when something is left to do. */
+#activation::before {
+  content: "!";
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0 8px;
+  border-radius: 50%;
+  font: 700 15px/24px system-ui;
+  text-align: center;
+  color: #fff;
+  background: #c26a00;
+}
+#activation[data-state="activated"]::before {
+  content: "✓";
+  background: var(--primary);
+}
 .empty {
   flex: 1;
   display: flex;

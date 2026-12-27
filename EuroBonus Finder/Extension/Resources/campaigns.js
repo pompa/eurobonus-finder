@@ -195,12 +195,14 @@ globalThis.EBCampaigns = (() => {
     await write({ activations: { ...Object.fromEntries(held), [partnerId]: now } });
   };
 
-  // For a page: the background script holds the login, the page knows its cookies.
+  const getActivatedAt = async (partnerId) => (await read("activations"))?.[partnerId];
+
+  // For a page or the popup: the background script holds the login, the page knows its cookies.
   const readActivationState = async (campaign, hasAffiliateCookie) =>
     activationState({
       now: Date.now(),
       loginExpiresAt: await api.runtime.sendMessage({ type: "shopping-login" }).catch(() => 0),
-      activatedAt: (await read("activations"))?.[campaign.partnerId],
+      activatedAt: await getActivatedAt(campaign.partnerId),
       hasAffiliateCookie,
       // False for a Partner that tracks a purchase on its own side, such as Amazon.
       tracksByCookie: campaign.tracksByCookie !== false,
@@ -228,6 +230,7 @@ globalThis.EBCampaigns = (() => {
     hasPendingLogin,
     takePendingLogin,
     recordActivation,
+    getActivatedAt,
     readActivationState,
   };
 })();
