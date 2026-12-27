@@ -30,7 +30,7 @@ export default function PrivacyPage() {
         <li>
           <Trans>
             The extension checks <strong>on your device</strong> whether the site you are on is a
-            EuroBonus partner. That check never leaves your iPhone or iPad.
+            EuroBonus partner. That check never leaves your device.
           </Trans>
         </li>
         <li>
