@@ -8,6 +8,9 @@ export const chromeExtensionUrl =
   'https://chromewebstore.google.com/detail/sas-eurobonus-finder/mkodkaejnhpkbmlgdbnimeaakobcoegn';
 export const repositoryUrl = 'https://github.com/pompa/eurobonus-finder';
 export const newIssueUrl = `${repositoryUrl}/issues/new`;
+export const gitHubUrl = 'https://link.pompa.se/gh';
+export const xUrl = 'https://link.pompa.se/x';
+export const linkedInUrl = 'https://link.pompa.se/ln';
 export const supportEmail = 'support@pompa.se';
 export const supportMailto = 'mailto:support+ebfinder@pompa.se';
 

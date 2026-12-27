@@ -264,12 +264,6 @@
   color: var(--label);
 }
 
-.separator {
-  height: 0.5px;
-  margin: 16px 0;
-  background: var(--separator);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .sheet,
   .sheet-backdrop,

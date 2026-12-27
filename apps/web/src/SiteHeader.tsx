@@ -1,19 +1,9 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useShared } from '@void/react';
 import { type ReactNode, useState } from 'react';
-import { type Locale, localePath, locales } from './i18n';
-import { ArrowRightIcon, DownloadIcon, GlobeIcon } from './icons';
-import { appStoreUrl } from './links';
-import { LinkButton, Select, Separator, Sheet } from './ui';
-
-// Each language in its own words. The Norwegian Locale is `nb`; people look for "NO".
-const languageNames: Record<Locale, { code: string; name: string }> = {
-  en: { code: 'EN', name: 'English' },
-  sv: { code: 'SV', name: 'Svenska' },
-  nb: { code: 'NO', name: 'Norsk' },
-  da: { code: 'DA', name: 'Dansk' },
-  fi: { code: 'FI', name: 'Suomi' },
-};
+import { localePath } from './i18n';
+import { ArrowRightIcon, DownloadIcon } from './icons';
+import { type ButtonSize, LinkButton, Sheet } from './ui';
 
 /**
  * The navigation banner. Wide: the links in a row. Narrow: a menu button that opens a bottom
@@ -25,7 +15,6 @@ export function SiteHeader() {
   const { locale, pathname } = useShared();
   const [menuOpen, setMenuOpen] = useState(false);
   const links = [
-    { path: '/downloads/', label: t`Downloads` },
     { path: '/support/', label: t`Support` },
     { path: '/about/', label: t`About` },
   ];
@@ -48,8 +37,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="site-actions">
-          <LocaleSelect className="wide-only" />
-          <GetTheApp size="small" hideElsewhere short />
+          <GetTheApp size="small" short />
           <Sheet
             open={menuOpen}
             onOpenChange={setMenuOpen}
@@ -75,13 +63,6 @@ export function SiteHeader() {
                 </SheetLink>
               ))}
             </nav>
-            <div className="sheet-row">
-              <span>
-                <Trans>Language</Trans>
-              </span>
-              <LocaleSelect />
-            </div>
-            <Separator />
             <GetTheApp size="large" block short />
           </Sheet>
         </div>
@@ -107,71 +88,29 @@ function SheetLink({
   );
 }
 
-/**
- * The App Store button where the App Store link works (Apple devices); elsewhere, a link to the
- * Downloads page. Both are in the page; `data-app-store` on `<html>` shows one (src/appStore.ts).
- */
+/** The main action across the site: it leads to the Downloads page. */
 export function GetTheApp({
   size,
   block,
-  hideElsewhere,
   short,
 }: {
-  size?: 'small' | 'medium' | 'large';
+  size?: ButtonSize;
   block?: boolean;
-  /** Show nothing where the App Store can't help, instead of the Downloads link. */
-  hideElsewhere?: boolean;
-  /** "Download" instead of "Get the app", where space is tight (the header). */
+  /** "Get app" instead of "Get the app", where space is tight (the navigation). */
   short?: boolean;
 }) {
-  const { locale } = useShared();
-  return (
-    <>
-      <LinkButton
-        variant="primary"
-        size={size}
-        block={block}
-        className="app-store-only"
-        href={appStoreUrl}
-      >
-        <DownloadIcon />
-        {short ? <Trans>Download</Trans> : <Trans>Get the app</Trans>}
-      </LinkButton>
-      {!hideElsewhere && (
-        <LinkButton
-          variant="primary"
-          size={size}
-          block={block}
-          className="no-app-store-only"
-          href={localePath(locale, '/downloads/')}
-        >
-          <Trans>Where it runs</Trans>
-        </LinkButton>
-      )}
-    </>
-  );
-}
-
-/** Opens the same page in another Locale. The page's `hreflang` links do the same for search engines. */
-function LocaleSelect({ className }: { className?: string }) {
-  const { t } = useLingui();
   const { locale, pathname } = useShared();
   return (
-    <Select
-      className={className}
-      label={t`Language`}
-      icon={<GlobeIcon />}
-      value={locale}
-      items={locales.map((value) => ({
-        value,
-        label: languageNames[value].name,
-        short: languageNames[value].code,
-        lang: value,
-      }))}
-      onValueChange={(next) => {
-        location.href = localePath(next, pathname) + location.search;
-      }}
-    />
+    <LinkButton
+      variant="primary"
+      size={size}
+      block={block}
+      href={localePath(locale, '/downloads/')}
+      aria-current={pathname.startsWith('/downloads/') ? 'page' : undefined}
+    >
+      <DownloadIcon />
+      {short ? <Trans>Get app</Trans> : <Trans>Get the app</Trans>}
+    </LinkButton>
   );
 }
 

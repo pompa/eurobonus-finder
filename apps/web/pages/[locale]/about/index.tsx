@@ -3,7 +3,13 @@ import { useShared } from '@void/react';
 import { Hero } from '../../../src/Hero';
 import { Card, CardActions, LinkButton } from '../../../src/ui';
 import { localePath } from '../../../src/i18n';
-import { chromeExtensionUrl, repositoryUrl } from '../../../src/links';
+import {
+  chromeExtensionUrl,
+  gitHubUrl,
+  linkedInUrl,
+  repositoryUrl,
+  xUrl,
+} from '../../../src/links';
 
 export default function AboutPage() {
   const { locale } = useShared();
@@ -53,13 +59,13 @@ export default function AboutPage() {
       <Card title={<Trans>Made by</Trans>}>
         <p>Ronald Pompa</p>
         <CardActions>
-          <LinkButton variant="secondary" href="https://link.pompa.se/gh">
+          <LinkButton variant="secondary" href={gitHubUrl}>
             GitHub
           </LinkButton>
-          <LinkButton variant="secondary" href="https://link.pompa.se/x">
+          <LinkButton variant="secondary" href={xUrl}>
             X
           </LinkButton>
-          <LinkButton variant="secondary" href="https://link.pompa.se/ln">
+          <LinkButton variant="secondary" href={linkedInUrl}>
             LinkedIn
           </LinkButton>
         </CardActions>

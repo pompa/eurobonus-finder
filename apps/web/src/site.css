@@ -15,6 +15,25 @@
   --page-width: 760px;
   --header-height: 60px;
 }
+/* The theme picked in the footer (src/theme.ts); without one, the system's. */
+html[data-theme='light'] {
+  color-scheme: light;
+}
+html[data-theme='dark'] {
+  color-scheme: dark;
+}
+html[data-theme='dark'] .light-only,
+html:not([data-theme='dark']) .dark-only {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]) .light-only {
+    display: none;
+  }
+  html:not([data-theme]) .dark-only {
+    display: revert;
+  }
+}
 * {
   box-sizing: border-box;
 }
@@ -143,8 +162,7 @@ code {
   height: 18px;
 }
 @container site-header (width < 760px) {
-  .site-nav,
-  .site-actions .wide-only {
+  .site-nav {
     display: none;
   }
   .menu-trigger {
@@ -154,13 +172,8 @@ code {
     padding: 0 12px 0 16px;
   }
 }
-/* Narrow, with the App Store button in the bar: the icon alone stands for the name. */
+/* Narrow, with the "Get app" button in the bar: the icon alone stands for the name. */
 @container site-header (width < 460px) {
-  html:not([data-app-store='no']) .brand span {
-    display: none;
-  }
-}
-@container site-header (width < 340px) {
   .brand span {
     display: none;
   }
@@ -195,23 +208,6 @@ code {
   height: 16px;
   color: var(--secondary-label);
 }
-.sheet-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 50px;
-  padding: 0 8px 0 16px;
-  border-radius: 16px;
-  background: var(--secondary-grouped-background);
-  color: var(--label);
-  font-size: 17px;
-}
-
-/* Where the App Store can't help, the Downloads page takes its place (src/appStore.ts). */
-html[data-app-store='no'] .app-store-only,
-html:not([data-app-store='no']) .no-app-store-only {
-  display: none !important;
-}
 
 /* Footer. */
 .site-footer {
@@ -225,15 +221,25 @@ html:not([data-app-store='no']) .no-app-store-only {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 20px;
-  margin-bottom: 12px;
 }
-.site-footer a {
+.site-footer nav a {
   color: var(--foreground);
   font-weight: 600;
   text-decoration: none;
 }
-.site-footer p {
-  margin: 0;
+.footer-icons {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px;
+}
+.footer-icons .btn {
+  color: var(--foreground);
+}
+.footer-icons .select-trigger {
+  margin-left: auto;
+}
+.footer-icons svg {
+  display: block;
 }
 
 /* Page top. */
@@ -275,50 +281,66 @@ h2 {
   font-size: 22px;
 }
 
-/* App icons on the Downloads page's cards. */
+/* Apple's app icons on the Downloads page. The shadow follows the image's own shape. */
 .store-icon {
-  display: block;
   width: 56px;
   height: 56px;
   margin-bottom: 16px;
-  border-radius: 13px;
-  box-shadow: 0 4px 14px rgb(0 0 0 / 0.15);
+  filter: drop-shadow(0 4px 7px rgb(0 0 0 / 0.15));
+}
+.hero .store-icon {
+  width: 112px;
+  height: 112px;
+  margin: 0 auto;
 }
 
-/* Where it runs, on the Downloads page. */
-.availability {
-  padding: 0;
-  list-style: none;
+/* The table on the "Where it runs" page. */
+.platforms {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 16px;
 }
-.availability li {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 4px 16px;
-  margin: 0;
-  padding: 10px 0;
+.platforms th,
+.platforms td {
+  padding: 12px 12px 12px 0;
+  text-align: left;
 }
-.availability li + li {
+.platforms tr > :last-child {
+  padding-right: 0;
+}
+.platforms thead th {
+  padding-top: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--secondary-label);
+}
+.platforms tbody tr {
   border-top: 0.5px solid var(--separator);
 }
-.availability strong {
+.platforms tbody th {
+  font-weight: 600;
+}
+.platforms tbody td {
+  color: var(--secondary-label);
+}
+.works {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  margin-right: auto;
+  gap: 6px;
 }
-.availability strong::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--secondary-label);
+.works svg {
+  width: 16px;
+  height: 16px;
+  color: var(--destructive);
 }
-.availability [data-available='yes'] strong::before {
-  background: var(--success);
+.works[data-works='yes'] {
+  color: var(--label);
 }
-.availability [data-available='no'] strong::before {
-  background: var(--destructive);
+.works[data-works='yes'] svg {
+  color: var(--success);
+}
+.platforms-note {
+  text-align: center;
 }
 
 /* Content panels: the coach card, stacked. */
@@ -352,9 +374,6 @@ h2 {
 .panel-icon svg {
   width: 24px;
   height: 24px;
-}
-.panel.highlight {
-  outline: 2px solid var(--primary);
 }
 .features {
   display: grid;
@@ -407,21 +426,6 @@ h2 {
 }
 .compact-steps li {
   margin-bottom: 4px;
-}
-.checklist {
-  padding: 0;
-  list-style: none;
-}
-.checklist li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.checklist svg {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  color: var(--success);
 }
 
 /* Partners page. */
@@ -476,9 +480,12 @@ h2 {
   .hero {
     padding-top: 28px;
   }
-  .hero .icon {
+  .hero .icon,
+  .hero .store-icon {
     width: 96px;
     height: 96px;
+  }
+  .hero .icon {
     border-radius: 22px;
   }
 }
