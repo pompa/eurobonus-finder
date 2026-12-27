@@ -502,6 +502,7 @@ main.wide {
   }
   .v-card {
     padding-inline: 8px;
+    font-size: clamp(11px, 4vw, 15px);
   }
 }
 
