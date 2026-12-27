@@ -27,11 +27,11 @@ msgstr "{points, plural, one {# piste} other {# pistettä}}"
 msgid "<0>A stored copy of the partner list</0>, refreshed a few times a day."
 msgstr "<0>Tallennettu kopio kumppanilistasta</0>, joka päivitetään muutaman kerran päivässä."
 
-#: pages/[locale]/index.tsx:96
+#: pages/[locale]/index.tsx:88
 msgid "<0>Enable the extension</0> in Settings → Apps → Safari → Extensions, and allow it on all websites. On a Mac: Safari → Settings → Extensions."
 msgstr "<0>Ota laajennus käyttöön</0> kohdassa Asetukset → Apit → Safari → Laajennukset ja salli se kaikilla verkkosivustoilla. Macissa: Safari → Asetukset → Laajennukset."
 
-#: pages/[locale]/index.tsx:88
+#: pages/[locale]/index.tsx:80
 msgid "<0>Get the app</0> from the App Store on your iPhone, iPad or Mac."
 msgstr "<0>Lataa appi</0> App Storesta iPhonellesi, iPadillesi tai Macillesi."
 
@@ -39,7 +39,7 @@ msgstr "<0>Lataa appi</0> App Storesta iPhonellesi, iPadillesi tai Macillesi."
 msgid "<0>SAS, Scandinavian Airlines</0>, or the <1>EuroBonus</1> loyalty program."
 msgstr "<0>SAS, Scandinavian Airlines</0> tai <1>EuroBonus</1>-kanta-asiakasohjelma."
 
-#: pages/[locale]/index.tsx:105
+#: pages/[locale]/index.tsx:97
 msgid "<0>Shop as usual.</0> When a site earns EuroBonus points, EuroBonus Finder gives you a nudge to log in via SAS first. That's it: points secured."
 msgstr "<0>Tee ostoksia kuten ennenkin.</0> Kun sivustolta saa EuroBonus-pisteitä, EuroBonus Finder muistuttaa sinua kirjautumaan ensin SAS:n kautta. Siinä kaikki: pisteet turvattu."
 
@@ -78,7 +78,7 @@ msgstr "Varoituskolmio EuroBonus Finderin vieressä Safarin asetuksissa tarkoitt
 #: pages/[locale]/about/index.server.ts:6
 #: pages/[locale]/about/index.tsx:18
 #: src/SiteFooter.tsx:14
-#: src/SiteHeader.tsx:21
+#: src/SiteHeader.tsx:19
 msgid "About"
 msgstr "Tietoja"
 
@@ -114,10 +114,6 @@ msgstr "Takaisin appiin"
 msgid "Because nothing about you is ever collected, there is nothing held about you to access, correct, export, or delete. Deleting the app deletes the on-device data described above."
 msgstr "Koska sinusta ei koskaan kerätä mitään, sinusta ei myöskään ole tallessa mitään, mitä voisi tarkastella, korjata, viedä tai poistaa. Kun poistat apin, myös yllä kuvatut laitteelle tallennetut tiedot poistuvat."
 
-#: pages/[locale]/index.tsx:31
-msgid "Beta and downloads"
-msgstr "Beeta ja lataukset"
-
 #: pages/[locale]/privacy/index.tsx:176
 msgid "Changes"
 msgstr "Muutokset"
@@ -142,7 +138,7 @@ msgstr "Lapset"
 msgid "Click <0>Edit Websites…</0>, then set <1>When visiting other websites</1> to <2>Allow</2>."
 msgstr "Klikkaa <0>Muokkaa verkkosivustoja…</0> ja aseta <1>Muilla verkkosivustoilla vierailtaessa</1> -asetukseksi <2>Salli</2>."
 
-#: src/SiteHeader.tsx:47
+#: src/SiteHeader.tsx:45
 msgid "Close"
 msgstr "Sulje"
 
@@ -183,15 +179,13 @@ msgstr "Vastuuvapauslauseke"
 msgid "Does it work in Chrome or on Android?"
 msgstr "Toimiiko se Chromessa tai Androidilla?"
 
-#: src/SiteHeader.tsx:121
-#: src/SiteHeader.tsx:131
+#: src/SiteHeader.tsx:112
 msgid "Download"
 msgstr "Lataa"
 
 #: pages/[locale]/downloads/index.server.ts:8
 #: pages/[locale]/downloads/index.tsx:11
 #: src/SiteFooter.tsx:16
-#: src/SiteHeader.tsx:19
 msgid "Downloads"
 msgstr "Lataukset"
 
@@ -301,8 +295,7 @@ msgid "Get extensions to customize Safari on iPhone"
 msgstr "Hanki laajennuksia Safarin muokkaamiseen iPhonessa"
 
 #: pages/[locale]/downloads/index.tsx:18
-#: src/SiteHeader.tsx:121
-#: src/SiteHeader.tsx:131
+#: src/SiteHeader.tsx:112
 msgid "Get the app"
 msgstr "Lataa appi"
 
@@ -314,11 +307,11 @@ msgstr "Siirry etusivulle"
 msgid "Help with EuroBonus Finder: check the extension, report a bug, or email us."
 msgstr "Apua EuroBonus Finderiin: tarkista laajennus, ilmoita bugista tai lähetä meille sähköpostia."
 
-#: src/SiteHeader.tsx:60
+#: src/SiteHeader.tsx:58
 msgid "Home"
 msgstr "Etusivu"
 
-#: pages/[locale]/index.tsx:82
+#: pages/[locale]/index.tsx:74
 msgid "How it works"
 msgstr "Näin se toimii"
 
@@ -378,13 +371,13 @@ msgstr "Etsitään EuroBonus Finderia tältä sivulta. Tämä kestää muutaman 
 msgid "Made by"
 msgstr "Tekijä"
 
-#: src/SiteHeader.tsx:33
-#: src/SiteHeader.tsx:58
+#: src/SiteHeader.tsx:31
+#: src/SiteHeader.tsx:56
 msgid "Main"
 msgstr "Päävalikko"
 
-#: src/SiteHeader.tsx:46
-#: src/SiteHeader.tsx:52
+#: src/SiteHeader.tsx:44
+#: src/SiteHeader.tsx:50
 msgid "Menu"
 msgstr "Valikko"
 
@@ -393,7 +386,7 @@ msgid "My points haven't arrived"
 msgstr "Pisteeni eivät ole tulleet"
 
 #: pages/[locale]/about/index.tsx:26
-#: pages/[locale]/index.tsx:115
+#: pages/[locale]/index.tsx:107
 msgid "My wife and I shop almost entirely on our phones, and we kept discovering <0>after</0> checkout that the store was a EuroBonus partner all along. Tons of points, gone. Poof."
 msgstr "Vaimoni ja minä teemme ostoksemme lähes kokonaan puhelimella, ja huomasimme kerta toisensa jälkeen vasta ostoksen <0>jälkeen</0>, että kauppa olikin EuroBonus-kumppani. Valtavasti pisteitä, menetetty. Puff."
 
@@ -409,7 +402,7 @@ msgstr "Älä enää koskaan menetä <0>EuroBonus-pisteitä</0>. Saat Safarissa 
 msgid "No"
 msgstr "Ei"
 
-#: pages/[locale]/index.tsx:73
+#: pages/[locale]/index.tsx:65
 msgid "No accounts, no tracking, no ads. The check runs on your device. <0>Privacy Policy</0>"
 msgstr "Ei tilejä, ei seurantaa, ei mainoksia. Tarkistus tehdään laitteellasi. <0>Tietosuojakäytäntö</0>"
 
@@ -495,7 +488,7 @@ msgstr "Tietosuojakäytäntö"
 msgid "Private Browsing?"
 msgstr "Yksityinen selaus?"
 
-#: pages/[locale]/index.tsx:70
+#: pages/[locale]/index.tsx:62
 msgid "Private by design"
 msgstr "Yksityisyys sisäänrakennettuna"
 
@@ -507,7 +500,7 @@ msgstr "Kysymyksiä tietosuojasta: <0>support@pompa.se</0> tai <1>tee ilmoitus</
 msgid "Rather write? We read every message and answer as soon as we can."
 msgstr "Kirjoitatko mieluummin? Luemme jokaisen viestin ja vastaamme niin pian kuin voimme."
 
-#: pages/[locale]/index.tsx:122
+#: pages/[locale]/index.tsx:114
 msgid "Read the story"
 msgstr "Lue tarina"
 
@@ -527,11 +520,11 @@ msgstr "Safari päättää, missä laajennukset saavat toimia. Avaa <0>Asetukset
 msgid "Safari hasn't started EuroBonus Finder on this page. Turn it on with the steps below, then come back here."
 msgstr "Safari ei ole käynnistänyt EuroBonus Finderia tällä sivulla. Ota se käyttöön alla olevien ohjeiden avulla ja palaa sitten tänne."
 
-#: pages/[locale]/index.tsx:46
+#: pages/[locale]/index.tsx:38
 msgid "Safari on iPhone, iPad and Mac, the places you actually shop."
 msgstr "Safari iPhonella, iPadilla ja Macilla, siellä missä oikeasti teet ostoksesi."
 
-#: pages/[locale]/index.tsx:55
+#: pages/[locale]/index.tsx:47
 msgid "Same data as the official extension"
 msgstr "Samat tiedot kuin virallisessa laajennuksessa"
 
@@ -558,7 +551,7 @@ msgstr "Vieläkin jumissa?"
 #: pages/[locale]/support/index.server.ts:8
 #: pages/[locale]/support/index.tsx:13
 #: src/SiteFooter.tsx:17
-#: src/SiteHeader.tsx:20
+#: src/SiteHeader.tsx:18
 msgid "Support"
 msgstr "Tuki"
 
@@ -706,7 +699,7 @@ msgstr "Käytätkö Chromea tietokoneella? SAS:lla on oma <0>EuroBonus Finder Ch
 msgid "Verify extension"
 msgstr "Tarkista laajennus"
 
-#: pages/[locale]/index.tsx:58
+#: pages/[locale]/index.tsx:50
 msgid "We read the same partner list SAS uses for its own Chrome extension, so shops and points are always up to date."
 msgstr "Luemme saman kumppanilistan, jota SAS käyttää omassa Chrome-laajennuksessaan, joten kaupat ja pisteet ovat aina ajan tasalla."
 
@@ -730,11 +723,11 @@ msgid "Why EuroBonus Finder exists, and who makes it."
 msgstr "Miksi EuroBonus Finder on olemassa ja kuka sen tekee."
 
 #: pages/[locale]/about/index.tsx:24
-#: pages/[locale]/index.tsx:113
+#: pages/[locale]/index.tsx:105
 msgid "Why it exists"
 msgstr "Miksi se on olemassa"
 
-#: pages/[locale]/index.tsx:43
+#: pages/[locale]/index.tsx:35
 msgid "Works where the official one doesn't"
 msgstr "Toimii siellä, missä virallinen ei"
 

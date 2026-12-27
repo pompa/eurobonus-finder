@@ -22,14 +22,6 @@ export default function LandingPage() {
         </p>
         <p className="hero-actions">
           <GetTheApp size="large" />
-          <LinkButton
-            variant="secondary"
-            size="large"
-            className="app-store-only"
-            href={localePath(locale, '/downloads/')}
-          >
-            <Trans>Beta and downloads</Trans>
-          </LinkButton>
         </p>
       </Hero>
 

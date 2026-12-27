@@ -3,7 +3,6 @@ import { useShared } from '@void/react';
 import { type ReactNode, useState } from 'react';
 import { localePath } from './i18n';
 import { ArrowRightIcon, DownloadIcon } from './icons';
-import { appStoreUrl } from './links';
 import { type ButtonSize, LinkButton, Sheet } from './ui';
 
 /**
@@ -16,7 +15,6 @@ export function SiteHeader() {
   const { locale, pathname } = useShared();
   const [menuOpen, setMenuOpen] = useState(false);
   const links = [
-    { path: '/downloads/', label: t`Downloads` },
     { path: '/support/', label: t`Support` },
     { path: '/about/', label: t`About` },
   ];
@@ -39,7 +37,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="site-actions">
-          <GetTheApp size="small" hideElsewhere short />
+          <GetTheApp size="small" short />
           <Sheet
             open={menuOpen}
             onOpenChange={setMenuOpen}
@@ -90,48 +88,29 @@ function SheetLink({
   );
 }
 
-/**
- * The App Store button where the App Store link works (Apple devices); elsewhere, a link to the
- * Downloads page. Both are in the page; `data-app-store` on `<html>` shows one (src/appStore.ts).
- */
+/** The main action across the site: it leads to the Downloads page. */
 export function GetTheApp({
   size,
   block,
-  hideElsewhere,
   short,
 }: {
   size?: ButtonSize;
   block?: boolean;
-  /** Show nothing where the App Store can't help, instead of that link. */
-  hideElsewhere?: boolean;
-  /** "Download" instead of "Get the app", where space is tight (the header). */
+  /** "Download" instead of "Get the app", where space is tight (the navigation). */
   short?: boolean;
 }) {
-  const { locale } = useShared();
+  const { locale, pathname } = useShared();
   return (
-    <>
-      <LinkButton
-        variant="primary"
-        size={size}
-        block={block}
-        className="app-store-only"
-        href={appStoreUrl}
-      >
-        <DownloadIcon />
-        {short ? <Trans>Download</Trans> : <Trans>Get the app</Trans>}
-      </LinkButton>
-      {!hideElsewhere && (
-        <LinkButton
-          variant="primary"
-          size={size}
-          block={block}
-          className="no-app-store-only"
-          href={localePath(locale, '/downloads/')}
-        >
-          {short ? <Trans>Download</Trans> : <Trans>Get the app</Trans>}
-        </LinkButton>
-      )}
-    </>
+    <LinkButton
+      variant="primary"
+      size={size}
+      block={block}
+      href={localePath(locale, '/downloads/')}
+      aria-current={pathname.startsWith('/downloads/') ? 'page' : undefined}
+    >
+      <DownloadIcon />
+      {short ? <Trans>Download</Trans> : <Trans>Get the app</Trans>}
+    </LinkButton>
   );
 }
 

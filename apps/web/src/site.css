@@ -172,13 +172,8 @@ code {
     padding: 0 12px 0 16px;
   }
 }
-/* Narrow, with the App Store button in the bar: the icon alone stands for the name. */
+/* Narrow, with the Download button in the bar: the icon alone stands for the name. */
 @container site-header (width < 460px) {
-  html:not([data-app-store='no']) .brand span {
-    display: none;
-  }
-}
-@container site-header (width < 340px) {
   .brand span {
     display: none;
   }
@@ -212,12 +207,6 @@ code {
   width: 16px;
   height: 16px;
   color: var(--secondary-label);
-}
-
-/* Where the App Store can't help, the Downloads page takes its place (src/appStore.ts). */
-html[data-app-store='no'] .app-store-only,
-html:not([data-app-store='no']) .no-app-store-only {
-  display: none !important;
 }
 
 /* Footer. */

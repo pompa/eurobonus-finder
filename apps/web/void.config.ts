@@ -1,5 +1,4 @@
 import { defineConfig } from 'void/config';
-import { appStoreScript } from './src/appStore';
 import { themeScript } from './src/theme';
 
 export default defineConfig({
@@ -53,9 +52,7 @@ export default defineConfig({
     ],
     // OpenPanel: page views and referrers, no cookies. Only on the public site.
     script: [
-      // Before the page paints: whether the App Store button can work here. See src/appStore.ts.
-      { innerHTML: appStoreScript },
-      // The theme the visitor picked in the footer. See src/theme.ts.
+      // Before the page paints: the theme the visitor picked in the footer. See src/theme.ts.
       { innerHTML: themeScript },
       {
         innerHTML: `if (location.hostname === 'eurobonus.pompa.se') {
