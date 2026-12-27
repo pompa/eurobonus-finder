@@ -225,12 +225,14 @@ function Actions({ state, platform }: { state: VerifyState; platform?: Platform 
 function CopyLink() {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
+    // Without the app's `utm_` tags: a shared link is not a visit from the app.
+    const link = location.origin + location.pathname;
     try {
-      await navigator.clipboard.writeText(location.href.split('#')[0]);
+      await navigator.clipboard.writeText(link);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      prompt('', location.href.split('#')[0]);
+      prompt('', link);
     }
   };
   return (

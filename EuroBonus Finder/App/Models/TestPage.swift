@@ -8,9 +8,9 @@ enum TestPage {
 
     /// With `setup`, `#ebfSetup` makes the extension show its banner there and
     /// re-report its grants even when they haven't changed.
-    static func url(setup: Bool) -> URL {
+    static func url(from source: Website.Source, setup: Bool) -> URL {
         let path = language == "sv" ? "/sv/verify/" : "/verify/"
-        return URL(string: "https://eurobonus.pompa.se\(path)\(setup ? "#ebfSetup" : "")")!
+        return Website.url(path, from: source, fragment: setup ? "ebfSetup" : nil)
     }
 
     /// Apple's "Get extensions to customize Safari on iPhone", in the app's

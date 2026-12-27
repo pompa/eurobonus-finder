@@ -23,8 +23,15 @@ export default defineConfig({
       '/*/disclaimer/': { to: '/:splat/terms/', status: 301 },
       // The Verify page replaced the Test page. Installed versions of the app still open the old
       // URL from Setup, with `#ebfSetup`: the browser keeps the fragment across the redirect.
-      '/test-extension/': { to: '/verify/', status: 301 },
-      '/*/test-extension/': { to: '/:splat/verify/', status: 301 },
+      // They don't tag their links, so the redirect does. See `Website.swift` in the app.
+      '/test-extension/': {
+        to: '/verify/?utm_source=ebfinder-app&utm_medium=app&utm_campaign=test-extension',
+        status: 301,
+      },
+      '/*/test-extension/': {
+        to: '/:splat/verify/?utm_source=ebfinder-app&utm_medium=app&utm_campaign=test-extension',
+        status: 301,
+      },
     },
   },
   head: {

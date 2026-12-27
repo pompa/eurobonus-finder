@@ -119,7 +119,7 @@ struct VerifyActions: View {
 
     private func openTestPage() {
         run.opened = true
-        openURL(TestPage.url(setup: true))
+        openURL(TestPage.url(from: .setup, setup: true))
     }
 }
 

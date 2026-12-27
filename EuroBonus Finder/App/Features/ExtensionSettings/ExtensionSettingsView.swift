@@ -45,7 +45,7 @@ struct ExtensionSettingsView: View {
             }
 
             Section {
-                Link(destination: TestPage.url(setup: true)) {
+                Link(destination: TestPage.url(from: .settings, setup: true)) {
                     SettingsRow(symbol: "safari.fill", title: "extensionSettings.test", trailing: .external)
                 }
                 .buttonStyle(.plain)
