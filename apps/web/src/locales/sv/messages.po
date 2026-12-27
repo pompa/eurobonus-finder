@@ -7,7 +7,7 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: sv\n"
 
-#: src/verify/VerifyPanel.tsx:73
+#: src/verify/VerifyPanel.tsx:74
 msgid "{browser} on {device}"
 msgstr "{browser} på {device}"
 
@@ -55,7 +55,7 @@ msgstr "<0>Vilka engångstips du redan sett</0>, så att de inte upprepas."
 msgid "<0>Your market</0> (Sweden, Norway, Denmark or Finland), so it loads the right partner list."
 msgstr "<0>Din marknad</0> (Sverige, Norge, Danmark eller Finland), så att rätt partnerlista laddas."
 
-#: src/verify/VerifyPanel.tsx:69
+#: src/verify/VerifyPanel.tsx:70
 msgid "a browser"
 msgstr "en webbläsare"
 
@@ -90,7 +90,7 @@ msgstr "Om"
 msgid "After installing"
 msgstr "Efter installationen"
 
-#: src/verify/VerifyPanel.tsx:96
+#: src/verify/VerifyPanel.tsx:97
 msgid "Almost there"
 msgstr "Nästan framme"
 
@@ -98,7 +98,7 @@ msgstr "Nästan framme"
 msgid "An iPhone or iPad with iOS {minimumIos} or later"
 msgstr "En iPhone eller iPad med iOS {minimumIos} eller senare"
 
-#: src/verify/VerifyPanel.tsx:82
+#: src/verify/VerifyPanel.tsx:83
 msgid "another browser"
 msgstr "en annan webbläsare"
 
@@ -118,7 +118,7 @@ msgstr "Versioner av appen från före december 2026 hämtar samma lista som en 
 msgid "Apple's guide to Safari extensions"
 msgstr "Apples guide till Safari-tillägg"
 
-#: src/verify/VerifyPanel.tsx:183
+#: src/verify/VerifyPanel.tsx:184
 msgid "Back to the app"
 msgstr "Tillbaka till appen"
 
@@ -142,7 +142,7 @@ msgstr "Kontrollera att Safari kör EuroBonus Finder på alla webbplatser."
 msgid "Check the extension"
 msgstr "Kontrollera tillägget"
 
-#: src/verify/VerifyPanel.tsx:86
+#: src/verify/VerifyPanel.tsx:87
 msgid "Checking Safari…"
 msgstr "Kontrollerar Safari…"
 
@@ -154,11 +154,16 @@ msgstr "Barn"
 msgid "Chrome on a computer"
 msgstr "Chrome på en dator"
 
+#: src/verify/VerifyPanel.tsx:262
+msgid "Click <0>Edit Websites…</0>, then set <1>When visiting other websites</1> to <2>Allow</2>."
+msgstr "Klicka på <0>Redigera webbplatser…</0> och ställ sedan in <1>När du besöker andra webbplatser</1> på <2>Tillåt</2>."
+
 #: src/SiteHeader.tsx:57
 msgid "Close"
 msgstr "Stäng"
 
-#: src/verify/VerifyPanel.tsx:266
+#: src/verify/VerifyPanel.tsx:268
+#: src/verify/VerifyPanel.tsx:301
 msgid "Come back here. The page checks again by itself."
 msgstr "Kom tillbaka hit. Sidan kontrollerar igen av sig själv."
 
@@ -170,11 +175,11 @@ msgstr "Vanliga frågor"
 msgid "Contact"
 msgstr "Kontakt"
 
-#: src/verify/VerifyPanel.tsx:235
+#: src/verify/VerifyPanel.tsx:238
 msgid "Copied"
 msgstr "Kopierad"
 
-#: src/verify/VerifyPanel.tsx:235
+#: src/verify/VerifyPanel.tsx:238
 msgid "Copy link"
 msgstr "Kopiera länk"
 
@@ -217,13 +222,13 @@ msgstr "EuroBonus Finder har inga konton, ingen reklam och ingen analys. Det du 
 msgid "EuroBonus Finder has no accounts, no advertising and no analytics. Your browsing stays on your device. This page explains exactly what happens, because \"we respect your privacy\" is not an explanation."
 msgstr "EuroBonus Finder har inga konton, ingen reklam och ingen analys. Det du surfar på stannar på din enhet. Den här sidan förklarar exakt vad som händer, för ”vi värnar om din integritet” är ingen förklaring."
 
-#: src/verify/VerifyPanel.tsx:157
-msgid "EuroBonus Finder is a Safari extension for iPhone and iPad. It can't run on this device. Open this page in Safari on your iPhone or iPad to check it."
-msgstr "EuroBonus Finder är ett Safari-tillägg för iPhone och iPad. Det kan inte köras på den här enheten. Öppna sidan i Safari på din iPhone eller iPad för att kontrollera det."
-
 #: pages/[locale]/downloads/index.tsx:31
 msgid "EuroBonus Finder is a Safari extension for iPhone and iPad. The App Store and TestFlight links below install it on those devices only."
 msgstr "EuroBonus Finder är ett Safari-tillägg för iPhone och iPad. Länkarna till App Store och TestFlight nedan installerar det bara på de enheterna."
+
+#: src/verify/VerifyPanel.tsx:158
+msgid "EuroBonus Finder is a Safari extension for iPhone, iPad and Mac. It can't run on this device. Open this page in Safari on your iPhone, iPad or Mac to check it."
+msgstr "EuroBonus Finder är ett Safari-tillägg för iPhone, iPad och Mac. Det kan inte köras på den här enheten. Öppna sidan i Safari på din iPhone, iPad eller Mac för att kontrollera det."
 
 #: pages/[locale]/index.tsx:15
 msgid "EuroBonus Finder is a Safari Web Extension that taps you on the shoulder when a shop is a <0>SAS EuroBonus</0> partner, right in Safari on your <1>iPhone and iPad</1>. One tap to log in via SAS, shop as usual, and watch the points roll in."
@@ -233,7 +238,7 @@ msgstr "EuroBonus Finder är ett Safari-tillägg som knackar dig på axeln när 
 msgid "EuroBonus Finder is a shopping utility, is not directed at children, and knowingly collects no data from anyone, children included."
 msgstr "EuroBonus Finder är ett shoppingverktyg, riktar sig inte till barn och samlar medvetet inte in några uppgifter från någon, inte heller från barn."
 
-#: src/verify/VerifyPanel.tsx:92
+#: src/verify/VerifyPanel.tsx:93
 msgid "EuroBonus Finder is allowed on every website. You can go back to the app."
 msgstr "EuroBonus Finder är tillåtet på alla webbplatser. Du kan gå tillbaka till appen."
 
@@ -258,11 +263,11 @@ msgstr "EuroBonus Finder är gratis och öppen källkod under <0>MIT-licensen</0
 msgid "EuroBonus Finder is free, for iPhone and iPad."
 msgstr "EuroBonus Finder är gratis, för iPhone och iPad."
 
-#: src/verify/VerifyPanel.tsx:125
+#: src/verify/VerifyPanel.tsx:126
 msgid "EuroBonus Finder needs iOS {minimumIos} or later. Update in Settings › General › Software Update, then open this page again."
 msgstr "EuroBonus Finder kräver iOS {minimumIos} eller senare. Uppdatera i Inställningar › Allmänt › Programuppdatering och öppna sedan sidan igen."
 
-#: src/verify/VerifyPanel.tsx:116
+#: src/verify/VerifyPanel.tsx:117
 msgid "EuroBonus Finder started on this page but didn't finish its check. Reload the page. If that doesn't help, close Safari and open this page again."
 msgstr "EuroBonus Finder startade på sidan men blev inte klart med kontrollen. Ladda om sidan. Om det inte hjälper, stäng Safari och öppna sidan igen."
 
@@ -283,7 +288,7 @@ msgstr "eurobonus.pompa.se använder <0>OpenPanel</0> för enkel, aggregerad bes
 msgid "Every shop that gives EuroBonus points through SAS Online Shopping, with its points."
 msgstr "Alla butiker som ger EuroBonus-poäng via SAS Online Shopping, med sina poäng."
 
-#: src/verify/VerifyPanel.tsx:242
+#: src/verify/VerifyPanel.tsx:277
 msgid "Extensions"
 msgstr "Tillägg"
 
@@ -348,7 +353,7 @@ msgstr "Oberoende och öppen källkod"
 msgid "Install <0>TestFlight</0> from the App Store."
 msgstr "Installera <0>TestFlight</0> från App Store."
 
-#: src/verify/VerifyPanel.tsx:90
+#: src/verify/VerifyPanel.tsx:91
 msgid "It works!"
 msgstr "Det fungerar!"
 
@@ -373,7 +378,7 @@ msgstr "När du går vidare till SAS"
 msgid "License"
 msgstr "Licens"
 
-#: src/verify/VerifyPanel.tsx:87
+#: src/verify/VerifyPanel.tsx:88
 msgid "Looking for EuroBonus Finder on this page. This takes a few seconds."
 msgstr "Letar efter EuroBonus Finder på sidan. Det tar några sekunder."
 
@@ -417,11 +422,23 @@ msgstr "Inte tillgängligt"
 msgid "Nothing is collected, stored on a server, profiled, sold, or shared."
 msgstr "Ingenting samlas in, lagras på en server, profileras, säljs eller delas."
 
+#: pages/[locale]/verify/index.tsx:45
+msgid "On a Mac, the same setting is in <0>Safari › Settings › Extensions</0>."
+msgstr "På en Mac finns samma inställning i <0>Safari › Inställningar › Tillägg</0>."
+
+#: src/verify/VerifyPanel.tsx:255
+msgid "Open <0>Safari › Settings › Extensions</0> and select <1>EuroBonus Finder</1>."
+msgstr "Öppna <0>Safari › Inställningar › Tillägg</0> och markera <1>EuroBonus Finder</1>."
+
+#: src/verify/VerifyPanel.tsx:250
+msgid "Open <0>Safari › Settings › Extensions</0> and turn on <1>EuroBonus Finder</1>."
+msgstr "Öppna <0>Safari › Inställningar › Tillägg</0> och slå på <1>EuroBonus Finder</1>."
+
 #: pages/[locale]/support/index.tsx:56
 msgid "Open an issue"
 msgstr "Skapa ett ärende"
 
-#: src/verify/VerifyPanel.tsx:208
+#: src/verify/VerifyPanel.tsx:210
 msgid "Open in Safari"
 msgstr "Öppna i Safari"
 
@@ -437,8 +454,8 @@ msgstr "Öppna inbjudan nedan på samma iPhone eller iPad."
 msgid "Open the Verify page in Safari to see whether the extension runs everywhere."
 msgstr "Öppna verifieringssidan i Safari för att se om tillägget körs överallt."
 
-#: src/verify/VerifyPanel.tsx:132
-#: src/verify/VerifyPanel.tsx:141
+#: src/verify/VerifyPanel.tsx:133
+#: src/verify/VerifyPanel.tsx:142
 msgid "Open this page in Safari"
 msgstr "Öppna sidan i Safari"
 
@@ -446,11 +463,11 @@ msgstr "Öppna sidan i Safari"
 msgid "Open this page on your iPhone or iPad"
 msgstr "Öppna sidan på din iPhone eller iPad"
 
-#: src/verify/VerifyPanel.tsx:260
+#: src/verify/VerifyPanel.tsx:295
 msgid "Or open <0>Settings › Apps › Safari › Extensions › EuroBonus Finder</0> and set <1>Other Websites</1> to <2>Allow</2>."
 msgstr "Eller öppna <0>Inställningar › Appar › Safari › Tillägg › EuroBonus Finder</0> och ställ in <1>Andra webbplatser</1> på <2>Tillåt</2>."
 
-#: pages/[locale]/verify/index.tsx:47
+#: pages/[locale]/verify/index.tsx:52
 msgid "Our <0>support page</0> has more answers, and ways to reach us."
 msgstr "Vår <0>supportsida</0> har fler svar och sätt att nå oss."
 
@@ -499,7 +516,7 @@ msgstr "Läs historien"
 msgid "Region"
 msgstr "Region"
 
-#: src/verify/VerifyPanel.tsx:178
+#: src/verify/VerifyPanel.tsx:179
 msgid "Reload"
 msgstr "Ladda om"
 
@@ -507,7 +524,7 @@ msgstr "Ladda om"
 msgid "Safari decides where extensions may run. Open <0>Settings › Apps › Safari › Extensions › EuroBonus Finder</0> and set <1>Other Websites</1> to <2>Allow</2>. Then open the <3>Verify page</3> to check."
 msgstr "Safari bestämmer var tillägg får köras. Öppna <0>Inställningar › Appar › Safari › Tillägg › EuroBonus Finder</0> och ställ in <1>Andra webbplatser</1> på <2>Tillåt</2>. Öppna sedan <3>verifieringssidan</3> för att kontrollera."
 
-#: src/verify/VerifyPanel.tsx:107
+#: src/verify/VerifyPanel.tsx:108
 msgid "Safari hasn't started EuroBonus Finder on this page. Turn it on with the steps below, then come back here."
 msgstr "Safari har inte startat EuroBonus Finder på sidan. Slå på det med stegen nedan och kom sedan tillbaka hit."
 
@@ -543,7 +560,7 @@ msgstr "SAS har en officiell <0><1>”SAS EuroBonus Finder” för Chrome</1></0
 msgid "Something not working? Start here."
 msgstr "Fungerar något inte? Börja här."
 
-#: pages/[locale]/verify/index.tsx:45
+#: pages/[locale]/verify/index.tsx:50
 msgid "Still stuck?"
 msgstr "Fortfarande fast?"
 
@@ -554,11 +571,11 @@ msgstr "Fortfarande fast?"
 msgid "Support"
 msgstr "Support"
 
-#: src/verify/VerifyPanel.tsx:248
+#: src/verify/VerifyPanel.tsx:283
 msgid "Tap {puzzle} in Safari's address bar and turn on <0>EuroBonus Finder</0>."
 msgstr "Tryck på {puzzle} i Safaris adressfält och slå på <0>EuroBonus Finder</0>."
 
-#: src/verify/VerifyPanel.tsx:254
+#: src/verify/VerifyPanel.tsx:289
 msgid "Tap {puzzle}, then <0>EuroBonus Finder</0>, and choose <1>Always Allow on Every Website</1>."
 msgstr "Tryck på {puzzle}, sedan på <0>EuroBonus Finder</0>, och välj <1>Tillåt alltid på alla webbplatser</1>."
 
@@ -596,7 +613,7 @@ msgstr "Koden är öppen källkod under MIT-licensen. Läs den på <0>GitHub</0>
 msgid "The extension checks <0>on your device</0> whether the site you are on is a EuroBonus partner. That check never leaves your iPhone or iPad."
 msgstr "Tillägget kontrollerar <0>på din enhet</0> om sidan du är på är EuroBonus-partner. Den kontrollen lämnar aldrig din iPhone eller iPad."
 
-#: src/verify/VerifyPanel.tsx:114
+#: src/verify/VerifyPanel.tsx:115
 msgid "The extension doesn't answer"
 msgstr "Tillägget svarar inte"
 
@@ -604,7 +621,7 @@ msgstr "Tillägget svarar inte"
 msgid "The extension downloads the partner list of your market from our own server, a few times a day. The list is identical for every user and is requested with cookies and credentials explicitly turned off. The request contains <0>no user identifier from us, no page address, and no information about what you were browsing</0>; the only thing it says is which of the four markets you picked. Matching a website to a partner happens on your device."
 msgstr "Tillägget hämtar partnerlistan för din marknad från vår egen server, några gånger om dagen. Listan är identisk för alla användare och hämtas med kakor och inloggningsuppgifter uttryckligen avstängda. Anropet innehåller <0>inget användar-ID från oss, ingen sidadress och ingen information om vad du surfade på</0>; det enda det säger är vilken av de fyra marknaderna du har valt. Om en webbplats är partner avgörs på din enhet."
 
-#: src/verify/VerifyPanel.tsx:105
+#: src/verify/VerifyPanel.tsx:106
 msgid "The extension isn't running"
 msgstr "Tillägget körs inte"
 
@@ -612,7 +629,7 @@ msgstr "Tillägget körs inte"
 msgid "The extension keeps a few things in Safari's local extension storage:"
 msgstr "Tillägget sparar några saker i Safaris lokala tilläggslagring:"
 
-#: src/verify/VerifyPanel.tsx:98
+#: src/verify/VerifyPanel.tsx:99
 msgid "The extension runs on this page, but not on every website yet. Allow it on every website, then come back here."
 msgstr "Tillägget körs på sidan, men inte på alla webbplatser än. Tillåt det på alla webbplatser och kom sedan tillbaka hit."
 
@@ -648,7 +665,7 @@ msgstr "Kortversionen"
 msgid "The trademarks \"EuroBonus\", \"SAS\", and any partner names, logos, or domain references shown in the extension belong to their respective owners and are used here only to describe what the extension does (nominative fair use)."
 msgstr "Varumärkena ”EuroBonus” och ”SAS” samt de partnernamn, logotyper och domäner som visas i tillägget tillhör sina respektive ägare och används här bara för att beskriva vad tillägget gör."
 
-#: src/verify/VerifyPanel.tsx:67
+#: src/verify/VerifyPanel.tsx:68
 msgid "this device"
 msgstr "den här enheten"
 
@@ -656,11 +673,11 @@ msgstr "den här enheten"
 msgid "This page checks that Safari runs EuroBonus Finder on every website."
 msgstr "Sidan kontrollerar att Safari kör EuroBonus Finder på alla webbplatser."
 
-#: src/verify/VerifyPanel.tsx:143
+#: src/verify/VerifyPanel.tsx:144
 msgid "This page is open inside {app}, where extensions don't run. Open it in Safari: look for <0>Open in Safari</0> in the app's menu, or copy the link."
 msgstr "Sidan är öppen i {app}, där tillägg inte körs. Öppna den i Safari: leta efter <0>Öppna i Safari</0> i appens meny, eller kopiera länken."
 
-#: src/verify/VerifyPanel.tsx:148
+#: src/verify/VerifyPanel.tsx:149
 msgid "This page is open inside another app, where extensions don't run. Open it in Safari: look for <0>Open in Safari</0> in the app's menu, or copy the link."
 msgstr "Sidan är öppen i en annan app, där tillägg inte körs. Öppna den i Safari: leta efter <0>Öppna i Safari</0> i appens meny, eller kopiera länken."
 
@@ -676,13 +693,13 @@ msgstr "För att se om en sida ger poäng läser tillägget <0>adressen till sid
 msgid "Troubleshooting"
 msgstr "Felsökning"
 
-#: src/verify/VerifyPanel.tsx:123
+#: src/verify/VerifyPanel.tsx:124
 msgid "Update iOS"
 msgstr "Uppdatera iOS"
 
-#: src/verify/VerifyPanel.tsx:155
-msgid "Use Safari on iPhone or iPad"
-msgstr "Använd Safari på iPhone eller iPad"
+#: src/verify/VerifyPanel.tsx:156
+msgid "Use Safari on iPhone, iPad or Mac"
+msgstr "Använd Safari på iPhone, iPad eller Mac"
 
 #: pages/[locale]/downloads/index.tsx:104
 msgid "Use SAS's own <0>EuroBonus Finder for Chrome</0>"
@@ -729,7 +746,7 @@ msgstr "Varför den finns"
 msgid "Works where the official one doesn't"
 msgstr "Fungerar där det officiella inte gör det"
 
-#: src/verify/VerifyPanel.tsx:134
+#: src/verify/VerifyPanel.tsx:135
 msgid "You're using {browser}. EuroBonus Finder is a Safari extension and only runs in Safari. Open this page in Safari to check it."
 msgstr "Du använder {browser}. EuroBonus Finder är ett Safari-tillägg och körs bara i Safari. Öppna sidan i Safari för att kontrollera det."
 

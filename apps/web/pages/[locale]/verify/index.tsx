@@ -41,6 +41,11 @@ export default function VerifyPage() {
               <strong>Allow in Private Browsing</strong>, or check in a normal tab.
             </Trans>
           </p>
+          <p>
+            <Trans>
+              On a Mac, the same setting is in <strong>Safari › Settings › Extensions</strong>.
+            </Trans>
+          </p>
         </AccordionItem>
         <AccordionItem title={<Trans>Still stuck?</Trans>}>
           <p>

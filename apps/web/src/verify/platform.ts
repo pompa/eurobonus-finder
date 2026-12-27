@@ -22,9 +22,9 @@ export type Browser =
 
 /**
  * - `supported`: Safari on iPhone, iPad or Mac.
- * - `otherBrowser`: iPhone or iPad, but not Safari. Safari can open the page.
+ * - `otherBrowser`: iPhone, iPad or Mac, but not Safari. Safari can open the page.
  * - `inApp`: a web view inside another app, or a web app on the Home Screen. Extensions don't run there.
- * - `otherDevice`: not an iPhone or iPad, and not Safari on a Mac.
+ * - `otherDevice`: not an iPhone, iPad or Mac.
  */
 export type Verdict = 'supported' | 'otherBrowser' | 'inApp' | 'otherDevice';
 
@@ -107,7 +107,8 @@ export function detectPlatform(env: Environment): Platform {
   if (!ios) {
     const brave = env.brands?.some((brand) => /Brave/i.test(brand));
     const browser = brave ? 'brave' : (otherBrowsers.find(([re]) => re.test(ua))?.[1] ?? 'other');
-    const verdict = device === 'mac' && browser === 'safari' ? 'supported' : 'otherDevice';
+    if (device !== 'mac') return { device, browser, safariVersion, verdict: 'otherDevice' };
+    const verdict = browser === 'safari' ? 'supported' : 'otherBrowser';
     return { device, browser, safariVersion, verdict };
   }
 
