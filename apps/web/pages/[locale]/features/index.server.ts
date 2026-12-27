@@ -6,6 +6,6 @@ export const head = defineHead((c) =>
   pageHead(
     c,
     msg`Features`,
-    msg`Everything EuroBonus Finder does in Safari: find partners on Google, activate points with a tap, and see that they are tracked.`,
+    msg`Everything EuroBonus Finder does in Safari: find partners on Google, activate points with a tap, and check that they are on before you pay.`,
   ),
 );

@@ -52,8 +52,8 @@ export default function PlatformsPage() {
 
       <p className="page-note">
         <Trans>
-          Looking for another platform? We suggest SAS's official{' '}
-          <a href={chromeExtensionUrl}>EuroBonus Finder for Chrome</a>.
+          Looking for another platform? We suggest{' '}
+          <a href={chromeExtensionUrl}>SAS's official extension</a> for Chrome on a computer.
         </Trans>
       </p>
     </main>

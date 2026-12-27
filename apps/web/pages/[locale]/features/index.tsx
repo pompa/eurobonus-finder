@@ -1,127 +1,115 @@
 import { Trans } from '@lingui/react/macro';
 import { useShared } from '@void/react';
 import type { ReactNode } from 'react';
+import {
+  ActivateVisual,
+  CookiesVisual,
+  DevicesVisual,
+  GoogleVisual,
+  LoginVisual,
+  MacVisual,
+  PrivacyVisual,
+  ProductsVisual,
+  RegionsVisual,
+  TrackingVisual,
+  TutorialVisual,
+} from '../../../src/features/visuals';
 import { Hero } from '../../../src/Hero';
 import { localePath } from '../../../src/i18n';
-import {
-  CheckIcon,
-  DevicesIcon,
-  SearchIcon,
-  ShieldIcon,
-  SparkIcon,
-  TapIcon,
-} from '../../../src/icons';
 import { repositoryUrl } from '../../../src/links';
 import { GetTheApp } from '../../../src/SiteHeader';
-import { Card, CardIcon } from '../../../src/ui';
 
-/** The landing page links to the groups by `id`. */
+/** A bento grid: the main selling points in the large tiles. The landing page links to tiles by `id`. */
 export default function FeaturesPage() {
   const { locale } = useShared();
   return (
-    <main>
+    <main className="wide">
       <Hero title={<Trans>Features</Trans>}>
         <p>
           <Trans>Everything EuroBonus Finder does for you while you shop in Safari.</Trans>
         </p>
       </Hero>
 
-      <Group id="google" icon={<SearchIcon />} title={<Trans>Find partners on Google</Trans>}>
-        <Feature title={<Trans>Partners stand out</Trans>}>
+      <div className="bento">
+        <Tile
+          id="google"
+          size="large"
+          visual={<GoogleVisual />}
+          title={<Trans>Find partners on Google</Trans>}
+        >
+          <Trans>Shops that give points get an EB mark in the search results.</Trans>
+        </Tile>
+        <Tile
+          id="activate"
+          size="tall"
+          tone="blue"
+          visual={<ActivateVisual />}
+          title={<Trans>Activate points with a tap</Trans>}
+        >
           <Trans>
-            Shops that give EuroBonus points get an EB mark in the search results, so you can pick
-            one before you click.
+            The EB button appears in partner shops. Tap it, and carry on where you were.
           </Trans>
-        </Feature>
-        <Feature title={<Trans>Points on products</Trans>}>
-          <Trans>Product cards from partners show how many points the purchase gives.</Trans>
-        </Feature>
-        <Feature title={<Trans>Cheapest first</Trans>}>
+        </Tile>
+        <Tile
+          size="large"
+          visual={<ProductsVisual />}
+          title={<Trans>Compare points and prices</Trans>}
+        >
           <Trans>
-            Product cards are ranked by price, with a star on the cheapest. Delivery is included
-            when Google shows it.
+            See the points you get and which product is cheapest. Sort by price, or put EuroBonus
+            partners first.
           </Trans>
-        </Feature>
-        <Feature title={<Trans>Sort your way</Trans>}>
-          <Trans>Sort a row of products by price, or put EuroBonus partners first.</Trans>
-        </Feature>
-      </Group>
-
-      <Group id="activate" icon={<TapIcon />} title={<Trans>Activate points with a tap</Trans>}>
-        <Feature title={<Trans>A button in the shop</Trans>}>
+        </Tile>
+        <Tile
+          id="tracking"
+          size="half"
+          visual={<TrackingVisual />}
+          title={<Trans>See that points are activated</Trans>}
+        >
           <Trans>
-            On a partner's website, a small EB button shows the next step. On a Mac it is a banner
-            at the top of the page.
+            On iPhone and iPad, a thin blue line stays at the top. Tap it or pull down to check.
           </Trans>
-        </Feature>
-        <Feature title={<Trans>Stay where you are</Trans>}>
+        </Tile>
+        <Tile size="half" visual={<MacVisual />} title={<Trans>A banner on your Mac</Trans>}>
+          <Trans>The shop, the points and the button, at the top of the page.</Trans>
+        </Tile>
+        <Tile visual={<LoginVisual />} title={<Trans>Log in and come back</Trans>}>
+          <Trans>Log in with SAS, and return to the shop with points activated.</Trans>
+        </Tile>
+        <Tile visual={<CookiesVisual />} title={<Trans>Help with cookies</Trans>}>
           <Trans>
-            Tap to activate points, and carry on from the same page. No detour through the SAS shop
-            list.
+            Most shops need cookies to register your purchase. EuroBonus Finder often reminds you,
+            and you always decide.
           </Trans>
-        </Feature>
-        <Feature title={<Trans>Log in and come back</Trans>}>
+        </Tile>
+        <Tile visual={<TutorialVisual />} title={<Trans>A guided first try</Trans>}>
+          <Trans>A short tutorial in Safari shows you how, one tap at a time.</Trans>
+        </Tile>
+        <Tile visual={<RegionsVisual />} title={<Trans>Four countries, five languages</Trans>}>
           <Trans>
-            Not logged in? The button takes you to the SAS login, then back to the shop with points
-            activated.
+            Partners in Sweden, Norway, Denmark and Finland. iCloud keeps your region the same on
+            all your devices.
           </Trans>
-        </Feature>
-      </Group>
-
-      <Group id="tracking" icon={<SparkIcon />} title={<Trans>See that points are tracked</Trans>}>
-        <Feature title={<Trans>A blue line at the top</Trans>}>
+        </Tile>
+        <Tile visual={<DevicesVisual />} title={<Trans>On all your Apple devices</Trans>}>
           <Trans>
-            On iPhone and iPad, a thin blue line shows that your visit is being tracked for points.
-            Tap it or pull down to check.
-          </Trans>
-        </Feature>
-        <Feature title={<Trans>Help with cookies</Trans>}>
-          <Trans>
-            Shops need cookies to track your purchase. On many shops, EuroBonus Finder reminds you
-            to accept them. The choice is always yours.
-          </Trans>
-        </Feature>
-      </Group>
-
-      <Group id="devices" icon={<DevicesIcon />} title={<Trans>At home on your devices</Trans>}>
-        <Feature title={<Trans>iPhone, iPad and Mac</Trans>}>
-          <Trans>
-            One free app for Safari on all three. See{' '}
+            One free app for iPhone, iPad and Mac. See{' '}
             <a href={localePath(locale, '/platforms/')}>which versions we support</a>.
           </Trans>
-        </Feature>
-        <Feature title={<Trans>Four countries, five languages</Trans>}>
+        </Tile>
+        <Tile
+          id="privacy"
+          tone="dark"
+          visual={<PrivacyVisual />}
+          title={<Trans>Private by design</Trans>}
+        >
           <Trans>
-            Partners in Sweden, Norway, Denmark and Finland. The app speaks English, Swedish,
-            Norwegian, Danish and Finnish.
+            No ads, and we never see which websites you visit. Read the{' '}
+            <a href={localePath(locale, '/privacy/')}>Privacy Policy</a> or the{' '}
+            <a href={repositoryUrl}>open source code</a>.
           </Trans>
-        </Feature>
-        <Feature title={<Trans>Your region follows you</Trans>}>
-          <Trans>Choose it on one device, and iCloud brings it to the others.</Trans>
-        </Feature>
-        <Feature title={<Trans>A guided first try</Trans>}>
-          <Trans>A short tutorial in Safari walks you through it, one tap at a time.</Trans>
-        </Feature>
-      </Group>
-
-      <Group id="privacy" icon={<ShieldIcon />} title={<Trans>Private by design</Trans>}>
-        <Feature title={<Trans>Checked on your device</Trans>}>
-          <Trans>
-            Your device checks whether a shop is a partner. We never see which websites you visit.
-          </Trans>
-        </Feature>
-        <Feature title={<Trans>No ads, no extra account</Trans>}>
-          <Trans>
-            You only need your EuroBonus account, and you log in with SAS. Read the{' '}
-            <a href={localePath(locale, '/privacy/')}>Privacy Policy</a>.
-          </Trans>
-        </Feature>
-        <Feature title={<Trans>Open source</Trans>}>
-          <Trans>
-            Anyone can read the code on <a href={repositoryUrl}>GitHub</a>.
-          </Trans>
-        </Feature>
-      </Group>
+        </Tile>
+      </div>
 
       <p className="page-action">
         <GetTheApp size="large" />
@@ -130,32 +118,30 @@ export default function FeaturesPage() {
   );
 }
 
-function Group({
+function Tile({
   id,
-  icon,
+  size = 'small',
+  tone,
+  visual,
   title,
   children,
 }: {
-  id: string;
-  icon: ReactNode;
+  id?: string;
+  size?: 'small' | 'half' | 'large' | 'tall';
+  tone?: 'blue' | 'dark';
+  visual: ReactNode;
   title: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <Card id={id} icon={<CardIcon>{icon}</CardIcon>} title={title}>
-      <ul className="feature-list">{children}</ul>
-    </Card>
-  );
-}
-
-function Feature({ title, children }: { title: ReactNode; children: ReactNode }) {
-  return (
-    <li>
-      <CheckIcon />
-      <div>
-        <h3>{title}</h3>
+    <section id={id} className="tile" data-size={size} data-tone={tone}>
+      <div className="tile-text">
+        <h2>{title}</h2>
         <p>{children}</p>
       </div>
-    </li>
+      <div className="tile-visual" aria-hidden="true">
+        {visual}
+      </div>
+    </section>
   );
 }

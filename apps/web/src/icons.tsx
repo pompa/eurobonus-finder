@@ -133,15 +133,6 @@ export function TapIcon() {
   );
 }
 
-export function DevicesIcon() {
-  return (
-    <svg {...line}>
-      <path d="M11 18H3M20 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8h7" />
-      <rect x="14" y="11" width="7" height="10" rx="1.8" />
-    </svg>
-  );
-}
-
 /** A puzzle piece, as Safari marks its Extensions menu. */
 export function PuzzleIcon({ label }: { label: string }) {
   return (

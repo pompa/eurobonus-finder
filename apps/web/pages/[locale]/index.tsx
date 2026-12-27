@@ -35,21 +35,24 @@ export default function LandingPage() {
           icon={<SearchIcon />}
           title={<Trans>Find partners on Google</Trans>}
         >
-          <Trans>See which shops give points, and how many, right in the search results.</Trans>
+          <Trans>
+            See which shops give points right in the search results, and how many you get on
+            products.
+          </Trans>
         </Benefit>
         <Benefit
           group="activate"
           icon={<TapIcon />}
           title={<Trans>Activate points with a tap</Trans>}
         >
-          <Trans>A button in the shop turns points on. You stay on the page you were on.</Trans>
+          <Trans>A button in the shop activates points, and you carry on where you were.</Trans>
         </Benefit>
         <Benefit
           group="tracking"
           icon={<SparkIcon />}
-          title={<Trans>See that points are tracked</Trans>}
+          title={<Trans>See that points are activated</Trans>}
         >
-          <Trans>Know that points are on before you pay, not after.</Trans>
+          <Trans>Check before you pay, instead of finding out afterwards.</Trans>
         </Benefit>
         <Benefit group="privacy" icon={<ShieldIcon />} title={<Trans>Private by design</Trans>}>
           <Trans>No ads and no extra account. We never see which websites you visit.</Trans>
@@ -74,9 +77,9 @@ export default function LandingPage() {
         <AccordionItem title={<Trans>How do I earn points?</Trans>}>
           <p>
             <Trans>
-              Shop in Safari as usual. When the shop is a partner, tap the EB button before you pay.
-              SAS and the shop then add the points to your EuroBonus account, which can take a
-              while.
+              Shop in Safari as usual. When the shop is a partner, an EB button appears at the
+              bottom of the page, or at the top on a Mac. Tap it before you pay. SAS and the shop
+              then add the points to your EuroBonus account, which can take a while.
             </Trans>
           </p>
         </AccordionItem>
@@ -99,9 +102,16 @@ export default function LandingPage() {
         <AccordionItem title={<Trans>Which devices does it work on?</Trans>}>
           <p>
             <Trans>
-              iPhone, iPad and Mac, in Safari. See{' '}
+              iPhone, iPad and Mac with Apple silicon, in Safari. See{' '}
               <a href={localePath(locale, '/platforms/')}>which versions we support</a>. For other
               computers, SAS has its own <a href={chromeExtensionUrl}>extension for Chrome</a>.
+            </Trans>
+          </p>
+        </AccordionItem>
+        <AccordionItem title={<Trans>Does it work in the shops' own apps?</Trans>}>
+          <p>
+            <Trans>
+              No. It works on the shops' websites in Safari, not in their apps or in other browsers.
             </Trans>
           </p>
         </AccordionItem>

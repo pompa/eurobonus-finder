@@ -272,7 +272,7 @@ h1 {
   gap: 12px;
 }
 .hero .hero-note {
-  margin: 0;
+  margin-bottom: 0;
   font-size: 15px;
 }
 h2 {
@@ -398,10 +398,11 @@ h2 {
   content: '';
   position: absolute;
   inset: 0;
-  border-radius: inherit;
 }
-.benefits .panel:hover .coach-title {
-  color: var(--primary);
+@media (hover: hover) {
+  .benefits .panel:hover .coach-title {
+    color: var(--primary);
+  }
 }
 .benefits .panel:has(a:focus-visible) {
   outline: 2px solid var(--primary);
@@ -409,33 +410,6 @@ h2 {
 }
 .benefits a:focus-visible {
   outline: none;
-}
-.panel .feature-list {
-  display: grid;
-  gap: 16px;
-  margin: 16px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.feature-list li {
-  display: flex;
-  gap: 12px;
-  margin: 0;
-}
-.feature-list svg {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  margin-top: 2px;
-  color: var(--success);
-}
-.feature-list h3 {
-  margin: 0 0 2px;
-  font-size: 17px;
-  line-height: 22px;
-}
-.feature-list p {
-  margin: 0;
 }
 .steps {
   display: grid;
