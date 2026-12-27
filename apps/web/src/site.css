@@ -271,6 +271,10 @@ h1 {
   justify-content: center;
   gap: 12px;
 }
+.hero .hero-note {
+  margin: 0;
+  font-size: 15px;
+}
 h2 {
   font-size: 26px;
   letter-spacing: -0.01em;
@@ -323,23 +327,11 @@ h2 {
 .platforms tbody td {
   color: var(--secondary-label);
 }
-.works {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.works svg {
-  width: 16px;
-  height: 16px;
-  color: var(--destructive);
-}
-.works[data-works='yes'] {
-  color: var(--label);
-}
-.works[data-works='yes'] svg {
-  color: var(--success);
-}
-.platforms-note {
+
+/* A line or a button on its own below the content. */
+.page-note,
+.page-action {
+  margin: 24px 0 0;
   text-align: center;
 }
 
@@ -394,8 +386,56 @@ h2 {
   margin-top: auto;
   padding-top: 20px;
 }
-.callout {
-  margin-top: 40px;
+/* The landing page's cards, two in a row. The title's link covers its card. */
+.benefits {
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+.benefits .coach-title a {
+  color: inherit;
+  text-decoration: none;
+}
+.benefits .coach-title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.benefits .panel:hover .coach-title {
+  color: var(--primary);
+}
+.benefits .panel:has(a:focus-visible) {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.benefits a:focus-visible {
+  outline: none;
+}
+.panel .feature-list {
+  display: grid;
+  gap: 16px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.feature-list li {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+}
+.feature-list svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  color: var(--success);
+}
+.feature-list h3 {
+  margin: 0 0 2px;
+  font-size: 17px;
+  line-height: 22px;
+}
+.feature-list p {
+  margin: 0;
 }
 .steps {
   display: grid;

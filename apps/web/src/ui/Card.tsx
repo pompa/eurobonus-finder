@@ -2,11 +2,13 @@ import type { ReactNode } from 'react';
 
 /** A group of content in the extension's coach-card look. */
 export function Card({
+  id,
   icon,
   title,
   children,
   className = '',
 }: {
+  id?: string;
   /** A line icon in a tinted square, or an app icon (`appIcon`). */
   icon?: ReactNode;
   title?: ReactNode;
@@ -14,7 +16,7 @@ export function Card({
   className?: string;
 }) {
   return (
-    <section className={`coach-card panel ${className}`.trim()}>
+    <section id={id} className={`coach-card panel ${className}`.trim()}>
       {icon}
       {title && <h2 className="coach-title">{title}</h2>}
       {children}

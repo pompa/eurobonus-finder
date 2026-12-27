@@ -27,11 +27,11 @@ msgstr "{points, plural, one {# point} other {# point}}"
 msgid "<0>A stored copy of the partner list</0>, refreshed a few times a day."
 msgstr "<0>En gemt kopi af partnerlisten</0>, som opdateres et par gange om dagen."
 
-#: pages/[locale]/index.tsx:88
-msgid "<0>Enable the extension</0> in Settings → Apps → Safari → Extensions, and allow it on all websites. On a Mac: Safari → Settings → Extensions."
-msgstr "<0>Slå udvidelsen til</0> i Indstillinger → Apps → Safari → Udvidelser, og tillad den på alle websteder. På en Mac: Safari → Indstillinger → Udvidelser."
+#: pages/[locale]/downloads/index.tsx:34
+msgid "<0>Follow the setup in the app.</0> It helps you choose your region, turn on the extension in Safari and check that it works."
+msgstr "<0>Følg guiden i appen.</0> Den hjælper dig med at vælge region, slå udvidelsen til i Safari og tjekke, at den virker."
 
-#: pages/[locale]/index.tsx:80
+#: pages/[locale]/downloads/index.tsx:29
 msgid "<0>Get the app</0> from the App Store on your iPhone, iPad or Mac."
 msgstr "<0>Hent appen</0> fra App Store på din iPhone, iPad eller Mac."
 
@@ -39,9 +39,9 @@ msgstr "<0>Hent appen</0> fra App Store på din iPhone, iPad eller Mac."
 msgid "<0>SAS, Scandinavian Airlines</0>, or the <1>EuroBonus</1> loyalty program."
 msgstr "<0>SAS, Scandinavian Airlines</0>, eller loyalitetsprogrammet <1>EuroBonus</1>."
 
-#: pages/[locale]/index.tsx:97
-msgid "<0>Shop as usual.</0> When a site earns EuroBonus points, EuroBonus Finder gives you a nudge to log in via SAS first. That's it: points secured."
-msgstr "<0>Handl som du plejer.</0> Når en butik giver EuroBonus-point, minder EuroBonus Finder dig om at logge ind via SAS først. Det er det hele: pointene er sikret."
+#: pages/[locale]/downloads/index.tsx:40
+msgid "<0>Shop as usual in Safari.</0> When a shop gives points, EuroBonus Finder shows you."
+msgstr "<0>Handl, som du plejer, i Safari.</0> Når en butik giver point, viser EuroBonus Finder det."
 
 #: pages/[locale]/privacy/index.tsx:72
 msgid "<0>When you last activated a partner</0>, so the extension can show whether points are being tracked."
@@ -55,9 +55,25 @@ msgstr "<0>Hvilke engangstips du allerede har set</0>, så de ikke gentages."
 msgid "<0>Your market</0> (Sweden, Norway, Denmark or Finland), so it loads the right partner list."
 msgstr "<0>Dit marked</0> (Sverige, Norge, Danmark eller Finland), så den rigtige partnerliste indlæses."
 
+#: pages/[locale]/features/index.tsx:72
+msgid "A blue line at the top"
+msgstr "En blå linje øverst"
+
 #: src/verify/VerifyPanel.tsx:70
 msgid "a browser"
 msgstr "en browser"
+
+#: pages/[locale]/features/index.tsx:51
+msgid "A button in the shop"
+msgstr "En knap i butikken"
+
+#: pages/[locale]/index.tsx:45
+msgid "A button in the shop turns points on. You stay on the page you were on."
+msgstr "En knap i butikken aktiverer pointene. Du bliver på den samme side."
+
+#: pages/[locale]/features/index.tsx:102
+msgid "A guided first try"
+msgstr "Hjælp første gang"
 
 #: pages/[locale]/index.server.ts:9
 msgid "A Safari extension for iPhone, iPad and Mac that shows when a shop is a SAS EuroBonus partner."
@@ -66,6 +82,10 @@ msgstr "En Safari-udvidelse til iPhone, iPad og Mac, der viser, når en butik er
 #: pages/[locale]/support/index.tsx:100
 msgid "A shop is missing, or its points are wrong"
 msgstr "En butik mangler, eller pointene passer ikke"
+
+#: pages/[locale]/features/index.tsx:103
+msgid "A short tutorial in Safari walks you through it, one tap at a time."
+msgstr "En kort guide i Safari viser, hvordan det virker, ét tryk ad gangen."
 
 #: pages/[locale]/verify/index.tsx:27
 msgid "A warning triangle in Safari's settings?"
@@ -77,10 +97,15 @@ msgstr "En advarselstrekant ved siden af EuroBonus Finder i Safaris indstillinge
 
 #: pages/[locale]/about/index.server.ts:6
 #: pages/[locale]/about/index.tsx:18
-#: src/SiteFooter.tsx:14
-#: src/SiteHeader.tsx:19
+#: src/SiteFooter.tsx:15
+#: src/SiteHeader.tsx:20
 msgid "About"
 msgstr "Om"
+
+#: pages/[locale]/features/index.tsx:50
+#: pages/[locale]/index.tsx:43
+msgid "Activate points with a tap"
+msgstr "Aktivér point med ét tryk"
 
 #: src/verify/VerifyPanel.tsx:97
 msgid "Almost there"
@@ -94,17 +119,25 @@ msgstr "en anden browser"
 msgid "Any of the shopping partners listed in SAS's public partner data."
 msgstr "Nogen af de shoppingpartnere, der står i SAS' offentlige partnerdata."
 
+#: pages/[locale]/index.tsx:110
+msgid "Any website can be a partner, so the extension has to check each one. The check happens on your device, and we never see which websites you visit. Read the <0>Privacy Policy</0>."
+msgstr "Ethvert websted kan være partner, så udvidelsen skal tjekke dem alle. Tjekket sker på din enhed, og vi ser aldrig, hvilke websteder du besøger. Læs <0>privatlivspolitikken</0>."
+
+#: pages/[locale]/features/index.tsx:120
+msgid "Anyone can read the code on <0>GitHub</0>."
+msgstr "Alle kan læse koden på <0>GitHub</0>."
+
 #: pages/[locale]/privacy/index.tsx:116
 msgid "App versions from before December 2026 download the same list as a static file from <0>eb-feed.pompa.se</0>, under the same terms."
 msgstr "Versioner af appen fra før december 2026 henter den samme liste som en statisk fil fra <0>eb-feed.pompa.se</0> på de samme vilkår."
 
-#: pages/[locale]/platforms/index.tsx:36
-msgid "Apple silicon"
-msgstr "Apple-chip"
-
 #: pages/[locale]/support/index.tsx:130
 msgid "Apple's guide to Safari extensions"
 msgstr "Apples vejledning til Safari-udvidelser"
+
+#: pages/[locale]/features/index.tsx:86
+msgid "At home on your devices"
+msgstr "På alle dine Apple-enheder"
 
 #: src/verify/VerifyPanel.tsx:184
 msgid "Back to the app"
@@ -118,6 +151,10 @@ msgstr "Da der aldrig indsamles noget om dig, er der intet gemt om dig, som du k
 msgid "Changes"
 msgstr "Ændringer"
 
+#: pages/[locale]/features/index.tsx:39
+msgid "Cheapest first"
+msgstr "Se, hvad der er billigst"
+
 #: pages/[locale]/verify/index.server.ts:9
 msgid "Check that Safari runs EuroBonus Finder on every website."
 msgstr "Tjek, at Safari kører EuroBonus Finder på alle websteder."
@@ -125,6 +162,10 @@ msgstr "Tjek, at Safari kører EuroBonus Finder på alle websteder."
 #: pages/[locale]/support/index.tsx:26
 msgid "Check the extension"
 msgstr "Tjek udvidelsen"
+
+#: pages/[locale]/features/index.tsx:108
+msgid "Checked on your device"
+msgstr "Tjekket sker på din enhed"
 
 #: src/verify/VerifyPanel.tsx:87
 msgid "Checking Safari…"
@@ -134,11 +175,15 @@ msgstr "Tjekker Safari…"
 msgid "Children"
 msgstr "Børn"
 
+#: pages/[locale]/features/index.tsx:100
+msgid "Choose it on one device, and iCloud brings it to the others."
+msgstr "Vælg den på én enhed, så sørger iCloud for resten."
+
 #: src/verify/VerifyPanel.tsx:264
 msgid "Click <0>Edit Websites…</0>, then set <1>When visiting other websites</1> to <2>Allow</2>."
 msgstr "Klik på <0>Rediger websteder…</0>, og sæt derefter <1>Ved besøg på andre websteder</1> til <2>Tillad</2>."
 
-#: src/SiteHeader.tsx:45
+#: src/SiteHeader.tsx:46
 msgid "Close"
 msgstr "Luk"
 
@@ -147,6 +192,7 @@ msgstr "Luk"
 msgid "Come back here. The page checks again by itself."
 msgstr "Kom tilbage hertil. Siden tjekker igen af sig selv."
 
+#: pages/[locale]/index.tsx:66
 #: pages/[locale]/support/index.tsx:80
 msgid "Common questions"
 msgstr "Ofte stillede spørgsmål"
@@ -167,7 +213,7 @@ msgstr "Kopiér link"
 msgid "Deleting the app removes all of it. There is nothing else to clear."
 msgstr "Sletter du appen, forsvinder det hele. Der er intet andet at rydde."
 
-#: pages/[locale]/platforms/index.tsx:22
+#: pages/[locale]/platforms/index.tsx:21
 msgid "Device"
 msgstr "Enhed"
 
@@ -175,17 +221,21 @@ msgstr "Enhed"
 msgid "Disclaimer"
 msgstr "Ansvarsfraskrivelse"
 
+#: pages/[locale]/index.tsx:83
+msgid "Do I need a EuroBonus account?"
+msgstr "Skal jeg have en EuroBonus-konto?"
+
 #: pages/[locale]/support/index.tsx:117
 msgid "Does it work in Chrome or on Android?"
 msgstr "Virker det i Chrome eller på Android?"
 
-#: pages/[locale]/downloads/index.tsx:18
+#: pages/[locale]/downloads/index.tsx:19
 msgid "Download from App Store"
 msgstr "Hent fra App Store"
 
 #: pages/[locale]/downloads/index.server.ts:8
-#: pages/[locale]/downloads/index.tsx:11
-#: src/SiteFooter.tsx:16
+#: pages/[locale]/downloads/index.tsx:12
+#: src/SiteFooter.tsx:17
 msgid "Downloads"
 msgstr "Downloads"
 
@@ -217,7 +267,7 @@ msgstr "EuroBonus Finder er et shoppingværktøj, er ikke rettet mod børn og in
 msgid "EuroBonus Finder is allowed on every website. You can go back to the app."
 msgstr "EuroBonus Finder er tilladt på alle websteder. Du kan gå tilbage til appen."
 
-#: pages/[locale]/platforms/index.tsx:13
+#: pages/[locale]/platforms/index.tsx:12
 msgid "EuroBonus Finder is an extension for Safari on iPhone, iPad and Mac."
 msgstr "EuroBonus Finder er en udvidelse til Safari på iPhone, iPad og Mac."
 
@@ -237,7 +287,7 @@ msgstr "EuroBonus Finder er et uafhængigt projekt uden tilknytning til SAS elle
 msgid "EuroBonus Finder is free and open source under the <0>MIT license</0>, provided as is, without warranty of any kind."
 msgstr "EuroBonus Finder er gratis og åben kildekode under <0>MIT-licensen</0> og leveres, som den er, uden nogen form for garanti."
 
-#: pages/[locale]/downloads/index.tsx:13
+#: pages/[locale]/downloads/index.tsx:14
 msgid "EuroBonus Finder is free, for iPhone, iPad and Mac."
 msgstr "EuroBonus Finder er gratis til iPhone, iPad og Mac."
 
@@ -266,6 +316,14 @@ msgstr "eurobonus.pompa.se bruger <0>OpenPanel</0> til enkel, samlet besøgsstat
 msgid "Every shop that gives EuroBonus points through SAS Online Shopping, with its points."
 msgstr "Alle butikker, der giver EuroBonus-point via SAS Online Shopping, med deres point."
 
+#: pages/[locale]/features/index.tsx:25
+msgid "Everything EuroBonus Finder does for you while you shop in Safari."
+msgstr "Alt det, EuroBonus Finder gør for dig, når du handler i Safari."
+
+#: pages/[locale]/features/index.server.ts:9
+msgid "Everything EuroBonus Finder does in Safari: find partners on Google, activate points with a tap, and see that they are tracked."
+msgstr "Alt det, EuroBonus Finder gør i Safari: find partnere på Google, aktivér point med ét tryk, og se, at de spores."
+
 #: src/verify/VerifyPanel.tsx:279
 msgid "Extensions"
 msgstr "Udvidelser"
@@ -274,11 +332,23 @@ msgstr "Udvidelser"
 msgid "Extensions don't run in Private Browsing unless you allow it. Open <0>Settings › Apps › Safari › Extensions › EuroBonus Finder</0> and turn on <1>Allow in Private Browsing</1>, or check in a normal tab."
 msgstr "Udvidelser kører ikke i privat browsing, medmindre du tillader det. Åbn <0>Indstillinger › Apps › Safari › Udvidelser › EuroBonus Finder</0>, og slå <1>Tillad i privat browsing</1> til, eller tjek i en almindelig fane."
 
+#: pages/[locale]/features/index.server.ts:8
+#: pages/[locale]/features/index.tsx:23
+#: src/SiteFooter.tsx:14
+#: src/SiteHeader.tsx:18
+msgid "Features"
+msgstr "Funktioner"
+
 #: pages/[locale]/support/index.tsx:46
 msgid "Feedback"
 msgstr "Feedback"
 
-#: pages/[locale]/downloads/index.tsx:25
+#: pages/[locale]/features/index.tsx:29
+#: pages/[locale]/index.tsx:36
+msgid "Find partners on Google"
+msgstr "Find partnere på Google"
+
+#: pages/[locale]/downloads/index.tsx:49
 msgid "For testers: try new features before they are released, and tell us what breaks. Beta versions can have bugs."
 msgstr "Til testere: prøv nye funktioner, før de udgives, og fortæl os, hvad der går i stykker. Betaversioner kan have fejl."
 
@@ -286,7 +356,15 @@ msgstr "Til testere: prøv nye funktioner, før de udgives, og fortæl os, hvad 
 msgid "Found a bug? A partner site acting weird? A feature you're dying for? Open an issue on GitHub."
 msgstr "Fundet en fejl? Et partnerwebsted, der opfører sig mærkeligt? En funktion, du længes efter? Opret en sag på GitHub."
 
-#: src/SiteHeader.tsx:112
+#: pages/[locale]/features/index.tsx:93
+msgid "Four countries, five languages"
+msgstr "Fire lande, fem sprog"
+
+#: pages/[locale]/index.tsx:28
+msgid "Free for Safari on iPhone, iPad and Mac"
+msgstr "Gratis til Safari på iPhone, iPad og Mac"
+
+#: src/SiteHeader.tsx:113
 msgid "Get app"
 msgstr "Hent app"
 
@@ -298,7 +376,7 @@ msgstr "Hent EuroBonus Finder i App Store, eller test nye versioner med TestFlig
 msgid "Get extensions to customize Safari on iPhone"
 msgstr "Hent udvidelser til at tilpasse Safari på iPhone"
 
-#: src/SiteHeader.tsx:112
+#: src/SiteHeader.tsx:113
 msgid "Get the app"
 msgstr "Hent appen"
 
@@ -306,15 +384,23 @@ msgstr "Hent appen"
 msgid "Go to the start page"
 msgstr "Gå til forsiden"
 
+#: pages/[locale]/features/index.tsx:78
+msgid "Help with cookies"
+msgstr "Hjælp til cookies"
+
 #: pages/[locale]/support/index.server.ts:9
 msgid "Help with EuroBonus Finder: check the extension, report a bug, or email us."
 msgstr "Hjælp til EuroBonus Finder: tjek udvidelsen, rapportér en fejl, eller skriv til os."
 
-#: src/SiteHeader.tsx:58
+#: src/SiteHeader.tsx:59
 msgid "Home"
 msgstr "Hjem"
 
 #: pages/[locale]/index.tsx:74
+msgid "How do I earn points?"
+msgstr "Hvordan optjener jeg point?"
+
+#: pages/[locale]/downloads/index.tsx:25
 msgid "How it works"
 msgstr "Sådan virker det"
 
@@ -334,25 +420,41 @@ msgstr "Hvis du skifter mellem lys og mørk tilstand i sidefoden, husker din bro
 msgid "Independent and open source"
 msgstr "Uafhængig og åben kildekode"
 
-#: pages/[locale]/downloads/index.tsx:32
+#: pages/[locale]/downloads/index.tsx:56
 msgid "Install <0>TestFlight</0> from the App Store."
 msgstr "Installer <0>TestFlight</0> fra App Store."
 
-#: pages/[locale]/platforms/index.tsx:34
+#: pages/[locale]/platforms/index.tsx:32
 msgid "iOS {minimumIos} or later"
 msgstr "iOS {minimumIos} eller nyere"
 
-#: pages/[locale]/platforms/index.tsx:35
+#: pages/[locale]/platforms/index.tsx:38
 msgid "iPadOS {minimumIos} or later"
 msgstr "iPadOS {minimumIos} eller nyere"
+
+#: pages/[locale]/features/index.tsx:87
+msgid "iPhone, iPad and Mac"
+msgstr "iPhone, iPad og Mac"
+
+#: pages/[locale]/index.tsx:101
+msgid "iPhone, iPad and Mac, in Safari. See <0>which versions we support</0>. For other computers, SAS has its own <1>extension for Chrome</1>."
+msgstr "iPhone, iPad og Mac, i Safari. Se, <0>hvilke versioner der understøttes</0>. Til andre computere har SAS sin egen <1>udvidelse til Chrome</1>."
+
+#: pages/[locale]/index.tsx:117
+msgid "Is it made by SAS?"
+msgstr "Er det SAS, der laver appen?"
 
 #: src/verify/VerifyPanel.tsx:91
 msgid "It works!"
 msgstr "Det virker!"
 
-#: pages/[locale]/downloads/index.tsx:45
+#: pages/[locale]/downloads/index.tsx:69
 msgid "Join the beta"
 msgstr "Deltag i betaen"
+
+#: pages/[locale]/index.tsx:52
+msgid "Know that points are on before you pay, not after."
+msgstr "Se, at pointene er aktiveret, før du betaler, ikke bagefter."
 
 #: src/LocaleSelect.tsx:22
 msgid "Language"
@@ -370,56 +472,83 @@ msgstr "Når du går videre til SAS"
 msgid "License"
 msgstr "Licens"
 
+#: pages/[locale]/features/index.tsx:63
+msgid "Log in and come back"
+msgstr "Log ind, og kom tilbage"
+
+#: pages/[locale]/platforms/index.tsx:54
+msgid "Looking for another platform? We suggest SAS's official <0>EuroBonus Finder for Chrome</0>."
+msgstr "Leder du efter en anden platform? Så foreslår vi SAS' officielle <0>EuroBonus Finder til Chrome</0>."
+
 #: src/verify/VerifyPanel.tsx:88
 msgid "Looking for EuroBonus Finder on this page. This takes a few seconds."
 msgstr "Leder efter EuroBonus Finder på siden. Det tager et par sekunder."
+
+#: pages/[locale]/platforms/index.tsx:43
+msgid "Mac with Apple silicon"
+msgstr "Mac med Apple-chip"
+
+#: pages/[locale]/platforms/index.tsx:46
+msgid "macOS {minimumIos} or later"
+msgstr "macOS {minimumIos} eller nyere"
 
 #: pages/[locale]/about/index.tsx:59
 msgid "Made by"
 msgstr "Lavet af"
 
-#: src/SiteHeader.tsx:31
-#: src/SiteHeader.tsx:56
+#: src/SiteHeader.tsx:32
+#: src/SiteHeader.tsx:57
 msgid "Main"
 msgstr "Hovedmenu"
 
-#: src/SiteHeader.tsx:44
-#: src/SiteHeader.tsx:50
+#: src/SiteHeader.tsx:45
+#: src/SiteHeader.tsx:51
 msgid "Menu"
 msgstr "Menu"
+
+#: pages/[locale]/index.tsx:127
+msgid "More questions? Go to <0>Support</0>."
+msgstr "Flere spørgsmål? Gå til <0>Support</0>."
 
 #: pages/[locale]/support/index.tsx:109
 msgid "My points haven't arrived"
 msgstr "Mine point er ikke kommet"
 
 #: pages/[locale]/about/index.tsx:26
-#: pages/[locale]/index.tsx:107
 msgid "My wife and I shop almost entirely on our phones, and we kept discovering <0>after</0> checkout that the store was a EuroBonus partner all along. Tons of points, gone. Poof."
 msgstr "Min kone og jeg handler næsten kun på mobilen, og igen og igen opdagede vi <0>efter</0> købet, at butikken hele tiden havde været EuroBonus-partner. Masser af point, væk. Puf."
 
-#: pages/[locale]/platforms/index.tsx:29
-msgid "Needs"
-msgstr "Kræver"
+#: pages/[locale]/index.tsx:20
+msgid "Never miss your <0>bonus points</0> again when you shop."
+msgstr "Gå aldrig glip af dine <0>bonuspoint</0> igen, når du handler."
 
-#: pages/[locale]/index.tsx:18
-msgid "Never miss <0>EuroBonus points</0> again. Get a nudge in Safari when the shop you're in is a partner."
-msgstr "Gå aldrig glip af <0>EuroBonus-point</0> igen. Få et prik på skulderen i Safari, når butikken er partner."
+#: pages/[locale]/index.tsx:55
+msgid "No ads and no extra account. We never see which websites you visit."
+msgstr "Ingen reklamer og ingen ekstra konto. Vi ser aldrig, hvilke websteder du besøger."
 
-#: pages/[locale]/platforms/index.tsx:81
-msgid "No"
-msgstr "Nej"
-
-#: pages/[locale]/index.tsx:65
-msgid "No accounts, no tracking, no ads. The check runs on your device. <0>Privacy Policy</0>"
-msgstr "Ingen konti, ingen sporing, ingen reklamer. Tjekket sker på din enhed. <0>Privatlivspolitik</0>"
+#: pages/[locale]/features/index.tsx:113
+msgid "No ads, no extra account"
+msgstr "Ingen reklamer, ingen ekstra konto"
 
 #: pages/[locale]/support/index.tsx:119
 msgid "No. EuroBonus Finder is a Safari extension for iPhone, iPad and Mac. In Chrome on a computer, SAS's own extension does the same job."
 msgstr "Nej. EuroBonus Finder er en Safari-udvidelse til iPhone, iPad og Mac. I Chrome på en computer gør SAS' egen udvidelse det samme."
 
+#: pages/[locale]/index.tsx:119
+msgid "No. EuroBonus Finder is an independent project, not affiliated with SAS or EuroBonus. <0>Read why it exists</0>."
+msgstr "Nej. EuroBonus Finder er et uafhængigt projekt uden tilknytning til SAS eller EuroBonus. <0>Læs, hvorfor den findes</0>."
+
+#: pages/[locale]/features/index.tsx:64
+msgid "Not logged in? The button takes you to the SAS login, then back to the shop with points activated."
+msgstr "Ikke logget ind? Knappen fører dig til login hos SAS og derefter tilbage til butikken, med pointene aktiveret."
+
 #: pages/[locale]/privacy/index.tsx:44
 msgid "Nothing is collected, stored on a server, profiled, sold, or shared."
 msgstr "Intet bliver indsamlet, gemt på en server, profileret, solgt eller delt."
+
+#: pages/[locale]/index.tsx:71
+msgid "Nothing. The app is free, with no ads and no purchases in it."
+msgstr "Ingenting. Appen er gratis, uden reklamer og uden køb i appen."
 
 #: pages/[locale]/support/index.tsx:93
 msgid "On a Mac, open <0>Safari › Settings › Extensions</0>, select <1>EuroBonus Finder</1> and click <2>Edit Websites…</2>. Then set <3>When visiting other websites</3> to <4>Allow</4>."
@@ -428,6 +557,18 @@ msgstr "På en Mac skal du åbne <0>Safari › Indstillinger › Udvidelser</0>,
 #: pages/[locale]/verify/index.tsx:45
 msgid "On a Mac, the same setting is in <0>Safari › Settings › Extensions</0>."
 msgstr "På en Mac finder du samme indstilling i <0>Safari › Indstillinger › Udvidelser</0>."
+
+#: pages/[locale]/features/index.tsx:52
+msgid "On a partner's website, a small EB button shows the next step. On a Mac it is a banner at the top of the page."
+msgstr "På en partners websted viser en lille EB-knap det næste trin. På en Mac er det et banner øverst på siden."
+
+#: pages/[locale]/features/index.tsx:73
+msgid "On iPhone and iPad, a thin blue line shows that your visit is being tracked for points. Tap it or pull down to check."
+msgstr "På iPhone og iPad viser en tynd blå linje, at dit besøg spores til point. Tryk på den, eller træk ned for at tjekke."
+
+#: pages/[locale]/features/index.tsx:88
+msgid "One free app for Safari on all three. See <0>which versions we support</0>."
+msgstr "Én gratis app til Safari på alle tre. Se, <0>hvilke versioner der understøttes</0>."
 
 #: src/verify/VerifyPanel.tsx:257
 msgid "Open <0>Safari › Settings › Extensions</0> and select <1>EuroBonus Finder</1>."
@@ -445,7 +586,11 @@ msgstr "Opret en sag"
 msgid "Open in Safari"
 msgstr "Åbn i Safari"
 
-#: pages/[locale]/downloads/index.tsx:37
+#: pages/[locale]/features/index.tsx:119
+msgid "Open source"
+msgstr "Åben kildekode"
+
+#: pages/[locale]/downloads/index.tsx:61
 msgid "Open the invitation below on the same device."
 msgstr "Åbn invitationen nedenfor på den samme enhed."
 
@@ -462,10 +607,6 @@ msgstr "Åbn siden i Safari"
 msgid "Or open <0>Settings › Apps › Safari › Extensions › EuroBonus Finder</0> and set <1>Other Websites</1> to <2>Allow</2>."
 msgstr "Eller åbn <0>Indstillinger › Apps › Safari › Udvidelser › EuroBonus Finder</0>, og sæt <1>Andre websteder</1> til <2>Tillad</2>."
 
-#: pages/[locale]/platforms/index.tsx:26
-msgid "Other browsers"
-msgstr "Andre browsere"
-
 #: pages/[locale]/verify/index.tsx:52
 msgid "Our <0>support page</0> has more answers, and ways to reach us."
 msgstr "Vores <0>supportside</0> har flere svar og måder at kontakte os på."
@@ -474,15 +615,27 @@ msgstr "Vores <0>supportside</0> har flere svar og måder at kontakte os på."
 msgid "Page not found"
 msgstr "Siden blev ikke fundet"
 
-#: src/SiteFooter.tsx:15
+#: src/SiteFooter.tsx:16
 msgid "Partners"
 msgstr "Partnere"
+
+#: pages/[locale]/features/index.tsx:94
+msgid "Partners in Sweden, Norway, Denmark and Finland. The app speaks English, Swedish, Norwegian, Danish and Finnish."
+msgstr "Partnere i Sverige, Norge, Danmark og Finland. Appen findes på dansk, svensk, norsk, finsk og engelsk."
+
+#: pages/[locale]/features/index.tsx:30
+msgid "Partners stand out"
+msgstr "Partnere er nemme at få øje på"
 
 #: pages/[locale]/terms/index.tsx:45
 msgid "Points"
 msgstr "Point"
 
-#: src/SiteFooter.tsx:18
+#: pages/[locale]/features/index.tsx:36
+msgid "Points on products"
+msgstr "Point på produkter"
+
+#: src/SiteFooter.tsx:19
 msgid "Privacy"
 msgstr "Privatliv"
 
@@ -495,9 +648,18 @@ msgstr "Privatlivspolitik"
 msgid "Private Browsing?"
 msgstr "Privat browsing?"
 
-#: pages/[locale]/index.tsx:62
+#: pages/[locale]/features/index.tsx:107
+#: pages/[locale]/index.tsx:54
 msgid "Private by design"
 msgstr "Privat fra bunden"
+
+#: pages/[locale]/features/index.tsx:40
+msgid "Product cards are ranked by price, with a star on the cheapest. Delivery is included when Google shows it."
+msgstr "Produktkortene rangeres efter pris med en stjerne på det billigste. Fragten er med, når Google viser den."
+
+#: pages/[locale]/features/index.tsx:37
+msgid "Product cards from partners show how many points the purchase gives."
+msgstr "Produktkort fra partnere viser, hvor mange point købet giver."
 
 #: pages/[locale]/privacy/index.tsx:196
 msgid "Questions about privacy: <0>support@pompa.se</0>, or <1>open an issue</1>."
@@ -506,10 +668,6 @@ msgstr "Spørgsmål om privatliv: <0>support@pompa.se</0>, eller <1>opret en sag
 #: pages/[locale]/support/index.tsx:69
 msgid "Rather write? We read every message and answer as soon as we can."
 msgstr "Vil du hellere skrive? Vi læser alle beskeder og svarer så hurtigt, vi kan."
-
-#: pages/[locale]/index.tsx:114
-msgid "Read the story"
-msgstr "Læs historien"
 
 #: pages/[locale]/partners/index.tsx:28
 msgid "Region"
@@ -527,14 +685,6 @@ msgstr "Safari bestemmer, hvor udvidelser må køre. Åbn <0>Indstillinger › A
 msgid "Safari hasn't started EuroBonus Finder on this page. Turn it on with the steps below, then come back here."
 msgstr "Safari har ikke startet EuroBonus Finder på siden. Slå den til med trinene nedenfor, og kom så tilbage hertil."
 
-#: pages/[locale]/index.tsx:38
-msgid "Safari on iPhone, iPad and Mac, the places you actually shop."
-msgstr "Safari på iPhone, iPad og Mac, der hvor du faktisk handler."
-
-#: pages/[locale]/index.tsx:47
-msgid "Same data as the official extension"
-msgstr "Samme data som den officielle udvidelse"
-
 #: pages/[locale]/terms/index.tsx:47
 msgid "SAS and its partners decide which purchases earn points and credit them. EuroBonus Finder shows the public partner list and opens SAS Online Shopping for you; it cannot promise that a purchase earns points. Questions about points go to SAS EuroBonus."
 msgstr "SAS og deres partnere bestemmer, hvilke køb der giver point, og indsætter dem. EuroBonus Finder viser den offentlige partnerliste og åbner SAS Online Shopping for dig; den kan ikke love, at et køb giver point. Spørgsmål om point skal rettes til SAS EuroBonus."
@@ -547,9 +697,46 @@ msgstr "Det er SAS og partneren, der indsætter pointene, ikke EuroBonus Finder,
 msgid "SAS has an official <0><1>\"SAS EuroBonus Finder\" for Chrome</1></0> that solves exactly this… on desktop Chrome only. Nothing for the phone in your hand. So I built the missing piece."
 msgstr "SAS har en officiel <0><1>»SAS EuroBonus Finder« til Chrome</1></0>, der løser præcis det her… men kun i Chrome på computeren. Intet til mobilen i din hånd. Så jeg byggede den manglende brik."
 
+#: pages/[locale]/index.tsx:60
+msgid "See all features"
+msgstr "Se alle funktioner"
+
+#: pages/[locale]/features/index.tsx:71
+#: pages/[locale]/index.tsx:50
+msgid "See that points are tracked"
+msgstr "Se, at pointene spores"
+
+#: pages/[locale]/index.tsx:38
+msgid "See which shops give points, and how many, right in the search results."
+msgstr "Se, hvilke butikker der giver point, og hvor mange, direkte i søgeresultaterne."
+
+#: pages/[locale]/index.tsx:76
+msgid "Shop in Safari as usual. When the shop is a partner, tap the EB button before you pay. SAS and the shop then add the points to your EuroBonus account, which can take a while."
+msgstr "Handl i Safari, som du plejer. Når butikken er partner, trykker du på EB-knappen, før du betaler. Derefter indsætter SAS og butikken pointene på din EuroBonus-konto, og det kan tage et stykke tid."
+
+#: pages/[locale]/features/index.tsx:79
+msgid "Shops need cookies to track your purchase. On many shops, EuroBonus Finder reminds you to accept them. The choice is always yours."
+msgstr "Butikkerne skal bruge cookies for at spore dit køb. I mange butikker minder EuroBonus Finder dig om at acceptere dem. Du bestemmer altid selv."
+
+#: pages/[locale]/features/index.tsx:31
+msgid "Shops that give EuroBonus points get an EB mark in the search results, so you can pick one before you click."
+msgstr "Butikker, der giver EuroBonus-point, får et EB-mærke i søgeresultaterne, så du kan vælge en af dem, allerede før du klikker."
+
 #: pages/[locale]/support/index.tsx:15
 msgid "Something not working? Start here."
 msgstr "Virker noget ikke? Start her."
+
+#: pages/[locale]/features/index.tsx:46
+msgid "Sort a row of products by price, or put EuroBonus partners first."
+msgstr "Sortér en række produkter efter pris, eller vis EuroBonus-partnere først."
+
+#: pages/[locale]/features/index.tsx:45
+msgid "Sort your way"
+msgstr "Sortér, som du vil"
+
+#: pages/[locale]/features/index.tsx:57
+msgid "Stay where you are"
+msgstr "Bliv, hvor du er"
 
 #: pages/[locale]/verify/index.tsx:50
 msgid "Still stuck?"
@@ -557,12 +744,12 @@ msgstr "Sidder du stadig fast?"
 
 #: pages/[locale]/support/index.server.ts:8
 #: pages/[locale]/support/index.tsx:13
-#: src/SiteFooter.tsx:17
-#: src/SiteHeader.tsx:18
+#: src/SiteFooter.tsx:18
+#: src/SiteHeader.tsx:19
 msgid "Support"
 msgstr "Support"
 
-#: src/SiteFooter.tsx:44
+#: src/SiteFooter.tsx:45
 msgid "Switch between light and dark mode"
 msgstr "Skift mellem lys og mørk tilstand"
 
@@ -574,9 +761,13 @@ msgstr "Tryk på {puzzle} i Safaris adresselinje, og slå <0>EuroBonus Finder</0
 msgid "Tap {puzzle}, then <0>EuroBonus Finder</0>, and choose <1>Always Allow on Every Website</1>."
 msgstr "Tryk på {puzzle}, derefter på <0>EuroBonus Finder</0>, og vælg <1>Tillad altid på alle websteder</1>."
 
-#: pages/[locale]/downloads/index.tsx:40
+#: pages/[locale]/downloads/index.tsx:64
 msgid "Tap Accept, then Install."
 msgstr "Tryk på Acceptér og derefter Installer."
+
+#: pages/[locale]/features/index.tsx:58
+msgid "Tap to activate points, and carry on from the same page. No detour through the SAS shop list."
+msgstr "Tryk for at aktivere pointene, og fortsæt på den samme side. Du slipper for at gå via butikslisten hos SAS."
 
 #: pages/[locale]/privacy/index.tsx:132
 msgid "Tapping <0>Log in & earn</0> opens SAS's own website in Safari. From that moment you are on a SAS page, and <1>SAS's privacy policy</1> applies to what happens there. EuroBonus Finder does not follow you, and cannot see what you bought. On SAS Online Shopping the extension reads your login there and keeps it in Safari's memory until Safari closes; it is not written to disk and is not sent to us. We never receive your EuroBonus number, your points balance, or your purchases."
@@ -584,11 +775,11 @@ msgstr "Trykker du på <0>Log ind & optjen</0>, åbnes SAS' eget websted i Safar
 
 #: pages/[locale]/terms/index.server.ts:8
 #: pages/[locale]/terms/index.tsx:12
-#: src/SiteFooter.tsx:19
+#: src/SiteFooter.tsx:20
 msgid "Terms"
 msgstr "Vilkår"
 
-#: pages/[locale]/downloads/index.tsx:23
+#: pages/[locale]/downloads/index.tsx:47
 msgid "TestFlight beta"
 msgstr "TestFlight-beta"
 
@@ -648,6 +839,10 @@ msgstr "Den eneste netværksforespørgsel"
 msgid "The partner list itself is public information published by SAS, which our scheduled job fetches once a night. That job runs on a timer and never sees a user request."
 msgstr "Selve partnerlisten er offentlig information, som SAS udgiver, og som vores planlagte job henter én gang om natten. Det job kører på en timer og ser aldrig en forespørgsel fra en bruger."
 
+#: pages/[locale]/index.tsx:93
+msgid "The partners in SAS Online Shopping in Sweden, Norway, Denmark and Finland. We update the <0>partner list</0> every night."
+msgstr "Partnerne i SAS Online Shopping i Sverige, Norge, Danmark og Finland. Vi opdaterer <0>partnerlisten</0> hver nat."
+
 #: pages/[locale]/privacy/index.tsx:108
 msgid "The server is a Cloudflare Worker with a database that holds only the public partner list. As with any request to any website, Cloudflare necessarily sees the connecting IP address in order to deliver the list; we do not use it to identify you, and we build no profile or record about you from it."
 msgstr "Serveren er en Cloudflare Worker med en database, der kun indeholder den offentlige partnerliste. Som ved enhver forespørgsel til et websted er Cloudflare nødt til at se din IP-adresse for at kunne levere listen; vi bruger den ikke til at identificere dig, og vi opretter ingen profil og gemmer ingen oplysninger om dig ud fra den."
@@ -696,19 +891,19 @@ msgstr "Opdater iOS"
 msgid "Use Safari on iPhone, iPad or Mac"
 msgstr "Brug Safari på iPhone, iPad eller Mac"
 
-#: pages/[locale]/platforms/index.tsx:44
-msgid "Using Chrome on a computer? SAS has its own <0>EuroBonus Finder for Chrome</0>."
-msgstr "Bruger du Chrome på en computer? SAS har sin egen <0>EuroBonus Finder til Chrome</0>."
-
 #: pages/[locale]/support/index.tsx:35
 #: pages/[locale]/verify/index.server.ts:8
 #: pages/[locale]/verify/index.tsx:16
 msgid "Verify extension"
 msgstr "Bekræft udvidelsen"
 
-#: pages/[locale]/index.tsx:50
-msgid "We read the same partner list SAS uses for its own Chrome extension, so shops and points are always up to date."
-msgstr "Vi læser den samme partnerliste, som SAS bruger til sin egen Chrome-udvidelse, så butikker og point altid er opdaterede."
+#: pages/[locale]/platforms/index.tsx:24
+msgid "Version"
+msgstr "Version"
+
+#: pages/[locale]/index.tsx:69
+msgid "What does it cost?"
+msgstr "Hvad koster det?"
 
 #: pages/[locale]/terms/index.tsx:14
 msgid "What EuroBonus Finder is, and what it is not."
@@ -719,10 +914,22 @@ msgid "What stays on your device"
 msgstr "Det, der bliver på din enhed"
 
 #: pages/[locale]/platforms/index.server.ts:8
-#: pages/[locale]/platforms/index.tsx:11
+#: pages/[locale]/platforms/index.tsx:10
 #: pages/[locale]/support/index.tsx:126
 msgid "Where it runs"
 msgstr "Hvor den virker"
+
+#: pages/[locale]/index.tsx:99
+msgid "Which devices does it work on?"
+msgstr "Hvilke enheder virker det på?"
+
+#: pages/[locale]/index.tsx:91
+msgid "Which shops give points?"
+msgstr "Hvilke butikker giver point?"
+
+#: pages/[locale]/index.tsx:108
+msgid "Why does it need access to all websites?"
+msgstr "Hvorfor skal udvidelsen have adgang til alle websteder?"
 
 #: pages/[locale]/about/index.server.ts:6
 #: pages/[locale]/about/index.tsx:20
@@ -730,21 +937,28 @@ msgid "Why EuroBonus Finder exists, and who makes it."
 msgstr "Hvorfor EuroBonus Finder findes, og hvem der laver den."
 
 #: pages/[locale]/about/index.tsx:24
-#: pages/[locale]/index.tsx:105
 msgid "Why it exists"
 msgstr "Hvorfor den findes"
 
-#: pages/[locale]/index.tsx:35
-msgid "Works where the official one doesn't"
-msgstr "Virker, hvor den officielle ikke gør"
+#: pages/[locale]/index.tsx:85
+msgid "Yes, to earn points. Membership is free, and you log in with SAS. You don't need an account with us."
+msgstr "Ja, for at optjene point. Medlemskabet er gratis, og du logger ind hos SAS. Du skal ikke have en konto hos os."
 
-#: pages/[locale]/platforms/index.tsx:81
-msgid "Yes"
-msgstr "Ja"
+#: pages/[locale]/features/index.tsx:114
+msgid "You only need your EuroBonus account, and you log in with SAS. Read the <0>Privacy Policy</0>."
+msgstr "Du skal kun bruge din EuroBonus-konto, og du logger ind hos SAS. Læs <0>privatlivspolitikken</0>."
 
 #: src/verify/VerifyPanel.tsx:135
 msgid "You're using {browser}. EuroBonus Finder is a Safari extension and only runs in Safari. Open this page in Safari to check it."
 msgstr "Du bruger {browser}. EuroBonus Finder er en Safari-udvidelse og kører kun i Safari. Åbn siden i Safari for at tjekke den."
+
+#: pages/[locale]/features/index.tsx:109
+msgid "Your device checks whether a shop is a partner. We never see which websites you visit."
+msgstr "Din enhed tjekker, om en butik er partner. Vi ser aldrig, hvilke websteder du besøger."
+
+#: pages/[locale]/features/index.tsx:99
+msgid "Your region follows you"
+msgstr "Din region følger med"
 
 #: pages/[locale]/privacy/index.tsx:172
 msgid "Your rights"

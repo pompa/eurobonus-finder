@@ -115,6 +115,33 @@ export function SparkIcon() {
   );
 }
 
+export function SearchIcon() {
+  return (
+    <svg {...line}>
+      <circle cx="11" cy="11" r="7" />
+      <path d="M20.5 20.5L16 16" />
+    </svg>
+  );
+}
+
+export function TapIcon() {
+  return (
+    <svg {...line}>
+      <circle cx="12" cy="12" r="3" />
+      <circle cx="12" cy="12" r="9" />
+    </svg>
+  );
+}
+
+export function DevicesIcon() {
+  return (
+    <svg {...line}>
+      <path d="M11 18H3M20 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8h7" />
+      <rect x="14" y="11" width="7" height="10" rx="1.8" />
+    </svg>
+  );
+}
+
 /** A puzzle piece, as Safari marks its Extensions menu. */
 export function PuzzleIcon({ label }: { label: string }) {
   return (
@@ -137,14 +164,6 @@ export function SunIcon() {
     <svg {...line}>
       <circle cx="12" cy="12" r="4" />
       <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
-    </svg>
-  );
-}
-
-export function CrossIcon() {
-  return (
-    <svg {...line} strokeWidth={3}>
-      <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />
     </svg>
   );
 }

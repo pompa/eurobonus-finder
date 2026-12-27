@@ -1,4 +1,5 @@
 import { Trans } from '@lingui/react/macro';
+import type { ReactNode } from 'react';
 import { Hero } from '../../../src/Hero';
 import { DownloadIcon } from '../../../src/icons';
 import { appStoreUrl, testFlightAppUrl, testFlightUrl } from '../../../src/links';
@@ -19,6 +20,29 @@ export default function DownloadsPage() {
           </LinkButton>
         </p>
       </Hero>
+
+      <h2 className="section-title">
+        <Trans>How it works</Trans>
+      </h2>
+      <ol className="steps">
+        <Step number={1}>
+          <Trans>
+            <strong>Get the app</strong> from the App Store on your iPhone, iPad or Mac.
+          </Trans>
+        </Step>
+        <Step number={2}>
+          <Trans>
+            <strong>Follow the setup in the app.</strong> It helps you choose your region, turn on
+            the extension in Safari and check that it works.
+          </Trans>
+        </Step>
+        <Step number={3}>
+          <Trans>
+            <strong>Shop as usual in Safari.</strong> When a shop gives points, EuroBonus Finder
+            shows you.
+          </Trans>
+        </Step>
+      </ol>
 
       <Card icon={<TestFlightIcon />} title={<Trans>TestFlight beta</Trans>}>
         <p>
@@ -47,5 +71,14 @@ export default function DownloadsPage() {
         </CardActions>
       </Card>
     </main>
+  );
+}
+
+function Step({ number, children }: { number: number; children: ReactNode }) {
+  return (
+    <li className="card">
+      <span className="step-number">{number}</span>
+      <span>{children}</span>
+    </li>
   );
 }

@@ -1,10 +1,12 @@
 import { Trans } from '@lingui/react/macro';
 import { useShared } from '@void/react';
+import type { ReactNode } from 'react';
 import { Hero } from '../../src/Hero';
-import { GetTheApp } from '../../src/SiteHeader';
-import { Card, CardActions, CardIcon, LinkButton } from '../../src/ui';
 import { localePath } from '../../src/i18n';
-import { ArrowRightIcon, SafariIcon, ShieldIcon, SparkIcon } from '../../src/icons';
+import { ArrowRightIcon, SearchIcon, ShieldIcon, SparkIcon, TapIcon } from '../../src/icons';
+import { chromeExtensionUrl } from '../../src/links';
+import { GetTheApp } from '../../src/SiteHeader';
+import { Accordion, AccordionItem, Card, CardIcon, LinkButton } from '../../src/ui';
 
 export default function LandingPage() {
   const { locale } = useShared();
@@ -16,106 +18,139 @@ export default function LandingPage() {
       >
         <p>
           <Trans>
-            Never miss <strong>EuroBonus points</strong> again. Get a nudge in Safari when the shop
-            you're in is a partner.
+            Never miss your <strong>bonus points</strong> again when you shop.
           </Trans>
         </p>
         <p className="hero-actions">
           <GetTheApp size="large" />
         </p>
+        <p className="hero-note">
+          <Trans>Free for Safari on iPhone, iPad and Mac</Trans>
+        </p>
       </Hero>
 
-      <div className="features">
-        <Card
-          icon={
-            <CardIcon>
-              <SafariIcon />
-            </CardIcon>
-          }
-          title={<Trans>Works where the official one doesn't</Trans>}
+      <div className="features benefits">
+        <Benefit
+          group="google"
+          icon={<SearchIcon />}
+          title={<Trans>Find partners on Google</Trans>}
         >
-          <p>
-            <Trans>Safari on iPhone, iPad and Mac, the places you actually shop.</Trans>
-          </p>
-        </Card>
-        <Card
-          icon={
-            <CardIcon>
-              <SparkIcon />
-            </CardIcon>
-          }
-          title={<Trans>Same data as the official extension</Trans>}
+          <Trans>See which shops give points, and how many, right in the search results.</Trans>
+        </Benefit>
+        <Benefit
+          group="activate"
+          icon={<TapIcon />}
+          title={<Trans>Activate points with a tap</Trans>}
         >
-          <p>
-            <Trans>
-              We read the same partner list SAS uses for its own Chrome extension, so shops and
-              points are always up to date.
-            </Trans>
-          </p>
-        </Card>
-        <Card
-          icon={
-            <CardIcon>
-              <ShieldIcon />
-            </CardIcon>
-          }
-          title={<Trans>Private by design</Trans>}
+          <Trans>A button in the shop turns points on. You stay on the page you were on.</Trans>
+        </Benefit>
+        <Benefit
+          group="tracking"
+          icon={<SparkIcon />}
+          title={<Trans>See that points are tracked</Trans>}
         >
-          <p>
-            <Trans>
-              No accounts, no tracking, no ads. The check runs on your device.{' '}
-              <a href={localePath(locale, '/privacy/')}>Privacy Policy</a>
-            </Trans>
-          </p>
-        </Card>
+          <Trans>Know that points are on before you pay, not after.</Trans>
+        </Benefit>
+        <Benefit group="privacy" icon={<ShieldIcon />} title={<Trans>Private by design</Trans>}>
+          <Trans>No ads and no extra account. We never see which websites you visit.</Trans>
+        </Benefit>
       </div>
+      <p className="page-action">
+        <LinkButton variant="secondary" href={localePath(locale, '/features/')}>
+          <Trans>See all features</Trans>
+          <ArrowRightIcon />
+        </LinkButton>
+      </p>
 
       <h2 className="section-title">
-        <Trans>How it works</Trans>
+        <Trans>Common questions</Trans>
       </h2>
-      <ol className="steps">
-        <li className="card">
-          <span className="step-number">1</span>
-          <span>
+      <Accordion>
+        <AccordionItem title={<Trans>What does it cost?</Trans>}>
+          <p>
+            <Trans>Nothing. The app is free, with no ads and no purchases in it.</Trans>
+          </p>
+        </AccordionItem>
+        <AccordionItem title={<Trans>How do I earn points?</Trans>}>
+          <p>
             <Trans>
-              <strong>Get the app</strong> from the App Store on your iPhone, iPad or Mac.
+              Shop in Safari as usual. When the shop is a partner, tap the EB button before you pay.
+              SAS and the shop then add the points to your EuroBonus account, which can take a
+              while.
             </Trans>
-          </span>
-        </li>
-        <li className="card">
-          <span className="step-number">2</span>
-          <span>
+          </p>
+        </AccordionItem>
+        <AccordionItem title={<Trans>Do I need a EuroBonus account?</Trans>}>
+          <p>
             <Trans>
-              <strong>Enable the extension</strong> in Settings → Apps → Safari → Extensions, and
-              allow it on all websites. On a Mac: Safari → Settings → Extensions.
+              Yes, to earn points. Membership is free, and you log in with SAS. You don't need an
+              account with us.
             </Trans>
-          </span>
-        </li>
-        <li className="card">
-          <span className="step-number">3</span>
-          <span>
+          </p>
+        </AccordionItem>
+        <AccordionItem title={<Trans>Which shops give points?</Trans>}>
+          <p>
             <Trans>
-              <strong>Shop as usual.</strong> When a site earns EuroBonus points, EuroBonus Finder
-              gives you a nudge to log in via SAS first. That's it: points secured.
+              The partners in SAS Online Shopping in Sweden, Norway, Denmark and Finland. We update
+              the <a href={localePath(locale, '/partners/')}>partner list</a> every night.
             </Trans>
-          </span>
-        </li>
-      </ol>
-
-      <Card className="callout" title={<Trans>Why it exists</Trans>}>
-        <p>
-          <Trans>
-            My wife and I shop almost entirely on our phones, and we kept discovering <em>after</em>{' '}
-            checkout that the store was a EuroBonus partner all along. Tons of points, gone. Poof.
-          </Trans>
-        </p>
-        <CardActions>
-          <LinkButton variant="secondary" href={localePath(locale, '/about/')}>
-            <Trans>Read the story</Trans>
-            <ArrowRightIcon />
-          </LinkButton>
-        </CardActions>
-      </Card>
+          </p>
+        </AccordionItem>
+        <AccordionItem title={<Trans>Which devices does it work on?</Trans>}>
+          <p>
+            <Trans>
+              iPhone, iPad and Mac, in Safari. See{' '}
+              <a href={localePath(locale, '/platforms/')}>which versions we support</a>. For other
+              computers, SAS has its own <a href={chromeExtensionUrl}>extension for Chrome</a>.
+            </Trans>
+          </p>
+        </AccordionItem>
+        <AccordionItem title={<Trans>Why does it need access to all websites?</Trans>}>
+          <p>
+            <Trans>
+              Any website can be a partner, so the extension has to check each one. The check
+              happens on your device, and we never see which websites you visit. Read the{' '}
+              <a href={localePath(locale, '/privacy/')}>Privacy Policy</a>.
+            </Trans>
+          </p>
+        </AccordionItem>
+        <AccordionItem title={<Trans>Is it made by SAS?</Trans>}>
+          <p>
+            <Trans>
+              No. EuroBonus Finder is an independent project, not affiliated with SAS or EuroBonus.{' '}
+              <a href={localePath(locale, '/about/')}>Read why it exists</a>.
+            </Trans>
+          </p>
+        </AccordionItem>
+      </Accordion>
+      <p className="page-note">
+        <Trans>
+          More questions? Go to <a href={localePath(locale, '/support/')}>Support</a>.
+        </Trans>
+      </p>
     </main>
+  );
+}
+
+/** A card that links to its group on the Features page. */
+function Benefit({
+  group,
+  icon,
+  title,
+  children,
+}: {
+  group: string;
+  icon: ReactNode;
+  title: ReactNode;
+  children: ReactNode;
+}) {
+  const { locale } = useShared();
+  return (
+    <Card
+      icon={<CardIcon>{icon}</CardIcon>}
+      title={<a href={`${localePath(locale, '/features/')}#${group}`}>{title}</a>}
+    >
+      <p>{children}</p>
+    </Card>
   );
 }
