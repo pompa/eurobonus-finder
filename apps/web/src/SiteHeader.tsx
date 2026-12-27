@@ -4,7 +4,7 @@ import { type ReactNode, useState } from 'react';
 import { type Locale, localePath, locales } from './i18n';
 import { ArrowRightIcon, DownloadIcon, GlobeIcon } from './icons';
 import { appStoreUrl } from './links';
-import { LinkButton, Select, Separator, Sheet } from './ui';
+import { type ButtonSize, LinkButton, Select, Separator, Sheet } from './ui';
 
 // Each language in its own words. The Norwegian Locale is `nb`; people look for "NO".
 const languageNames: Record<Locale, { code: string; name: string }> = {
@@ -109,7 +109,7 @@ function SheetLink({
 
 /**
  * The App Store button where the App Store link works (Apple devices); elsewhere, a link to the
- * Downloads page. Both are in the page; `data-app-store` on `<html>` shows one (src/appStore.ts).
+ * "Where it runs" page. Both are in the page; `data-app-store` on `<html>` shows one (src/appStore.ts).
  */
 export function GetTheApp({
   size,
@@ -117,9 +117,9 @@ export function GetTheApp({
   hideElsewhere,
   short,
 }: {
-  size?: 'small' | 'medium' | 'large';
+  size?: ButtonSize;
   block?: boolean;
-  /** Show nothing where the App Store can't help, instead of the Downloads link. */
+  /** Show nothing where the App Store can't help, instead of that link. */
   hideElsewhere?: boolean;
   /** "Download" instead of "Get the app", where space is tight (the header). */
   short?: boolean;
@@ -143,7 +143,7 @@ export function GetTheApp({
           size={size}
           block={block}
           className="no-app-store-only"
-          href={localePath(locale, '/downloads/')}
+          href={localePath(locale, '/platforms/')}
         >
           <Trans>Where it runs</Trans>
         </LinkButton>

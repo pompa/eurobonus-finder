@@ -1,5 +1,6 @@
 import { defineConfig } from 'void/config';
 import { appStoreScript } from './src/appStore';
+import { themeScript } from './src/theme';
 
 export default defineConfig({
   database: { casing: 'snake_case' },
@@ -12,6 +13,7 @@ export default defineConfig({
       '/about/': '/en/about/',
       '/downloads/': '/en/downloads/',
       '/partners/': '/en/partners/',
+      '/platforms/': '/en/platforms/',
       '/privacy/': '/en/privacy/',
       '/support/': '/en/support/',
       '/terms/': '/en/terms/',
@@ -53,6 +55,8 @@ export default defineConfig({
     script: [
       // Before the page paints: whether the App Store button can work here. See src/appStore.ts.
       { innerHTML: appStoreScript },
+      // The theme the visitor picked in the footer. See src/theme.ts.
+      { innerHTML: themeScript },
       {
         innerHTML: `if (location.hostname === 'eurobonus.pompa.se') {
   window.op = window.op || function () { (window.op.q = window.op.q || []).push(arguments); };

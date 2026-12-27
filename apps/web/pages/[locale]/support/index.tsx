@@ -121,6 +121,11 @@ export default function SupportPage() {
               computer, SAS's own extension does the same job.
             </Trans>
           </p>
+          <p>
+            <a href={localePath(locale, '/platforms/')}>
+              <Trans>Where it runs</Trans>
+            </a>
+          </p>
         </AccordionItem>
         <AccordionItem title={<Trans>Apple's guide to Safari extensions</Trans>}>
           <p>
