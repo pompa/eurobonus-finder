@@ -94,12 +94,12 @@ msgstr "Varoituskolmio EuroBonus Finderin vieressä Safarin asetuksissa tarkoitt
 msgid "About"
 msgstr "Tietoja"
 
-#: src/features/visuals.tsx:217
+#: src/features/visuals.tsx:225
 msgid "Accept cookies"
 msgstr "Hyväksy evästeet"
 
 #: src/features/visuals.tsx:138
-#: src/features/visuals.tsx:191
+#: src/features/visuals.tsx:199
 msgid "Activate"
 msgstr "Aktivoi"
 
@@ -108,7 +108,7 @@ msgstr "Aktivoi"
 msgid "Activate points with a tap"
 msgstr "Aktivoi pisteet napautuksella"
 
-#: src/features/visuals.tsx:235
+#: src/features/visuals.tsx:243
 msgid "Activated"
 msgstr "Aktivoitu"
 
@@ -239,6 +239,14 @@ msgstr "Lataa App Storesta"
 #: src/SiteFooter.tsx:17
 msgid "Downloads"
 msgstr "Lataukset"
+
+#: src/features/visuals.tsx:195
+msgid "Earn 40 points per 100 kr"
+msgstr "Ansaitse 40 pistettä per 100 kr"
+
+#: src/features/visuals.tsx:193
+msgid "Earn 400 points per 100 €"
+msgstr "Ansaitse 400 pistettä per 100 €"
 
 #: pages/[locale]/support/index.tsx:66
 msgid "Email"
@@ -447,7 +455,7 @@ msgstr "iPadOS {minimumIos} tai uudempi"
 
 #: pages/[locale]/index.tsx:104
 msgid "iPhone, iPad and Mac with Apple silicon, in Safari. See <0>which versions we support</0>. For other computers, SAS has its own <1>extension for Chrome</1>."
-msgstr "Safarissa iPhonella, iPadilla ja Macilla, jossa on Applen siru. Katso <0>tuetut versiot</0>. Muille tietokoneille SAS:llä on oma <1>Chrome-laajennus</1>."
+msgstr "Safarissa iPhonella, iPadilla ja Macilla, jossa on Applen siru. Katso <0>tuetut versiot</0>. Muille tietokoneille SAS:lla on oma <1>Chrome-laajennus</1>."
 
 #: pages/[locale]/index.tsx:127
 msgid "Is it made by SAS?"
@@ -477,7 +485,7 @@ msgstr "Kun siirryt SAS:n sivuille"
 msgid "License"
 msgstr "Lisenssi"
 
-#: src/features/visuals.tsx:228
+#: src/features/visuals.tsx:236
 msgid "Log in"
 msgstr "Kirjaudu"
 
@@ -511,7 +519,7 @@ msgstr "Tekijä"
 
 #: pages/[locale]/features/index.tsx:92
 msgid "Made for you"
-msgstr "Sinulle sopiva"
+msgstr "Sinua varten"
 
 #: src/SiteHeader.tsx:32
 #: src/SiteHeader.tsx:57
@@ -529,7 +537,7 @@ msgstr "Lisää kysyttävää? Siirry <0>tukisivulle</0>."
 
 #: pages/[locale]/features/index.tsx:81
 msgid "Most shops need cookies to register your purchase. EuroBonus Finder often reminds you, and you always decide."
-msgstr "Useimmat kaupat tarvitsevat evästeitä ostoksesi rekisteröimiseen. EuroBonus Finder muistuttaa usein, mutta sinä päätät."
+msgstr "Useimmat kaupat tarvitsevat evästeitä ostoksesi rekisteröimiseen. EuroBonus Finder muistuttaa siitä usein, mutta sinä päätät aina itse."
 
 #: pages/[locale]/support/index.tsx:115
 msgid "My points haven't arrived"
@@ -557,7 +565,7 @@ msgstr "Ei mainoksia, emmekä koskaan näe, millä sivustoilla käyt. Lue <0>tie
 
 #: pages/[locale]/support/index.tsx:125
 msgid "No. EuroBonus Finder is a Safari extension for iPhone, iPad and Mac. In Chrome on a computer, SAS's own extension does the same job."
-msgstr "Ei. EuroBonus Finder on Safari-laajennus iPhonelle, iPadille ja Macille. Tietokoneen Chromessa SAS:n oma laajennus tekee saman työn."
+msgstr "Ei. EuroBonus Finder on Safari-laajennus iPhonelle, iPadille ja Macille. Tietokoneen Chromessa SAS:n oma laajennus ajaa saman asian."
 
 #: pages/[locale]/index.tsx:129
 msgid "No. EuroBonus Finder is an independent project, not affiliated with SAS or EuroBonus. <0>Read why it exists</0>."
@@ -682,6 +690,10 @@ msgstr "Alue"
 msgid "Reload"
 msgstr "Lataa uudelleen"
 
+#: pages/[locale]/features/index.tsx:47
+msgid "Right in Google's search results, see how many points you get on products from partners, and which product is cheapest. Sort by price, or put EuroBonus partners first."
+msgstr "Katso suoraan Googlen hakutuloksista, montako pistettä saat kumppanien tuotteista ja mikä tuote on halvin. Järjestä hinnan mukaan tai näytä EuroBonus-kumppanit ensin."
+
 #: pages/[locale]/support/index.tsx:91
 msgid "Safari decides where extensions may run. Open <0>Settings › Apps › Safari › Extensions › EuroBonus Finder</0> and set <1>Other Websites</1> to <2>Allow</2>. Then open the <3>Verify page</3> to check."
 msgstr "Safari päättää, missä laajennukset saavat toimia. Avaa <0>Asetukset › Apit › Safari › Laajennukset › EuroBonus Finder</0> ja aseta <1>Muut verkkosivustot</1> tilaan <2>Salli</2>. Tarkista sitten <3>tarkistussivulla</3>."
@@ -700,15 +712,11 @@ msgstr "Pisteet hyvittävät SAS ja kumppani, ei EuroBonus Finder, ja siihen voi
 
 #: pages/[locale]/about/index.tsx:32
 msgid "SAS has an official <0><1>\"SAS EuroBonus Finder\" for Chrome</1></0> that solves exactly this… on desktop Chrome only. Nothing for the phone in your hand. So I built the missing piece."
-msgstr "SAS:llä on virallinen <0><1>”SAS EuroBonus Finder” Chromelle</1></0>, joka ratkaisee juuri tämän… mutta vain tietokoneen Chromessa. Ei mitään kädessäsi olevaan puhelimeen. Joten rakensin puuttuvan palan."
+msgstr "SAS:lla on virallinen <0><1>”SAS EuroBonus Finder” Chromelle</1></0>, joka ratkaisee juuri tämän… mutta vain tietokoneen Chromessa. Ei mitään kädessäsi olevaan puhelimeen. Joten rakensin puuttuvan palan."
 
 #: pages/[locale]/index.tsx:63
 msgid "See all features"
 msgstr "Katso kaikki ominaisuudet"
-
-#: pages/[locale]/features/index.tsx:47
-msgid "See how many points you get on products from partners, and which product is cheapest. Sort by price, or put EuroBonus partners first."
-msgstr "Katso, montako pistettä saat kumppanien tuotteista ja mikä tuote on halvin. Järjestä hinnan mukaan tai näytä EuroBonus-kumppanit ensin."
 
 #: pages/[locale]/features/index.tsx:63
 #: pages/[locale]/index.tsx:53
@@ -868,7 +876,7 @@ msgstr "Tämä sivu on auki apissa {app}, jossa laajennukset eivät toimi. Avaa 
 msgid "This page is open inside another app, where extensions don't run. Open it in Safari: look for <0>Open in Safari</0> in the app's menu, or copy the link."
 msgstr "Tämä sivu on auki toisessa apissa, jossa laajennukset eivät toimi. Avaa se Safarissa: etsi apin valikosta <0>Avaa Safarissa</0> tai kopioi linkki."
 
-#: src/features/visuals.tsx:188
+#: src/features/visuals.tsx:190
 msgid "This shop is a EuroBonus partner"
 msgstr "Kauppa on EuroBonus-kumppani"
 

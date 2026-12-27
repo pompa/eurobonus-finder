@@ -45,7 +45,7 @@ function Phone({ line, children }: { line?: boolean; children: ReactNode }) {
 
 export function GoogleVisual() {
   return (
-    <div className="v-page v-results">
+    <div className="v-page">
       <div className="v-search">
         <span className="v-glass" />
         <Line width={34} />
@@ -81,7 +81,7 @@ const products = [
 export function ProductsVisual() {
   const { locale } = useShared();
   return (
-    <div className="v-page v-products">
+    <div className="v-page">
       <div className="v-row">
         <Line width={26} strong />
         <span className="v-sort">
@@ -174,6 +174,7 @@ export function TrackingVisual() {
 }
 
 export function MacVisual() {
+  const { locale } = useShared();
   return (
     <div className="v-window">
       <div className="v-toolbar">
@@ -185,7 +186,14 @@ export function MacVisual() {
       <div className="v-banner">
         <EbMark />
         <span>
-          <Trans>This shop is a EuroBonus partner</Trans>
+          <strong>
+            <Trans>This shop is a EuroBonus partner</Trans>
+          </strong>{' '}
+          {locale === 'fi' ? (
+            <Trans>Earn 400 points per 100 €</Trans>
+          ) : (
+            <Trans>Earn 40 points per 100 kr</Trans>
+          )}
         </span>
         <b>
           <Trans>Activate</Trans>
@@ -230,7 +238,7 @@ export function LoginVisual() {
       <svg className="v-arrow" viewBox="0 0 24 40">
         <path d="M12 3v32M5 28l7 7 7-7" />
       </svg>
-      <span className="v-pill" data-done>
+      <span className="v-pill">
         <CheckIcon />
         <Trans>Activated</Trans>
       </span>

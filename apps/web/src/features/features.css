@@ -42,7 +42,8 @@ main.wide {
   min-width: 0;
   min-height: 380px;
   padding: 48px 40px 0;
-  overflow: hidden;
+  /* Not `hidden`: that makes a scroll container, which the rise animation would follow. */
+  overflow: clip;
   border-radius: 32px;
   color: var(--label);
   background: linear-gradient(160deg, light-dark(#dfe7ff, #1b2544), light-dark(#f7f9ff, #14161f));
@@ -72,7 +73,7 @@ main.wide {
 .tile {
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow: clip;
   border-radius: 28px;
   background: var(--secondary-grouped-background);
 }
@@ -131,10 +132,6 @@ main.wide {
 .v-pill svg:not(.eb-mark) {
   width: 18px;
   height: 18px;
-}
-.v-pill[data-done] {
-  background: var(--success-foreground);
-  color: light-dark(#fff, #06281c);
 }
 
 /* The pages around it. */
@@ -403,6 +400,8 @@ main.wide {
   border-bottom: 3px solid var(--primary);
   font-size: 13px;
   line-height: 17px;
+}
+.v-banner :is(strong, b) {
   font-weight: 600;
 }
 .v-banner b {

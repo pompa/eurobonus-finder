@@ -94,12 +94,12 @@ msgstr "A warning triangle next to EuroBonus Finder in Safari's settings means i
 msgid "About"
 msgstr "About"
 
-#: src/features/visuals.tsx:217
+#: src/features/visuals.tsx:225
 msgid "Accept cookies"
 msgstr "Accept cookies"
 
 #: src/features/visuals.tsx:138
-#: src/features/visuals.tsx:191
+#: src/features/visuals.tsx:199
 msgid "Activate"
 msgstr "Activate"
 
@@ -108,7 +108,7 @@ msgstr "Activate"
 msgid "Activate points with a tap"
 msgstr "Activate points with a tap"
 
-#: src/features/visuals.tsx:235
+#: src/features/visuals.tsx:243
 msgid "Activated"
 msgstr "Activated"
 
@@ -239,6 +239,14 @@ msgstr "Download from App Store"
 #: src/SiteFooter.tsx:17
 msgid "Downloads"
 msgstr "Downloads"
+
+#: src/features/visuals.tsx:195
+msgid "Earn 40 points per 100 kr"
+msgstr "Earn 40 points per 100 kr"
+
+#: src/features/visuals.tsx:193
+msgid "Earn 400 points per 100 €"
+msgstr "Earn 400 points per 100 €"
 
 #: pages/[locale]/support/index.tsx:66
 msgid "Email"
@@ -477,7 +485,7 @@ msgstr "Leaving for SAS"
 msgid "License"
 msgstr "License"
 
-#: src/features/visuals.tsx:228
+#: src/features/visuals.tsx:236
 msgid "Log in"
 msgstr "Log in"
 
@@ -682,6 +690,10 @@ msgstr "Region"
 msgid "Reload"
 msgstr "Reload"
 
+#: pages/[locale]/features/index.tsx:47
+msgid "Right in Google's search results, see how many points you get on products from partners, and which product is cheapest. Sort by price, or put EuroBonus partners first."
+msgstr "Right in Google's search results, see how many points you get on products from partners, and which product is cheapest. Sort by price, or put EuroBonus partners first."
+
 #: pages/[locale]/support/index.tsx:91
 msgid "Safari decides where extensions may run. Open <0>Settings › Apps › Safari › Extensions › EuroBonus Finder</0> and set <1>Other Websites</1> to <2>Allow</2>. Then open the <3>Verify page</3> to check."
 msgstr "Safari decides where extensions may run. Open <0>Settings › Apps › Safari › Extensions › EuroBonus Finder</0> and set <1>Other Websites</1> to <2>Allow</2>. Then open the <3>Verify page</3> to check."
@@ -705,10 +717,6 @@ msgstr "SAS has an official <0><1>\"SAS EuroBonus Finder\" for Chrome</1></0> th
 #: pages/[locale]/index.tsx:63
 msgid "See all features"
 msgstr "See all features"
-
-#: pages/[locale]/features/index.tsx:47
-msgid "See how many points you get on products from partners, and which product is cheapest. Sort by price, or put EuroBonus partners first."
-msgstr "See how many points you get on products from partners, and which product is cheapest. Sort by price, or put EuroBonus partners first."
 
 #: pages/[locale]/features/index.tsx:63
 #: pages/[locale]/index.tsx:53
@@ -868,7 +876,7 @@ msgstr "This page is open inside {app}, where extensions don't run. Open it in S
 msgid "This page is open inside another app, where extensions don't run. Open it in Safari: look for <0>Open in Safari</0> in the app's menu, or copy the link."
 msgstr "This page is open inside another app, where extensions don't run. Open it in Safari: look for <0>Open in Safari</0> in the app's menu, or copy the link."
 
-#: src/features/visuals.tsx:188
+#: src/features/visuals.tsx:190
 msgid "This shop is a EuroBonus partner"
 msgstr "This shop is a EuroBonus partner"
 

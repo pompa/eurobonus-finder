@@ -65,7 +65,7 @@ msgstr "en nettleser"
 
 #: pages/[locale]/index.tsx:48
 msgid "A button in the shop activates points, and you carry on where you were."
-msgstr "Aktiver poengene med en knapp på butikkens side, og fortsett der du var."
+msgstr "Aktiver poengene med en knapp på butikkens side, og fortsett der du slapp."
 
 #: pages/[locale]/features/index.tsx:86
 msgid "A guided first try"
@@ -94,12 +94,12 @@ msgstr "En varseltrekant ved siden av EuroBonus Finder i Safaris innstillinger b
 msgid "About"
 msgstr "Om"
 
-#: src/features/visuals.tsx:217
+#: src/features/visuals.tsx:225
 msgid "Accept cookies"
 msgstr "Godta informasjonskapsler"
 
 #: src/features/visuals.tsx:138
-#: src/features/visuals.tsx:191
+#: src/features/visuals.tsx:199
 msgid "Activate"
 msgstr "Aktiver"
 
@@ -108,7 +108,7 @@ msgstr "Aktiver"
 msgid "Activate points with a tap"
 msgstr "Aktiver poeng med ett trykk"
 
-#: src/features/visuals.tsx:235
+#: src/features/visuals.tsx:243
 msgid "Activated"
 msgstr "Aktivert"
 
@@ -239,6 +239,14 @@ msgstr "Last ned fra App Store"
 #: src/SiteFooter.tsx:17
 msgid "Downloads"
 msgstr "Nedlastinger"
+
+#: src/features/visuals.tsx:195
+msgid "Earn 40 points per 100 kr"
+msgstr "Tjen 40 poeng per 100 kr"
+
+#: src/features/visuals.tsx:193
+msgid "Earn 400 points per 100 €"
+msgstr "Tjen 400 poeng per 100 €"
 
 #: pages/[locale]/support/index.tsx:66
 msgid "Email"
@@ -477,7 +485,7 @@ msgstr "Når du går videre til SAS"
 msgid "License"
 msgstr "Lisens"
 
-#: src/features/visuals.tsx:228
+#: src/features/visuals.tsx:236
 msgid "Log in"
 msgstr "Logg inn"
 
@@ -682,6 +690,10 @@ msgstr "Region"
 msgid "Reload"
 msgstr "Last inn på nytt"
 
+#: pages/[locale]/features/index.tsx:47
+msgid "Right in Google's search results, see how many points you get on products from partners, and which product is cheapest. Sort by price, or put EuroBonus partners first."
+msgstr "Se rett i Googles søkeresultater hvor mange poeng du får på produkter fra partnere, og hvilket produkt som er billigst. Sorter etter pris, eller vis EuroBonus-partnere først."
+
 #: pages/[locale]/support/index.tsx:91
 msgid "Safari decides where extensions may run. Open <0>Settings › Apps › Safari › Extensions › EuroBonus Finder</0> and set <1>Other Websites</1> to <2>Allow</2>. Then open the <3>Verify page</3> to check."
 msgstr "Safari bestemmer hvor utvidelser får kjøre. Åpne <0>Innstillinger › Apper › Safari › Utvidelser › EuroBonus Finder</0> og sett <1>Andre nettsteder</1> til <2>Tillat</2>. Åpne deretter <3>kontrollsiden</3> for å sjekke."
@@ -705,10 +717,6 @@ msgstr "SAS har en offisiell <0><1>«SAS EuroBonus Finder» for Chrome</1></0> s
 #: pages/[locale]/index.tsx:63
 msgid "See all features"
 msgstr "Se alle funksjoner"
-
-#: pages/[locale]/features/index.tsx:47
-msgid "See how many points you get on products from partners, and which product is cheapest. Sort by price, or put EuroBonus partners first."
-msgstr "Se hvor mange poeng du får på produkter fra partnere, og hvilket produkt som er billigst. Sorter etter pris, eller vis EuroBonus-partnere først."
 
 #: pages/[locale]/features/index.tsx:63
 #: pages/[locale]/index.tsx:53
@@ -790,7 +798,7 @@ msgstr "Koden er åpen kildekode under MIT-lisensen. Les den på <0>GitHub</0>."
 
 #: pages/[locale]/features/index.tsx:58
 msgid "The EB button appears in partner shops. Tap it, and carry on where you were."
-msgstr "EB-knappen dukker opp hos partnerbutikker. Trykk på den, og fortsett der du var."
+msgstr "EB-knappen dukker opp hos partnerbutikker. Trykk på den, og fortsett der du slapp."
 
 #: pages/[locale]/privacy/index.tsx:31
 msgid "The extension checks <0>on your device</0> whether the site you are on is a EuroBonus partner. That check never leaves your device."
@@ -868,7 +876,7 @@ msgstr "Siden er åpen i {app}, der utvidelser ikke kjører. Åpne den i Safari:
 msgid "This page is open inside another app, where extensions don't run. Open it in Safari: look for <0>Open in Safari</0> in the app's menu, or copy the link."
 msgstr "Siden er åpen i en annen app, der utvidelser ikke kjører. Åpne den i Safari: se etter <0>Åpne i Safari</0> i appens meny, eller kopier lenken."
 
-#: src/features/visuals.tsx:188
+#: src/features/visuals.tsx:190
 msgid "This shop is a EuroBonus partner"
 msgstr "Butikken er en EuroBonus-partner"
 

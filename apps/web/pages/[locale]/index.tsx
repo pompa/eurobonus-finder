@@ -31,7 +31,7 @@ export default function LandingPage() {
 
       <div className="features benefits">
         <Benefit
-          group="google"
+          feature="google"
           icon={<SearchIcon />}
           title={<Trans>Find partners on Google</Trans>}
         >
@@ -41,20 +41,20 @@ export default function LandingPage() {
           </Trans>
         </Benefit>
         <Benefit
-          group="activate"
+          feature="activate"
           icon={<TapIcon />}
           title={<Trans>Activate points with a tap</Trans>}
         >
           <Trans>A button in the shop activates points, and you carry on where you were.</Trans>
         </Benefit>
         <Benefit
-          group="tracking"
+          feature="tracking"
           icon={<SparkIcon />}
           title={<Trans>See that points are activated</Trans>}
         >
           <Trans>Check before you pay, instead of finding out afterwards.</Trans>
         </Benefit>
-        <Benefit group="privacy" icon={<ShieldIcon />} title={<Trans>Private by design</Trans>}>
+        <Benefit feature="privacy" icon={<ShieldIcon />} title={<Trans>Private by design</Trans>}>
           <Trans>No ads and no extra account. We never see which websites you visit.</Trans>
         </Benefit>
       </div>
@@ -142,14 +142,14 @@ export default function LandingPage() {
   );
 }
 
-/** A card that links to its group on the Features page. */
+/** A card that links to its feature on the Features page. */
 function Benefit({
-  group,
+  feature,
   icon,
   title,
   children,
 }: {
-  group: string;
+  feature: string;
   icon: ReactNode;
   title: ReactNode;
   children: ReactNode;
@@ -158,7 +158,7 @@ function Benefit({
   return (
     <Card
       icon={<CardIcon>{icon}</CardIcon>}
-      title={<a href={`${localePath(locale, '/features/')}#${group}`}>{title}</a>}
+      title={<a href={`${localePath(locale, '/features/')}#${feature}`}>{title}</a>}
     >
       <p>{children}</p>
     </Card>

@@ -45,8 +45,8 @@ export default function FeaturesPage() {
       </Showcase>
       <Showcase visual={<ProductsVisual />} title={<Trans>Compare points and prices</Trans>}>
         <Trans>
-          See how many points you get on products from partners, and which product is cheapest. Sort
-          by price, or put EuroBonus partners first.
+          Right in Google's search results, see how many points you get on products from partners,
+          and which product is cheapest. Sort by price, or put EuroBonus partners first.
         </Trans>
       </Showcase>
       <Showcase

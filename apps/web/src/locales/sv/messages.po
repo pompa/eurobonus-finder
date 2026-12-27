@@ -94,12 +94,12 @@ msgstr "En varningstriangel bredvid EuroBonus Finder i Safaris inställningar be
 msgid "About"
 msgstr "Om"
 
-#: src/features/visuals.tsx:217
+#: src/features/visuals.tsx:225
 msgid "Accept cookies"
 msgstr "Acceptera cookies"
 
 #: src/features/visuals.tsx:138
-#: src/features/visuals.tsx:191
+#: src/features/visuals.tsx:199
 msgid "Activate"
 msgstr "Aktivera"
 
@@ -108,7 +108,7 @@ msgstr "Aktivera"
 msgid "Activate points with a tap"
 msgstr "Aktivera poäng med ett tryck"
 
-#: src/features/visuals.tsx:235
+#: src/features/visuals.tsx:243
 msgid "Activated"
 msgstr "Aktiverad"
 
@@ -239,6 +239,14 @@ msgstr "Hämta från App Store"
 #: src/SiteFooter.tsx:17
 msgid "Downloads"
 msgstr "Nedladdningar"
+
+#: src/features/visuals.tsx:195
+msgid "Earn 40 points per 100 kr"
+msgstr "Tjäna 40 poäng per 100 kr"
+
+#: src/features/visuals.tsx:193
+msgid "Earn 400 points per 100 €"
+msgstr "Tjäna 400 poäng per 100 €"
 
 #: pages/[locale]/support/index.tsx:66
 msgid "Email"
@@ -477,7 +485,7 @@ msgstr "När du går vidare till SAS"
 msgid "License"
 msgstr "Licens"
 
-#: src/features/visuals.tsx:228
+#: src/features/visuals.tsx:236
 msgid "Log in"
 msgstr "Logga in"
 
@@ -682,6 +690,10 @@ msgstr "Region"
 msgid "Reload"
 msgstr "Ladda om"
 
+#: pages/[locale]/features/index.tsx:47
+msgid "Right in Google's search results, see how many points you get on products from partners, and which product is cheapest. Sort by price, or put EuroBonus partners first."
+msgstr "Se direkt i Googles sökresultat hur många poäng du får på produkter från partner och vilken produkt som är billigast. Sortera efter pris eller visa EuroBonus-partner först."
+
 #: pages/[locale]/support/index.tsx:91
 msgid "Safari decides where extensions may run. Open <0>Settings › Apps › Safari › Extensions › EuroBonus Finder</0> and set <1>Other Websites</1> to <2>Allow</2>. Then open the <3>Verify page</3> to check."
 msgstr "Safari bestämmer var tillägg får köras. Öppna <0>Inställningar › Appar › Safari › Tillägg › EuroBonus Finder</0> och ställ in <1>Andra webbplatser</1> på <2>Tillåt</2>. Öppna sedan <3>kontrollsidan</3> för att kontrollera."
@@ -705,10 +717,6 @@ msgstr "SAS har en officiell <0><1>”SAS EuroBonus Finder” för Chrome</1></0
 #: pages/[locale]/index.tsx:63
 msgid "See all features"
 msgstr "Se alla funktioner"
-
-#: pages/[locale]/features/index.tsx:47
-msgid "See how many points you get on products from partners, and which product is cheapest. Sort by price, or put EuroBonus partners first."
-msgstr "Se hur många poäng du får på produkter från partner och vilken produkt som är billigast. Sortera efter pris eller visa EuroBonus-partner först."
 
 #: pages/[locale]/features/index.tsx:63
 #: pages/[locale]/index.tsx:53
@@ -868,7 +876,7 @@ msgstr "Sidan är öppen i {app}, där tillägg inte körs. Öppna den i Safari:
 msgid "This page is open inside another app, where extensions don't run. Open it in Safari: look for <0>Open in Safari</0> in the app's menu, or copy the link."
 msgstr "Sidan är öppen i en annan app, där tillägg inte körs. Öppna den i Safari: leta efter <0>Öppna i Safari</0> i appens meny, eller kopiera länken."
 
-#: src/features/visuals.tsx:188
+#: src/features/visuals.tsx:190
 msgid "This shop is a EuroBonus partner"
 msgstr "Butiken är en EuroBonus-partner"
 
