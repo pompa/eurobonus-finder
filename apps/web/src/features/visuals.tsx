@@ -4,9 +4,9 @@ import type { ReactNode } from 'react';
 import { CheckIcon, ShieldIcon } from '../icons';
 
 /**
- * The pictures in the Features page's tiles: small copies of what the extension draws in Safari
+ * The pictures on the Features page: small copies of what the extension draws in Safari
  * (`EuroBonus Finder/Extension/Resources/content.js` and `styles.css`), on made-up pages. They
- * are decoration: the tile's text says the same, so each picture is hidden from screen readers.
+ * are decoration: the text beside them says the same, so each picture is hidden from screen readers.
  */
 
 /** The extension's EB mark (`EB_MARK`). */
@@ -34,7 +34,7 @@ function Line({ width, strong }: { width: number; strong?: boolean }) {
   return <span className="v-line" data-strong={strong} style={{ width: `${width}%` }} />;
 }
 
-/** A page in Safari, cut off by the tile's edge. */
+/** A page in Safari, cut off by the picture's edge. */
 function Phone({ line, children }: { line?: boolean; children: ReactNode }) {
   return (
     <div className="v-phone" data-line={line}>

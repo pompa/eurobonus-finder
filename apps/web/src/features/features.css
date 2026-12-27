@@ -1,76 +1,110 @@
 /*
- * The Features page: a bento grid of tiles, each with a picture (visuals.tsx). The marks in the
- * pictures use the values the extension sets on Google and in shops.
+ * The Features page: a section for each main feature, then tiles for the smaller ones, all with a
+ * picture (visuals.tsx). The marks in the pictures use the values the extension sets on Google
+ * and in shops.
  */
 main.wide {
   max-width: 1088px;
 }
-.bento {
+
+/* Text and picture side by side, swapping sides from one section to the next. The hero is the
+   page's first section, so the first of these is even. */
+.showcase {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: 5fr 7fr;
+  gap: 56px;
+  align-items: center;
+  margin: 32px 0 112px;
+}
+.showcase:nth-of-type(odd) {
+  grid-template-columns: 7fr 5fr;
+}
+.showcase:nth-of-type(odd) .showcase-text {
+  order: 1;
+}
+.showcase h2 {
+  margin: 0 0 12px;
+  font-size: clamp(28px, 4vw, 38px);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.showcase p {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.5;
+}
+.showcase-visual {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 380px;
+  padding: 48px 40px 0;
+  overflow: hidden;
+  border-radius: 32px;
+  color: var(--label);
+  background: linear-gradient(160deg, light-dark(#dfe7ff, #1b2544), light-dark(#f7f9ff, #14161f));
+  user-select: none;
+}
+.showcase-visual[data-tone='blue'] {
+  padding-block: 40px;
+  background: linear-gradient(160deg, #3d6bff, #003df5 55%, #0026a3);
+}
+
+.showcase-visual > * {
+  align-content: start;
+  min-height: 300px;
+}
+
+/* The smaller features. */
+.tiles-title {
+  margin: 64px 4px 20px;
+  font-size: 28px;
+  text-align: center;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
 .tile {
   display: flex;
   flex-direction: column;
-  grid-column: span 2;
-  min-width: 0;
   overflow: hidden;
   border-radius: 28px;
   background: var(--secondary-grouped-background);
 }
-.tile[data-size='half'] {
-  grid-column: span 3;
-}
-.tile[data-size='large'] {
-  grid-column: span 4;
-}
-.tile[data-size='tall'] {
-  grid-row: span 2;
-}
 .tile-text {
   padding: 24px 24px 0;
 }
-.tile h2 {
+.tile h3 {
   margin: 0 0 6px;
   font-size: 19px;
   line-height: 24px;
 }
-.tile:is([data-size='large'], [data-size='tall']) h2 {
-  font-size: 24px;
-  line-height: 29px;
-}
 .tile p {
   margin: 0;
-  max-width: 460px;
   font-size: 16px;
   line-height: 22px;
-}
-.tile[data-tone='blue'] {
-  color: rgb(255 255 255 / 0.85);
-  background: linear-gradient(160deg, #3d6bff, #003df5 55%, #0026a3);
 }
 .tile[data-tone='dark'] {
   color: rgb(255 255 255 / 0.75);
   background: linear-gradient(160deg, #1b2a55, #0a1024);
 }
-.tile[data-tone] :is(h2, a) {
+.tile[data-tone='dark'] :is(h3, a) {
   color: #fff;
 }
 .tile-visual {
   display: flex;
   flex: 1;
-  flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
-  min-height: 150px;
-  padding: 24px 24px 0;
-  user-select: none;
-  color: var(--label);
-}
-.tile[data-size='small'] .tile-visual {
   justify-content: center;
-  padding-bottom: 24px;
+  min-height: 150px;
+  padding: 24px;
+  color: var(--label);
+  user-select: none;
 }
 
 /* What the extension draws. */
@@ -284,18 +318,13 @@ main.wide {
   max-width: 270px;
   padding: 20px 18px;
 }
-.tile[data-size='tall'] .tile-visual {
-  justify-content: center;
-  padding-bottom: 28px;
-}
-.tile[data-size='tall'] .v-phone {
+.showcase-visual[data-tone='blue'] .v-phone {
   flex: 1;
-  max-height: 440px;
-  min-height: 330px;
+  min-height: 440px;
   border: 6px solid #0b0d14;
   border-radius: 38px;
 }
-.tile[data-size='tall'] .v-pill {
+.v-phone .v-pill {
   position: absolute;
   bottom: 18px;
   left: 50%;
@@ -478,25 +507,32 @@ main.wide {
   stroke-width: 1.6;
 }
 
-@media (width < 900px) {
-  .tile,
-  .tile[data-size='half'],
-  .tile[data-size='tall'] {
-    grid-column: span 3;
-    grid-row: auto;
+@media (width < 820px) {
+  .showcase,
+  .showcase:nth-of-type(odd) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    margin: 16px 0 72px;
   }
-  .tile[data-size='large'],
-  .tile[data-size='tall'] {
-    grid-column: 1 / -1;
+  .showcase:nth-of-type(odd) .showcase-text {
+    order: 0;
+  }
+  .showcase-visual {
+    min-height: 0;
+    padding: 32px 20px 0;
+    border-radius: 28px;
+  }
+  .showcase-visual > * {
+    min-height: 220px;
+  }
+  .tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tiles-title {
+    text-align: left;
   }
 }
 @media (width < 600px) {
-  .bento {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .tile[data-size] {
-    grid-column: auto;
-  }
   .v-cards {
     gap: 8px;
   }
@@ -509,14 +545,14 @@ main.wide {
 /* The pictures rise into place as they scroll into view. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .tile-visual > * {
-      animation: tile-rise ease-out both;
+    :is(.showcase-visual, .tile-visual) > * {
+      animation: picture-rise ease-out both;
       animation-timeline: view();
       animation-range: entry 0% entry 90%;
     }
   }
 }
-@keyframes tile-rise {
+@keyframes picture-rise {
   from {
     opacity: 0;
     translate: 0 32px;
