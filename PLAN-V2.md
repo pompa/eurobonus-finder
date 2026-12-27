@@ -421,14 +421,14 @@ Lingui, set up by following <https://lingui.dev/setup.md>:
 |---|---|---|
 | Landing | `/` | `/sv/`, `/nb/`, `/da/`, `/fi/` |
 | Privacy | `/privacy/` | `/sv/privacy/`, … |
-| Test page | `/test-extension/` | `/sv/test-extension/`, … |
+| Verify page | `/verify/` | `/sv/verify/`, … |
 | Disclaimer | `/disclaimer/` | `/sv/disclaimer/`, … |
 | Partners (new) | `/partners/` | `/sv/partners/`, … |
 
-The Test page keeps its contract with the extension: host
+The Verify page replaced the Test page; `/test-extension/` redirects to it, for
+installed versions of the app. It keeps the contract with the extension: host
 `eurobonus.pompa.se` and `<html data-ebfinder-access>`. The status box is the
-React component `src/ExtensionStatus.tsx`; it replaces `test-extension.js`, which
-changed the page before React hydrated it.
+React component `src/verify/VerifyPanel.tsx`.
 
 Privacy text: only the paragraph that says "static file, no application
 server, no database" changes. The App Store label stays "Data Not Collected".

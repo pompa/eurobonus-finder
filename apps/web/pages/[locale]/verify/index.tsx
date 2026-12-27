@@ -6,8 +6,8 @@ import { localePath } from '../../../src/i18n';
 import { VerifyPanel } from '../../../src/verify/VerifyPanel';
 
 /**
- * The Verify page: the next Test page. It reads where it is open (Safari on iPhone or iPad, or
- * not) and what the extension tells it. Try its states from the web inspector: `ebVerify.help()`.
+ * The Verify page, which the app's Setup opens. It reads where it is open (Safari on iPhone, iPad or Mac,
+ * or not) and what the extension tells it. Try its states from the web inspector: `ebVerify.help()`.
  */
 export default function VerifyPage() {
   const { locale } = useShared();
@@ -39,6 +39,11 @@ export default function VerifyPage() {
               Extensions don't run in Private Browsing unless you allow it. Open{' '}
               <strong>Settings › Apps › Safari › Extensions › EuroBonus Finder</strong> and turn on{' '}
               <strong>Allow in Private Browsing</strong>, or check in a normal tab.
+            </Trans>
+          </p>
+          <p>
+            <Trans>
+              On a Mac, the same setting is in <strong>Safari › Settings › Extensions</strong>.
             </Trans>
           </p>
         </AccordionItem>

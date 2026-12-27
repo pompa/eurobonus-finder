@@ -33,9 +33,10 @@ export function VerifyPanel() {
           {platform && <PlatformChip platform={platform} />}
         </div>
         <Message state={state} platform={platform} />
-        <Actions state={state} />
+        <Actions state={state} platform={platform} />
       </section>
-      {(state === 'notDetected' || state === 'partial') && <Steps state={state} />}
+      {(state === 'notDetected' || state === 'partial') &&
+        (platform?.device === 'mac' ? <MacSteps state={state} /> : <Steps state={state} />)}
     </>
   );
 }
@@ -152,11 +153,11 @@ function Message({ state, platform }: { state: VerifyState; platform?: Platform 
       ),
     },
     otherDevice: {
-      title: <Trans>Use Safari on iPhone or iPad</Trans>,
+      title: <Trans>Use Safari on iPhone, iPad or Mac</Trans>,
       body: (
         <Trans>
-          EuroBonus Finder is a Safari extension for iPhone and iPad. It can't run on this device.
-          Open this page in Safari on your iPhone or iPad to check it.
+          EuroBonus Finder is a Safari extension for iPhone, iPad and Mac. It can't run on this
+          device. Open this page in Safari on your iPhone, iPad or Mac to check it.
         </Trans>
       ),
     },
@@ -170,7 +171,7 @@ function Message({ state, platform }: { state: VerifyState; platform?: Platform 
   );
 }
 
-function Actions({ state }: { state: VerifyState }) {
+function Actions({ state, platform }: { state: VerifyState; platform?: Platform }) {
   const { t } = useLingui();
   const reload = (
     <Button variant="secondary" onClick={() => location.reload()}>
@@ -203,10 +204,12 @@ function Actions({ state }: { state: VerifyState }) {
     case 'inApp':
       return (
         <div className="coach-footer">
-          {/* Opens Safari from another browser on iOS 17 and later. */}
-          <LinkButton variant="primary" href={`x-safari-${location.href}`}>
-            <Trans>Open in Safari</Trans>
-          </LinkButton>
+          {/* Opens Safari from another browser on iOS 17 and later. macOS doesn't have it. */}
+          {platform?.device !== 'mac' && (
+            <LinkButton variant="primary" href={`x-safari-${location.href}`}>
+              <Trans>Open in Safari</Trans>
+            </LinkButton>
+          )}
           <CopyLink />
         </div>
       );
@@ -234,6 +237,38 @@ function CopyLink() {
     <Button variant="secondary" onClick={copy}>
       {copied ? <Trans>Copied</Trans> : <Trans>Copy link</Trans>}
     </Button>
+  );
+}
+
+/** Mac Safari's own labels, as in the app's troubleshooting steps. */
+function MacSteps({ state }: { state: 'notDetected' | 'partial' }) {
+  return (
+    <section className="card status-steps">
+      <ol>
+        <li>
+          {state === 'notDetected' ? (
+            <Trans>
+              Open <strong>Safari › Settings › Extensions</strong> and turn on{' '}
+              <strong>EuroBonus Finder</strong>.
+            </Trans>
+          ) : (
+            <Trans>
+              Open <strong>Safari › Settings › Extensions</strong> and select{' '}
+              <strong>EuroBonus Finder</strong>.
+            </Trans>
+          )}
+        </li>
+        <li>
+          <Trans>
+            Click <strong>Edit Websites…</strong>, then set{' '}
+            <strong>When visiting other websites</strong> to <strong>Allow</strong>.
+          </Trans>
+        </li>
+        <li>
+          <Trans>Come back here. The page checks again by itself.</Trans>
+        </li>
+      </ol>
+    </section>
   );
 }
 

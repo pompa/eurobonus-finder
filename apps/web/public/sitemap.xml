@@ -35,9 +35,9 @@
   <url><loc>https://eurobonus.pompa.se/nb/terms/</loc></url>
   <url><loc>https://eurobonus.pompa.se/da/terms/</loc></url>
   <url><loc>https://eurobonus.pompa.se/fi/terms/</loc></url>
-  <url><loc>https://eurobonus.pompa.se/test-extension/</loc></url>
-  <url><loc>https://eurobonus.pompa.se/sv/test-extension/</loc></url>
-  <url><loc>https://eurobonus.pompa.se/nb/test-extension/</loc></url>
-  <url><loc>https://eurobonus.pompa.se/da/test-extension/</loc></url>
-  <url><loc>https://eurobonus.pompa.se/fi/test-extension/</loc></url>
+  <url><loc>https://eurobonus.pompa.se/verify/</loc></url>
+  <url><loc>https://eurobonus.pompa.se/sv/verify/</loc></url>
+  <url><loc>https://eurobonus.pompa.se/nb/verify/</loc></url>
+  <url><loc>https://eurobonus.pompa.se/da/verify/</loc></url>
+  <url><loc>https://eurobonus.pompa.se/fi/verify/</loc></url>
 </urlset>
