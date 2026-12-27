@@ -15,7 +15,7 @@ struct AboutView: View {
 
             Section {
                 SettingsRow(title: "about.version", detail: Text(verbatim: appVersion))
-                Link(destination: URL(string: "https://eurobonus.pompa.se/")!) {
+                Link(destination: Website.url("/", from: .about)) {
                     SettingsRow(title: "about.website", trailing: .external)
                 }
                 .buttonStyle(.plain)
@@ -23,7 +23,7 @@ struct AboutView: View {
                     SettingsRow(title: "about.source", trailing: .external)
                 }
                 .buttonStyle(.plain)
-                Link(destination: URL(string: "https://eurobonus.pompa.se/terms/")!) {
+                Link(destination: Website.url("/terms/", from: .about)) {
                     SettingsRow(title: "about.disclaimer", trailing: .external)
                 }
                 .buttonStyle(.plain)

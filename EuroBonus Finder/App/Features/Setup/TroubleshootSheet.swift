@@ -19,7 +19,7 @@ struct TroubleshootSheet: View {
                 }
 
                 Section {
-                    link(TestPage.url(setup: false), symbol: "book.fill", title: "troubleshoot.guide")
+                    link(TestPage.url(from: .troubleshoot, setup: false), symbol: "book.fill", title: "troubleshoot.guide")
                     link(TestPage.appleSupportURL, symbol: "questionmark.circle.fill", title: "troubleshoot.apple")
                     link(TestPage.supportEmail, symbol: "envelope.fill", title: "troubleshoot.contact")
                 }
