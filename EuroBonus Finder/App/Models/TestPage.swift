@@ -1,15 +1,15 @@
 import Foundation
 
-/// The Test page: the page on eurobonus.pompa.se that Setup opens in Safari to
-/// confirm the extension runs on every website. The app's language picks the
-/// translation (the site has English and Swedish).
+/// The Test page: the Verify page on eurobonus.pompa.se, which Setup opens in
+/// Safari to confirm the extension runs on every website. The app's language
+/// picks the translation (the site has English and Swedish).
 enum TestPage {
     private static var language: String { Bundle.main.preferredLocalizations.first ?? "en" }
 
     /// With `setup`, `#ebfSetup` makes the extension show its banner there and
     /// re-report its grants even when they haven't changed.
     static func url(setup: Bool) -> URL {
-        let path = language == "sv" ? "/sv/test-extension/" : "/test-extension/"
+        let path = language == "sv" ? "/sv/verify/" : "/verify/"
         return URL(string: "https://eurobonus.pompa.se\(path)\(setup ? "#ebfSetup" : "")")!
     }
 

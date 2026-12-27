@@ -6,8 +6,8 @@ import { localePath } from '../../../src/i18n';
 import { VerifyPanel } from '../../../src/verify/VerifyPanel';
 
 /**
- * The Verify page: the next Test page. It reads where it is open (Safari on iPhone or iPad, or
- * not) and what the extension tells it. Try its states from the web inspector: `ebVerify.help()`.
+ * The Verify page, which the app's Setup opens. It reads where it is open (Safari on iPhone, iPad or Mac,
+ * or not) and what the extension tells it. Try its states from the web inspector: `ebVerify.help()`.
  */
 export default function VerifyPage() {
   const { locale } = useShared();

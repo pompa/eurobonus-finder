@@ -75,10 +75,6 @@ msgstr "A shop is missing, or its points are wrong"
 msgid "A warning triangle in Safari's settings?"
 msgstr "A warning triangle in Safari's settings?"
 
-#: pages/[locale]/test-extension/index.tsx:43
-msgid "A warning triangle next to EuroBonus Finder in Safari's settings means it isn't allowed everywhere yet."
-msgstr "A warning triangle next to EuroBonus Finder in Safari's settings means it isn't allowed everywhere yet."
-
 #: pages/[locale]/verify/index.tsx:29
 msgid "A warning triangle next to EuroBonus Finder in Safari's settings means it isn't allowed on every website yet. Set <0>Other Websites</0> to <1>Allow</1>."
 msgstr "A warning triangle next to EuroBonus Finder in Safari's settings means it isn't allowed on every website yet. Set <0>Other Websites</0> to <1>Allow</1>."
@@ -94,14 +90,9 @@ msgstr "About"
 msgid "After installing"
 msgstr "After installing"
 
-#: src/ExtensionStatus.tsx:59
 #: src/verify/VerifyPanel.tsx:96
 msgid "Almost there"
 msgstr "Almost there"
-
-#: src/ExtensionStatus.tsx:70
-msgid "Almost there: the extension runs here, but not on every website yet. See below."
-msgstr "Almost there: the extension runs here, but not on every website yet. See below."
 
 #: pages/[locale]/downloads/index.tsx:116
 msgid "An iPhone or iPad with iOS {minimumIos} or later"
@@ -127,11 +118,6 @@ msgstr "App versions from before December 2026 download the same list as a stati
 msgid "Apple's guide to Safari extensions"
 msgstr "Apple's guide to Safari extensions"
 
-#: pages/[locale]/test-extension/index.tsx:65
-msgid "Apple's guide: <0>Get extensions to customize Safari on iPhone</0>"
-msgstr "Apple's guide: <0>Get extensions to customize Safari on iPhone</0>"
-
-#: src/ExtensionStatus.tsx:84
 #: src/verify/VerifyPanel.tsx:183
 msgid "Back to the app"
 msgstr "Back to the app"
@@ -155,10 +141,6 @@ msgstr "Check that Safari runs EuroBonus Finder on every website."
 #: pages/[locale]/support/index.tsx:26
 msgid "Check the extension"
 msgstr "Check the extension"
-
-#: pages/[locale]/test-extension/index.server.ts:9
-msgid "Check whether Safari lets EuroBonus Finder run on every website."
-msgstr "Check whether Safari lets EuroBonus Finder run on every website."
 
 #: src/verify/VerifyPanel.tsx:86
 msgid "Checking Safari…"
@@ -222,10 +204,6 @@ msgstr "Downloads"
 #: pages/[locale]/support/index.tsx:66
 msgid "Email"
 msgstr "Email"
-
-#: pages/[locale]/test-extension/index.tsx:73
-msgid "Email <0>support@pompa.se</0> and we'll sort it out."
-msgstr "Email <0>support@pompa.se</0> and we'll sort it out."
 
 #: pages/[locale]/terms/index.tsx:20
 msgid "EuroBonus Finder for Safari is an independent, unofficial, open-source project. It is <0>not</0> sponsored, endorsed by, or affiliated with:"
@@ -358,10 +336,6 @@ msgstr "How it works"
 msgid "I don't see the EB pill on a partner's website"
 msgstr "I don't see the EB pill on a partner's website"
 
-#: pages/[locale]/test-extension/index.tsx:55
-msgid "If the page says \"Almost there\", Safari allows the extension here but not on other sites. Open <0>Settings › Apps › Safari › Extensions › EuroBonus Finder</0> and set <1>Other Websites</1> to <2>Allow</2>."
-msgstr "If the page says \"Almost there\", Safari allows the extension here but not on other sites. Open <0>Settings › Apps › Safari › Extensions › EuroBonus Finder</0> and set <1>Other Websites</1> to <2>Allow</2>."
-
 #: pages/[locale]/privacy/index.tsx:179
 msgid "If this policy changes, the updated version is published here and the date at the top changes with it. The history of every change is public in <0>this repository</0>."
 msgstr "If this policy changes, the updated version is published here and the date at the top changes with it. The history of every change is public in <0>this repository</0>."
@@ -374,14 +348,9 @@ msgstr "Independent and open source"
 msgid "Install <0>TestFlight</0> from the App Store."
 msgstr "Install <0>TestFlight</0> from the App Store."
 
-#: src/ExtensionStatus.tsx:58
 #: src/verify/VerifyPanel.tsx:90
 msgid "It works!"
 msgstr "It works!"
-
-#: src/ExtensionStatus.tsx:68
-msgid "It works! EuroBonus Finder is allowed on every website."
-msgstr "It works! EuroBonus Finder is allowed on every website."
 
 #: pages/[locale]/downloads/index.tsx:73
 msgid "Join the beta"
@@ -404,11 +373,6 @@ msgstr "Leaving for SAS"
 msgid "License"
 msgstr "License"
 
-#: pages/[locale]/test-extension/index.tsx:31
-msgid "Look for the puzzle-piece icon in Safari's address bar. Tap it, choose <0>Always Allow</0>, then <1>Always Allow on Every Website</1>."
-msgstr "Look for the puzzle-piece icon in Safari's address bar. Tap it, choose <0>Always Allow</0>, then <1>Always Allow on Every Website</1>."
-
-#: src/ExtensionStatus.tsx:63
 #: src/verify/VerifyPanel.tsx:87
 msgid "Looking for EuroBonus Finder on this page. This takes a few seconds."
 msgstr "Looking for EuroBonus Finder on this page. This takes a few seconds."
@@ -449,17 +413,9 @@ msgstr "No. EuroBonus Finder is a Safari extension for iPhone and iPad. On a com
 msgid "Not available"
 msgstr "Not available"
 
-#: pages/[locale]/test-extension/index.tsx:23
-msgid "Nothing happens?"
-msgstr "Nothing happens?"
-
 #: pages/[locale]/privacy/index.tsx:44
 msgid "Nothing is collected, stored on a server, profiled, sold, or shared."
 msgstr "Nothing is collected, stored on a server, profiled, sold, or shared."
-
-#: pages/[locale]/test-extension/index.tsx:53
-msgid "Only this website?"
-msgstr "Only this website?"
 
 #: pages/[locale]/support/index.tsx:56
 msgid "Open an issue"
@@ -490,7 +446,6 @@ msgstr "Open this page in Safari"
 msgid "Open this page on your iPhone or iPad"
 msgstr "Open this page on your iPhone or iPad"
 
-#: pages/[locale]/test-extension/index.tsx:37
 #: src/verify/VerifyPanel.tsx:260
 msgid "Or open <0>Settings › Apps › Safari › Extensions › EuroBonus Finder</0> and set <1>Other Websites</1> to <2>Allow</2>."
 msgstr "Or open <0>Settings › Apps › Safari › Extensions › EuroBonus Finder</0> and set <1>Other Websites</1> to <2>Allow</2>."
@@ -544,7 +499,6 @@ msgstr "Read the story"
 msgid "Region"
 msgstr "Region"
 
-#: src/ExtensionStatus.tsx:80
 #: src/verify/VerifyPanel.tsx:178
 msgid "Reload"
 msgstr "Reload"
@@ -552,10 +506,6 @@ msgstr "Reload"
 #: pages/[locale]/support/index.tsx:85
 msgid "Safari decides where extensions may run. Open <0>Settings › Apps › Safari › Extensions › EuroBonus Finder</0> and set <1>Other Websites</1> to <2>Allow</2>. Then open the <3>Verify page</3> to check."
 msgstr "Safari decides where extensions may run. Open <0>Settings › Apps › Safari › Extensions › EuroBonus Finder</0> and set <1>Other Websites</1> to <2>Allow</2>. Then open the <3>Verify page</3> to check."
-
-#: pages/[locale]/test-extension/index.tsx:25
-msgid "Safari decides where extensions may run. To allow EuroBonus Finder everywhere:"
-msgstr "Safari decides where extensions may run. To allow EuroBonus Finder everywhere:"
 
 #: src/verify/VerifyPanel.tsx:107
 msgid "Safari hasn't started EuroBonus Finder on this page. Turn it on with the steps below, then come back here."
@@ -593,7 +543,6 @@ msgstr "SAS has an official <0><1>\"SAS EuroBonus Finder\" for Chrome</1></0> th
 msgid "Something not working? Start here."
 msgstr "Something not working? Start here."
 
-#: pages/[locale]/test-extension/index.tsx:62
 #: pages/[locale]/verify/index.tsx:45
 msgid "Still stuck?"
 msgstr "Still stuck?"
@@ -627,11 +576,6 @@ msgstr "Tapping <0>Log in & earn</0> opens SAS's own website in Safari. From tha
 msgid "Terms"
 msgstr "Terms"
 
-#: pages/[locale]/test-extension/index.server.ts:8
-#: pages/[locale]/test-extension/index.tsx:12
-msgid "Test the extension"
-msgstr "Test the extension"
-
 #: pages/[locale]/downloads/index.tsx:51
 msgid "TestFlight beta"
 msgstr "TestFlight beta"
@@ -660,14 +604,9 @@ msgstr "The extension doesn't answer"
 msgid "The extension downloads the partner list of your market from our own server, a few times a day. The list is identical for every user and is requested with cookies and credentials explicitly turned off. The request contains <0>no user identifier from us, no page address, and no information about what you were browsing</0>; the only thing it says is which of the four markets you picked. Matching a website to a partner happens on your device."
 msgstr "The extension downloads the partner list of your market from our own server, a few times a day. The list is identical for every user and is requested with cookies and credentials explicitly turned off. The request contains <0>no user identifier from us, no page address, and no information about what you were browsing</0>; the only thing it says is which of the four markets you picked. Matching a website to a partner happens on your device."
 
-#: src/ExtensionStatus.tsx:57
 #: src/verify/VerifyPanel.tsx:105
 msgid "The extension isn't running"
 msgstr "The extension isn't running"
-
-#: src/ExtensionStatus.tsx:66
-msgid "The extension isn't running here yet. Follow the steps below, then reload."
-msgstr "The extension isn't running here yet. Follow the steps below, then reload."
 
 #: pages/[locale]/privacy/index.tsx:52
 msgid "The extension keeps a few things in Safari's local extension storage:"
@@ -709,10 +648,6 @@ msgstr "The short version"
 msgid "The trademarks \"EuroBonus\", \"SAS\", and any partner names, logos, or domain references shown in the extension belong to their respective owners and are used here only to describe what the extension does (nominative fair use)."
 msgstr "The trademarks \"EuroBonus\", \"SAS\", and any partner names, logos, or domain references shown in the extension belong to their respective owners and are used here only to describe what the extension does (nominative fair use)."
 
-#: pages/[locale]/test-extension/index.tsx:50
-msgid "Then reload this page."
-msgstr "Then reload this page."
-
 #: src/verify/VerifyPanel.tsx:67
 msgid "this device"
 msgstr "this device"
@@ -720,10 +655,6 @@ msgstr "this device"
 #: pages/[locale]/verify/index.tsx:18
 msgid "This page checks that Safari runs EuroBonus Finder on every website."
 msgstr "This page checks that Safari runs EuroBonus Finder on every website."
-
-#: pages/[locale]/test-extension/index.tsx:14
-msgid "This page checks whether Safari lets EuroBonus Finder run on every website."
-msgstr "This page checks whether Safari lets EuroBonus Finder run on every website."
 
 #: src/verify/VerifyPanel.tsx:143
 msgid "This page is open inside {app}, where extensions don't run. Open it in Safari: look for <0>Open in Safari</0> in the app's menu, or copy the link."
@@ -741,7 +672,6 @@ msgstr "This website"
 msgid "To see whether a site earns points, the extension reads the <0>address of the page you are on</0> (the domain and the first part of the path) and, on Google results pages, the links in the results so it can badge partner shops. This all happens inside Safari on your device and is matched against the cached list. It is never transmitted, logged, or written down anywhere."
 msgstr "To see whether a site earns points, the extension reads the <0>address of the page you are on</0> (the domain and the first part of the path) and, on Google results pages, the links in the results so it can badge partner shops. This all happens inside Safari on your device and is matched against the cached list. It is never transmitted, logged, or written down anywhere."
 
-#: pages/[locale]/test-extension/index.tsx:20
 #: pages/[locale]/verify/index.tsx:24
 msgid "Troubleshooting"
 msgstr "Troubleshooting"
@@ -763,10 +693,6 @@ msgstr "Use SAS's own <0>EuroBonus Finder for Chrome</0>"
 #: pages/[locale]/verify/index.tsx:16
 msgid "Verify extension"
 msgstr "Verify extension"
-
-#: src/ExtensionStatus.tsx:56
-msgid "Waiting for the extension…"
-msgstr "Waiting for the extension…"
 
 #: pages/[locale]/index.tsx:57
 msgid "We read the same partner list SAS uses for its own Chrome extension, so shops and points are always up to date."

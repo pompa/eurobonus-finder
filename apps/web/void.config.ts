@@ -15,13 +15,16 @@ export default defineConfig({
       '/privacy/': '/en/privacy/',
       '/support/': '/en/support/',
       '/terms/': '/en/terms/',
-      '/test-extension/': '/en/test-extension/',
       '/verify/': '/en/verify/',
     },
     // The Disclaimer is now part of the Terms. The app's About screen linked to it.
     redirects: {
       '/disclaimer/': { to: '/terms/', status: 301 },
       '/*/disclaimer/': { to: '/:splat/terms/', status: 301 },
+      // The Verify page replaced the Test page. Installed versions of the app still open the old
+      // URL from Setup, with `#ebfSetup`: the browser keeps the fragment across the redirect.
+      '/test-extension/': { to: '/verify/', status: 301 },
+      '/*/test-extension/': { to: '/:splat/verify/', status: 301 },
     },
   },
   head: {

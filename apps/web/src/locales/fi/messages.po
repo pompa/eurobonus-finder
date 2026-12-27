@@ -75,10 +75,6 @@ msgstr "Kauppa puuttuu tai sen pisteet ovat väärin"
 msgid "A warning triangle in Safari's settings?"
 msgstr "Varoituskolmio Safarin asetuksissa?"
 
-#: pages/[locale]/test-extension/index.tsx:43
-msgid "A warning triangle next to EuroBonus Finder in Safari's settings means it isn't allowed everywhere yet."
-msgstr "Varoituskolmio EuroBonus Finderin vieressä Safarin asetuksissa tarkoittaa, ettei sitä ole vielä sallittu kaikkialla."
-
 #: pages/[locale]/verify/index.tsx:29
 msgid "A warning triangle next to EuroBonus Finder in Safari's settings means it isn't allowed on every website yet. Set <0>Other Websites</0> to <1>Allow</1>."
 msgstr "Varoituskolmio EuroBonus Finderin vieressä Safarin asetuksissa tarkoittaa, ettei laajennusta ole vielä sallittu kaikilla verkkosivustoilla. Aseta <0>Muut verkkosivustot</0> tilaan <1>Salli</1>."
@@ -94,14 +90,9 @@ msgstr "Tietoja"
 msgid "After installing"
 msgstr "Asennuksen jälkeen"
 
-#: src/ExtensionStatus.tsx:59
 #: src/verify/VerifyPanel.tsx:96
 msgid "Almost there"
 msgstr "Melkein valmista"
-
-#: src/ExtensionStatus.tsx:70
-msgid "Almost there: the extension runs here, but not on every website yet. See below."
-msgstr "Melkein valmista: laajennus toimii täällä, mutta ei vielä kaikilla verkkosivustoilla. Katso alta."
 
 #: pages/[locale]/downloads/index.tsx:116
 msgid "An iPhone or iPad with iOS {minimumIos} or later"
@@ -127,11 +118,6 @@ msgstr "Ennen joulukuuta 2026 julkaistut apin versiot lataavat saman listan staa
 msgid "Apple's guide to Safari extensions"
 msgstr "Applen opas Safari-laajennuksiin"
 
-#: pages/[locale]/test-extension/index.tsx:65
-msgid "Apple's guide: <0>Get extensions to customize Safari on iPhone</0>"
-msgstr "Applen opas: <0>Hanki laajennuksia Safarin muokkaamiseen iPhonessa</0>"
-
-#: src/ExtensionStatus.tsx:84
 #: src/verify/VerifyPanel.tsx:183
 msgid "Back to the app"
 msgstr "Takaisin appiin"
@@ -155,10 +141,6 @@ msgstr "Tarkista, että EuroBonus Finder toimii Safarissa kaikilla verkkosivusto
 #: pages/[locale]/support/index.tsx:26
 msgid "Check the extension"
 msgstr "Tarkista laajennus"
-
-#: pages/[locale]/test-extension/index.server.ts:9
-msgid "Check whether Safari lets EuroBonus Finder run on every website."
-msgstr "Tarkista, salliiko Safari EuroBonus Finderin toimia kaikilla verkkosivustoilla."
 
 #: src/verify/VerifyPanel.tsx:86
 msgid "Checking Safari…"
@@ -222,10 +204,6 @@ msgstr "Lataukset"
 #: pages/[locale]/support/index.tsx:66
 msgid "Email"
 msgstr "Sähköposti"
-
-#: pages/[locale]/test-extension/index.tsx:73
-msgid "Email <0>support@pompa.se</0> and we'll sort it out."
-msgstr "Lähetä sähköpostia osoitteeseen <0>support@pompa.se</0>, niin selvitetään asia."
 
 #: pages/[locale]/terms/index.tsx:20
 msgid "EuroBonus Finder for Safari is an independent, unofficial, open-source project. It is <0>not</0> sponsored, endorsed by, or affiliated with:"
@@ -358,10 +336,6 @@ msgstr "Näin se toimii"
 msgid "I don't see the EB pill on a partner's website"
 msgstr "En näe EB-merkkiä kumppanin verkkosivustolla"
 
-#: pages/[locale]/test-extension/index.tsx:55
-msgid "If the page says \"Almost there\", Safari allows the extension here but not on other sites. Open <0>Settings › Apps › Safari › Extensions › EuroBonus Finder</0> and set <1>Other Websites</1> to <2>Allow</2>."
-msgstr "Jos sivulla lukee ”Melkein valmista”, Safari sallii laajennuksen täällä mutta ei muilla sivustoilla. Avaa <0>Asetukset › Apit › Safari › Laajennukset › EuroBonus Finder</0> ja aseta <1>Muut verkkosivustot</1> tilaan <2>Salli</2>."
-
 #: pages/[locale]/privacy/index.tsx:179
 msgid "If this policy changes, the updated version is published here and the date at the top changes with it. The history of every change is public in <0>this repository</0>."
 msgstr "Jos tämä käytäntö muuttuu, päivitetty versio julkaistaan täällä ja yläreunan päivämäärä muuttuu sen mukana. Jokaisen muutoksen historia on julkisesti nähtävillä <0>tässä repositoriossa</0>."
@@ -374,14 +348,9 @@ msgstr "Itsenäinen ja avointa lähdekoodia"
 msgid "Install <0>TestFlight</0> from the App Store."
 msgstr "Asenna <0>TestFlight</0> App Storesta."
 
-#: src/ExtensionStatus.tsx:58
 #: src/verify/VerifyPanel.tsx:90
 msgid "It works!"
 msgstr "Se toimii!"
-
-#: src/ExtensionStatus.tsx:68
-msgid "It works! EuroBonus Finder is allowed on every website."
-msgstr "Se toimii! EuroBonus Finder on sallittu kaikilla verkkosivustoilla."
 
 #: pages/[locale]/downloads/index.tsx:73
 msgid "Join the beta"
@@ -404,11 +373,6 @@ msgstr "Kun siirryt SAS:n sivuille"
 msgid "License"
 msgstr "Lisenssi"
 
-#: pages/[locale]/test-extension/index.tsx:31
-msgid "Look for the puzzle-piece icon in Safari's address bar. Tap it, choose <0>Always Allow</0>, then <1>Always Allow on Every Website</1>."
-msgstr "Etsi palapelin palan kuvake Safarin osoitekentästä. Napauta sitä, valitse <0>Salli aina</0> ja sitten <1>Salli aina kaikilla verkkosivustoilla</1>."
-
-#: src/ExtensionStatus.tsx:63
 #: src/verify/VerifyPanel.tsx:87
 msgid "Looking for EuroBonus Finder on this page. This takes a few seconds."
 msgstr "Etsitään EuroBonus Finderia tältä sivulta. Tämä kestää muutaman sekunnin."
@@ -449,17 +413,9 @@ msgstr "Ei. EuroBonus Finder on Safari-laajennus iPhonelle ja iPadille. Tietokon
 msgid "Not available"
 msgstr "Ei saatavilla"
 
-#: pages/[locale]/test-extension/index.tsx:23
-msgid "Nothing happens?"
-msgstr "Eikö mitään tapahdu?"
-
 #: pages/[locale]/privacy/index.tsx:44
 msgid "Nothing is collected, stored on a server, profiled, sold, or shared."
 msgstr "Mitään ei kerätä, tallenneta palvelimelle, profiloida, myydä eikä jaeta."
-
-#: pages/[locale]/test-extension/index.tsx:53
-msgid "Only this website?"
-msgstr "Vain tämä verkkosivusto?"
 
 #: pages/[locale]/support/index.tsx:56
 msgid "Open an issue"
@@ -490,7 +446,6 @@ msgstr "Avaa tämä sivu Safarissa"
 msgid "Open this page on your iPhone or iPad"
 msgstr "Avaa tämä sivu iPhonella tai iPadilla"
 
-#: pages/[locale]/test-extension/index.tsx:37
 #: src/verify/VerifyPanel.tsx:260
 msgid "Or open <0>Settings › Apps › Safari › Extensions › EuroBonus Finder</0> and set <1>Other Websites</1> to <2>Allow</2>."
 msgstr "Tai avaa <0>Asetukset › Apit › Safari › Laajennukset › EuroBonus Finder</0> ja aseta <1>Muut verkkosivustot</1> tilaan <2>Salli</2>."
@@ -544,7 +499,6 @@ msgstr "Lue tarina"
 msgid "Region"
 msgstr "Alue"
 
-#: src/ExtensionStatus.tsx:80
 #: src/verify/VerifyPanel.tsx:178
 msgid "Reload"
 msgstr "Lataa uudelleen"
@@ -552,10 +506,6 @@ msgstr "Lataa uudelleen"
 #: pages/[locale]/support/index.tsx:85
 msgid "Safari decides where extensions may run. Open <0>Settings › Apps › Safari › Extensions › EuroBonus Finder</0> and set <1>Other Websites</1> to <2>Allow</2>. Then open the <3>Verify page</3> to check."
 msgstr "Safari päättää, missä laajennukset saavat toimia. Avaa <0>Asetukset › Apit › Safari › Laajennukset › EuroBonus Finder</0> ja aseta <1>Muut verkkosivustot</1> tilaan <2>Salli</2>. Tarkista sitten <3>tarkistussivulla</3>."
-
-#: pages/[locale]/test-extension/index.tsx:25
-msgid "Safari decides where extensions may run. To allow EuroBonus Finder everywhere:"
-msgstr "Safari päättää, missä laajennukset saavat toimia. Näin sallit EuroBonus Finderin kaikkialla:"
 
 #: src/verify/VerifyPanel.tsx:107
 msgid "Safari hasn't started EuroBonus Finder on this page. Turn it on with the steps below, then come back here."
@@ -593,7 +543,6 @@ msgstr "SAS:llä on virallinen <0><1>”SAS EuroBonus Finder” Chromelle</1></0
 msgid "Something not working? Start here."
 msgstr "Eikö jokin toimi? Aloita tästä."
 
-#: pages/[locale]/test-extension/index.tsx:62
 #: pages/[locale]/verify/index.tsx:45
 msgid "Still stuck?"
 msgstr "Vieläkin jumissa?"
@@ -627,11 +576,6 @@ msgstr "Kun napautat <0>Kirjaudu & ansaitse</0>, SAS:n oma verkkosivusto avautuu
 msgid "Terms"
 msgstr "Ehdot"
 
-#: pages/[locale]/test-extension/index.server.ts:8
-#: pages/[locale]/test-extension/index.tsx:12
-msgid "Test the extension"
-msgstr "Testaa laajennus"
-
 #: pages/[locale]/downloads/index.tsx:51
 msgid "TestFlight beta"
 msgstr "TestFlight-beeta"
@@ -660,14 +604,9 @@ msgstr "Laajennus ei vastaa"
 msgid "The extension downloads the partner list of your market from our own server, a few times a day. The list is identical for every user and is requested with cookies and credentials explicitly turned off. The request contains <0>no user identifier from us, no page address, and no information about what you were browsing</0>; the only thing it says is which of the four markets you picked. Matching a website to a partner happens on your device."
 msgstr "Laajennus lataa alueesi kumppanilistan omalta palvelimeltamme muutaman kerran päivässä. Lista on sama kaikille käyttäjille, ja se haetaan evästeet ja tunnistetiedot nimenomaisesti pois päältä kytkettyinä. Pyyntö ei sisällä <0>meiltä peräisin olevaa käyttäjätunnistetta, sivun osoitetta eikä mitään tietoa siitä, mitä selasit</0>; ainoa asia, jonka se kertoo, on se, minkä neljästä alueesta olet valinnut. Verkkosivuston vertaaminen kumppanilistaan tapahtuu laitteellasi."
 
-#: src/ExtensionStatus.tsx:57
 #: src/verify/VerifyPanel.tsx:105
 msgid "The extension isn't running"
 msgstr "Laajennus ei ole käynnissä"
-
-#: src/ExtensionStatus.tsx:66
-msgid "The extension isn't running here yet. Follow the steps below, then reload."
-msgstr "Laajennus ei vielä toimi täällä. Noudata alla olevia ohjeita ja lataa sitten sivu uudelleen."
 
 #: pages/[locale]/privacy/index.tsx:52
 msgid "The extension keeps a few things in Safari's local extension storage:"
@@ -709,10 +648,6 @@ msgstr "Lyhyesti"
 msgid "The trademarks \"EuroBonus\", \"SAS\", and any partner names, logos, or domain references shown in the extension belong to their respective owners and are used here only to describe what the extension does (nominative fair use)."
 msgstr "Tavaramerkit ”EuroBonus” ja ”SAS” sekä laajennuksessa näkyvät kumppanien nimet, logot ja verkkotunnukset kuuluvat omistajilleen, ja niitä käytetään tässä vain kuvaamaan, mitä laajennus tekee."
 
-#: pages/[locale]/test-extension/index.tsx:50
-msgid "Then reload this page."
-msgstr "Lataa sitten tämä sivu uudelleen."
-
 #: src/verify/VerifyPanel.tsx:67
 msgid "this device"
 msgstr "tämä laite"
@@ -720,10 +655,6 @@ msgstr "tämä laite"
 #: pages/[locale]/verify/index.tsx:18
 msgid "This page checks that Safari runs EuroBonus Finder on every website."
 msgstr "Tämä sivu tarkistaa, että EuroBonus Finder toimii Safarissa kaikilla verkkosivustoilla."
-
-#: pages/[locale]/test-extension/index.tsx:14
-msgid "This page checks whether Safari lets EuroBonus Finder run on every website."
-msgstr "Tämä sivu tarkistaa, salliiko Safari EuroBonus Finderin toimia kaikilla verkkosivustoilla."
 
 #: src/verify/VerifyPanel.tsx:143
 msgid "This page is open inside {app}, where extensions don't run. Open it in Safari: look for <0>Open in Safari</0> in the app's menu, or copy the link."
@@ -741,7 +672,6 @@ msgstr "Tämä verkkosivusto"
 msgid "To see whether a site earns points, the extension reads the <0>address of the page you are on</0> (the domain and the first part of the path) and, on Google results pages, the links in the results so it can badge partner shops. This all happens inside Safari on your device and is matched against the cached list. It is never transmitted, logged, or written down anywhere."
 msgstr "Nähdäkseen, saako sivustolta pisteitä, laajennus lukee <0>sen sivun osoitteen, jolla olet</0> (verkkotunnuksen ja polun ensimmäisen osan) sekä Googlen hakutulossivuilla tulosten linkit, jotta se voi merkitä kumppanikaupat. Kaikki tämä tapahtuu Safarissa laitteellasi, ja sitä verrataan välimuistissa olevaan listaan. Tietoja ei koskaan lähetetä, kirjata lokiin eikä tallenneta mihinkään."
 
-#: pages/[locale]/test-extension/index.tsx:20
 #: pages/[locale]/verify/index.tsx:24
 msgid "Troubleshooting"
 msgstr "Vianmääritys"
@@ -763,10 +693,6 @@ msgstr "Käytä SAS:n omaa laajennusta <0>EuroBonus Finder Chromelle</0>"
 #: pages/[locale]/verify/index.tsx:16
 msgid "Verify extension"
 msgstr "Tarkista laajennus"
-
-#: src/ExtensionStatus.tsx:56
-msgid "Waiting for the extension…"
-msgstr "Odotetaan laajennusta…"
 
 #: pages/[locale]/index.tsx:57
 msgid "We read the same partner list SAS uses for its own Chrome extension, so shops and points are always up to date."

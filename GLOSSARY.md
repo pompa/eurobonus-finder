@@ -115,15 +115,12 @@ One table, `campaigns`; a row is a Campaign.
 ### Getting started
 
 **Setup**:
-The app's first-run flow: choosing a region, turning on the extension, granting it website access, and confirming that on the Test page. Shown until finished; a Reset or "Set up again" shows it again.
+The app's first-run flow: choosing a region, turning on the extension, granting it website access, and confirming that on the Verify page. Shown until finished; a Reset or "Set up again" shows it again.
 _Avoid_: Onboarding, intro
 
-**Test page**:
-The page on eurobonus.pompa.se that Setup opens in Safari to confirm the extension runs on every website.
-_Avoid_: Verification page, permission check
-
 **Verify page**:
-The next Test page, at `/verify/`, built to replace it. It also reads the browser and device from the User-Agent and tells the user when the extension can't run there. Setup still opens the Test page.
+The page at `/verify/` on eurobonus.pompa.se that Setup opens in Safari to confirm the extension runs on every website. It also reads the browser and device from the User-Agent and tells the user when the extension can't run there. The app's code calls it the Test page; its old URL, `/test-extension/`, redirects here.
+_Avoid_: Verification page, permission check
 
 **Tutorial**:
 The coaching the extension does in Safari to show the user how Badges, the EB pill and the SAS Shopping return work. The app starts it; the extension runs it.

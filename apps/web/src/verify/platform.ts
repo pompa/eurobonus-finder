@@ -1,6 +1,6 @@
 /**
  * Where the Verify page is open, read from the User-Agent. EuroBonus Finder is a Safari Web
- * Extension in an iOS app: it runs in Safari on iPhone and iPad only.
+ * Extension in an iOS app: it runs in Safari on iPhone, iPad and Mac.
  *
  * The User-Agent is a guess. The extension's own signal on the page always wins over it: the
  * page keeps listening for the extension whatever this says.
@@ -21,10 +21,10 @@ export type Browser =
   | 'other';
 
 /**
- * - `supported`: Safari on iPhone or iPad.
+ * - `supported`: Safari on iPhone, iPad or Mac.
  * - `otherBrowser`: iPhone or iPad, but not Safari. Safari can open the page.
  * - `inApp`: a web view inside another app, or a web app on the Home Screen. Extensions don't run there.
- * - `otherDevice`: not an iPhone or iPad.
+ * - `otherDevice`: not an iPhone or iPad, and not Safari on a Mac.
  */
 export type Verdict = 'supported' | 'otherBrowser' | 'inApp' | 'otherDevice';
 
@@ -107,7 +107,8 @@ export function detectPlatform(env: Environment): Platform {
   if (!ios) {
     const brave = env.brands?.some((brand) => /Brave/i.test(brand));
     const browser = brave ? 'brave' : (otherBrowsers.find(([re]) => re.test(ua))?.[1] ?? 'other');
-    return { device, browser, safariVersion, verdict: 'otherDevice' };
+    const verdict = device === 'mac' && browser === 'safari' ? 'supported' : 'otherDevice';
+    return { device, browser, safariVersion, verdict };
   }
 
   const iosBrowser = iosBrowsers.find(([re]) => re.test(ua))?.[1];
@@ -125,6 +126,8 @@ export function detectPlatform(env: Environment): Platform {
 
 /** True when Safari's version says iOS is older than the app needs. Unknown counts as new enough. */
 export function iosTooOld(platform: Platform) {
+  // Mac Safari's version doesn't tell the version of macOS.
+  if (platform.device === 'mac') return false;
   if (platform.browser !== 'safari' || !platform.safariVersion) return false;
   const [major = 0, minor = 0] = platform.safariVersion.split('.').map(Number);
   const [needMajor = 0, needMinor = 0] = minimumIos.split('.').map(Number);
