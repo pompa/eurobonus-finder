@@ -268,11 +268,11 @@
     "description": "Popup on a partner site before points are activated."
   },
   "popupReadyDesc": {
-    "message": "Aktivér, før du betaler, for at optjene point.",
+    "message": "Aktivér, før du betaler, så optjener du point.",
     "description": "Popup, under popupReadyTitle, when the user is logged in."
   },
   "popupLoginDesc": {
-    "message": "Log ind hos SAS, før du betaler, for at optjene point.",
+    "message": "Log ind hos SAS, før du betaler, så optjener du point.",
     "description": "Popup, under popupReadyTitle, when the user has to log in."
   }
 }

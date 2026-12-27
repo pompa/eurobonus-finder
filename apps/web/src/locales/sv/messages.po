@@ -113,13 +113,13 @@ msgstr "Aktiverad"
 
 #: src/features/Comparison.tsx:42
 msgid "Activating points"
-msgstr "Aktivera poäng"
+msgstr "Aktivering av poäng"
 
 #: src/verify/VerifyPanel.tsx:97
 msgid "Almost there"
 msgstr "Nästan framme"
 
-#: src/features/Comparison.tsx:63
+#: src/features/Comparison.tsx:68
 msgid "An independent project"
 msgstr "Ett oberoende projekt"
 
@@ -147,7 +147,7 @@ msgstr "Apples guide till Safari-tillägg"
 msgid "Back to the app"
 msgstr "Tillbaka till appen"
 
-#: src/features/Comparison.tsx:70
+#: src/features/Comparison.tsx:75
 msgid "Based on <0>SAS EuroBonus Finder in the Chrome Web Store</0>, version 1.8, December 2026."
 msgstr "Enligt <0>SAS EuroBonus Finder i Chrome Web Store</0>, version 1.8, december 2026."
 
@@ -186,6 +186,10 @@ msgstr "Klicka på <0>Redigera webbplatser…</0> och ställ sedan in <1>Vid bes
 #: src/SiteHeader.tsx:46
 msgid "Close"
 msgstr "Stäng"
+
+#: src/features/Comparison.tsx:56
+msgid "Collects data about you"
+msgstr "Samlar in uppgifter om dig"
 
 #: src/verify/VerifyPanel.tsx:270
 #: src/verify/VerifyPanel.tsx:303
@@ -393,8 +397,8 @@ msgstr "Hittat en bugg? En partnersajt som beter sig konstigt? En funktion du l�
 msgid "Four countries, five languages"
 msgstr "Fyra länder, fem språk"
 
-#: src/features/Comparison.tsx:58
-#: src/features/Comparison.tsx:59
+#: src/features/Comparison.tsx:63
+#: src/features/Comparison.tsx:64
 msgid "Free"
 msgstr "Gratis"
 
@@ -537,6 +541,10 @@ msgstr "Har du en annan enhet? Då rekommenderar vi <0>SAS officiella tillägg</
 msgid "Looking for EuroBonus Finder on this page. This takes a few seconds."
 msgstr "Letar efter EuroBonus Finder på sidan. Det tar några sekunder."
 
+#: src/features/Comparison.tsx:69
+msgid "Loyalty Key, for SAS"
+msgstr "Loyalty Key, för SAS"
+
 #: pages/[locale]/platforms/index.tsx:43
 msgid "Mac with Apple silicon"
 msgstr "Mac med Apple-chip"
@@ -546,7 +554,7 @@ msgid "macOS {minimumIos} or later"
 msgstr "macOS {minimumIos} eller senare"
 
 #: pages/[locale]/about/index.tsx:59
-#: src/features/Comparison.tsx:62
+#: src/features/Comparison.tsx:67
 msgid "Made by"
 msgstr "Görs av"
 
@@ -588,6 +596,11 @@ msgstr "Missa aldrig mer poäng när du shoppar"
 msgid "Never miss points again when you shop. A free Safari extension for iPhone, iPad and Mac that shows which shops give SAS EuroBonus points."
 msgstr "Missa aldrig mer poäng när du shoppar. Ett gratis Safari-tillägg för iPhone, iPad och Mac som visar vilka butiker som ger SAS EuroBonus-poäng."
 
+#: src/features/Comparison.tsx:57
+#: src/features/Comparison.tsx:58
+msgid "No"
+msgstr "Nej"
+
 #: pages/[locale]/features/index.tsx:65
 msgid "No ads, and we never see which websites you visit. Read the <0>Privacy Policy</0> or the <1>open source code</1>."
 msgstr "Ingen reklam, och vi ser aldrig vilka webbplatser du besöker. Läs <0>integritetspolicyn</0> eller den <1>öppna källkoden</1>."
@@ -604,7 +617,7 @@ msgstr "Nej. EuroBonus Finder är ett oberoende projekt utan koppling till SAS e
 msgid "No. It works on the shops' websites in Safari, not in their apps or in other browsers."
 msgstr "Nej. Det fungerar på butikernas webbplatser i Safari, men inte i deras appar eller i andra webbläsare."
 
-#: src/features/Comparison.tsx:86
+#: src/features/Comparison.tsx:91
 msgid "Not mentioned"
 msgstr "Nämns inte"
 
@@ -652,7 +665,7 @@ msgstr "Skapa ett ärende"
 msgid "Open in Safari"
 msgstr "Öppna i Safari"
 
-#: src/features/Comparison.tsx:55
+#: src/features/Comparison.tsx:60
 msgid "Open source"
 msgstr "Öppen källkod"
 
@@ -695,9 +708,9 @@ msgstr "Poäng"
 
 #: src/features/Comparison.tsx:38
 msgid "Points and price order on Google products"
-msgstr "Poäng och prisordning på Googles produkter"
+msgstr "Poäng och prisordning på produkter i Google"
 
-#: src/features/Comparison.tsx:57
+#: src/features/Comparison.tsx:62
 msgid "Price"
 msgstr "Pris"
 
@@ -751,8 +764,8 @@ msgid "Safari hasn't started EuroBonus Finder on this page. Turn it on with the 
 msgstr "Safari har inte startat EuroBonus Finder på sidan. Slå på det med stegen nedan och kom sedan tillbaka hit."
 
 #: src/features/Comparison.tsx:24
-msgid "Safari on iPhone, iPad and Mac"
-msgstr "Safari på iPhone, iPad och Mac"
+msgid "Safari on iPhone, iPad and Mac with Apple silicon"
+msgstr "Safari på iPhone, iPad och Mac med Apple-chip"
 
 #: pages/[locale]/terms/index.tsx:47
 msgid "SAS and its partners decide which purchases earn points and credit them. EuroBonus Finder shows the public partner list and opens SAS Online Shopping for you; it cannot promise that a purchase earns points. Questions about points go to SAS EuroBonus."
@@ -1022,7 +1035,7 @@ msgstr "Varför den finns"
 #: src/features/Comparison.tsx:35
 #: src/features/Comparison.tsx:39
 #: src/features/Comparison.tsx:48
-#: src/features/Comparison.tsx:55
+#: src/features/Comparison.tsx:60
 msgid "Yes"
 msgstr "Ja"
 

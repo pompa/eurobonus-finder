@@ -358,6 +358,9 @@
     if (pill.dataset.state === "working") return;
     removeHint();
     showPillState(pill, campaign, "working");
+    try {
+      sessionStorage.removeItem("ebfinderEnabledShown");
+    } catch {}
     const [click] = await Promise.all([
       sendToBackground({ type: "create-click", shopId: campaign.partnerId }),
       EBCampaigns.storePendingReturn(campaign.partnerId, location.href),
@@ -370,7 +373,7 @@
   };
 
   // While points are tracked, the banner says so once per site for as long as the tab lives,
-  // like a dismissal (see pillDismissed), and every time an activation succeeds.
+  // like a dismissal (see pillDismissed). A tap on Activate makes it say so again.
   const enabledShown = () => {
     try {
       return sessionStorage.getItem("ebfinderEnabledShown") !== null;
@@ -386,13 +389,13 @@
   };
 
   // The pill's label says what the user has to do for points to be tracked. Once they are, it is
-  // hidden; when that happens in front of the user, it confirms with a checkmark and fades out.
+  // hidden; when that happens in front of the user, it confirms with a checkmark and fades out (not on a Mac).
   // The banner takes over from there: it says that EuroBonus is enabled, and leaves.
   const showPillState = (pill, campaign, state) => {
     const labels = { activated: "pillActivated", cookiesNeeded: "pillCookiesNeeded", loginRequired: "pillLoginRequired", working: "pillWorking" };
     const label = t(labels[state] || "activate");
     const before = pill.dataset.state;
-    const justActivated = state === "activated" && (before ? before !== "activated" : isAffiliateLanding());
+    const justActivated = state === "activated" && (before ? before !== "activated" : isAffiliateLanding() && !enabledShown());
     if (justActivated || state !== "activated") pill.classList.toggle("is-confirming", justActivated);
     // Also on a later visit: declined cookies may have been accepted since.
     if (state === "activated" && before !== "activated") finishTutorial();
@@ -406,14 +409,15 @@
 
   const renderPillState = async (pill, campaign) => {
     const state = await EBCampaigns.readActivationState(campaign, affiliateCookieNames().length > 0);
-    // An activation in progress keeps its spinner until the page reloads.
-    if (pill.dataset.state !== "working") showPillState(pill, campaign, state);
+    // An activation in progress keeps its spinner until the page reloads. A dismissed pill has no banner.
+    if (pill.isConnected && pill.dataset.state !== "working") showPillState(pill, campaign, state);
   };
 
   // The state changes when an affiliate cookie comes or goes, when an activation is recorded,
   // and when the user comes back to the tab, perhaps after logging in on another.
   const watchPillState = (pill, campaign) => {
-    const render = () => renderPillState(pill, campaign);
+    // Not in a hidden tab, where nobody would see the banner: coming back to the tab renders.
+    const render = () => !document.hidden && renderPillState(pill, campaign);
     globalThis.cookieStore?.addEventListener("change", (event) => {
       if ([...event.changed, ...event.deleted].some((cookie) => config.affiliateCookie.test(cookie.name))) render();
     });
@@ -457,14 +461,11 @@
   const peekBanner = (banner) =>
     new Promise((resolve) => {
       banner.classList.add("is-peeking");
-      banner.addEventListener(
-        "animationend",
-        () => {
-          banner.classList.remove("is-peeking");
-          resolve();
-        },
-        { once: true },
-      );
+      banner.addEventListener("animationend", (event) => {
+        if (event.animationName !== "eb-banner-out") return;
+        banner.classList.remove("is-peeking");
+        resolve();
+      });
     });
   // Where to find the extension in Safari, for when we cannot open it.
   const showExtensionsNote = (banner) => {
@@ -553,6 +554,8 @@
     const unpin = () => pill.classList.remove("is-pinned");
     pill.classList.add("is-pinned");
     await delay(PILL_RISE_MS);
+    // Points are tracked already: the pill is hidden and there is nothing to point at.
+    if (pill.dataset.state === "activated") return unpin();
     // Points at the label, the part that looks like a button, on the Mac's wide banner.
     const target = ON_MAC ? pill.querySelector("span") : pill;
     const coached = showCoachmarkThenHint({

@@ -21,7 +21,7 @@ export function Comparison() {
           <tbody>
             <Row
               title={<Trans>Runs in</Trans>}
-              ours={<Trans>Safari on iPhone, iPad and Mac</Trans>}
+              ours={<Trans>Safari on iPhone, iPad and Mac with Apple silicon</Trans>}
               theirs={<Trans>Chrome on a computer</Trans>}
             />
             <Row
@@ -52,6 +52,11 @@ export function Comparison() {
               ours={<Trans>English, Swedish, Norwegian, Danish and Finnish</Trans>}
               theirs={<Trans>English</Trans>}
             />
+            <Row
+              title={<Trans>Collects data about you</Trans>}
+              ours={<Trans>No</Trans>}
+              theirs={<Trans>No</Trans>}
+            />
             <Row title={<Trans>Open source</Trans>} ours={<Trans>Yes</Trans>} />
             <Row
               title={<Trans>Price</Trans>}
@@ -61,7 +66,7 @@ export function Comparison() {
             <Row
               title={<Trans>Made by</Trans>}
               ours={<Trans>An independent project</Trans>}
-              theirs="Loyalty Key"
+              theirs={<Trans>Loyalty Key, for SAS</Trans>}
             />
           </tbody>
         </table>

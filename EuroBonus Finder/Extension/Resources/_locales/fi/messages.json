@@ -256,7 +256,7 @@
     "description": "Popup button while points are tracked: opens the partner's page at SAS Online Shopping."
   },
   "popupCookiesTitle": {
-    "message": "Evästeet tarvitaan",
+    "message": "Evästeitä tarvitaan",
     "description": "Popup on a partner site: activated, but the site's cookies were declined."
   },
   "popupCookiesDesc": {

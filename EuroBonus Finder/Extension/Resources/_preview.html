@@ -65,16 +65,16 @@
         const mark = document.querySelector(".stage .eb-pill svg").outerHTML;
         const about = '<span class="eb-bar-about"><strong>Adidas är en EuroBonus-partner</strong> Tjäna 5 poäng per 100 kr</span>';
         const states = [
-          ["", "Aktivera", ""],
-          ["loginRequired", "Logga in", ""],
-          ["cookiesNeeded", "Acceptera cookies", ""],
-          ["working", "Aktiverar…", ""],
+          ["", "Aktivera"],
+          ["loginRequired", "Logga in"],
+          ["cookiesNeeded", "Acceptera cookies"],
+          ["working", "Aktiverar…"],
         ];
-        for (const [state, label, extra] of states) {
+        for (const [state, label] of states) {
           const stage = document.createElement("div");
           stage.className = "stage stage-bar";
           stage.innerHTML =
-            `<a href="#" class="eb-pill is-bar ${extra}" ${state ? `data-state="${state}"` : ""}>${mark}<span>${label}</span>` +
+            `<a href="#" class="eb-pill is-bar" ${state ? `data-state="${state}"` : ""}>${mark}<span>${label}</span>` +
             `${about}<button type="button" aria-label="Stäng">×</button></a>`;
           document.getElementById("mac-bars").append(stage);
         }

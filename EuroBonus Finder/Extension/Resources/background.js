@@ -140,7 +140,10 @@ const handlers = {
   "keep-shopping-token": ({ token }) => keepShoppingToken(token),
   "shopping-login": async () => tokenExpiry(await readShoppingToken()),
   "create-click": createClick,
-  "open-popup": () => api.action.openPopup().then(() => true),
+  "open-popup": async () => {
+    await api.action.openPopup();
+    return true;
+  },
 };
 
 api.runtime.onMessage.addListener((message) => handlers[message?.type]?.(message));

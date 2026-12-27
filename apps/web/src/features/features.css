@@ -357,7 +357,7 @@ main.wide {
   border-radius: 5px;
   background: var(--tertiary-fill);
 }
-.v-phone[data-line='true'] {
+.v-phone[data-banner='true'] {
   max-width: 330px;
   padding: 0 18px 20px;
   overflow: hidden;

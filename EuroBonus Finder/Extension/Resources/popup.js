@@ -54,6 +54,16 @@
     return new Date(activatedAt).toLocaleString(api.i18n.getUILanguage(), format);
   };
 
+  // As the pill does it: through the affiliate link, which leads back to the page the user was on.
+  const activateInTab = async (campaign, tab) => {
+    const [click] = await Promise.all([
+      api.runtime.sendMessage({ type: "create-click", shopId: campaign.partnerId }).catch(() => undefined),
+      EBCampaigns.storePendingReturn(campaign.partnerId, tab.url),
+      api.runtime.sendMessage({ type: "stamp-tutorial", step: "activateTapped" }).catch(() => undefined),
+    ]);
+    await api.tabs.update(tab.id, { url: click?.link || campaign.url });
+  };
+
   // Whether points are activated in this shop, and the button for what to do next.
   const showActivation = async (campaign, tab) => {
     const state = await readState(campaign, tab.id);
@@ -79,14 +89,16 @@
     // Activated: the button only shows the shop's page at SAS.
     if (state === "activated") return;
     ctaEl.addEventListener("click", async (event) => {
-      if (state !== "cookiesNeeded") return EBCampaigns.storePendingReturn(campaign.partnerId, tab.url);
-      // The shop's own cookie banner comes back, where we know how. Otherwise the user activates again.
-      event.preventDefault();
-      const reopened = await api.tabs.sendMessage(tab.id, { type: "ebfinder-reopen-consent" }).catch(() => false);
-      if (!reopened) {
-        await EBCampaigns.storePendingReturn(campaign.partnerId, tab.url);
-        await api.tabs.create({ url: campaign.url });
+      // Goes to the shop's page at SAS, where the user logs in.
+      if (state === "loginRequired" || state === "unknown") {
+        return EBCampaigns.storePendingReturn(campaign.partnerId, tab.url);
       }
+      event.preventDefault();
+      // The shop's own cookie banner comes back, where we know how. Otherwise the user activates again.
+      const reopened =
+        state === "cookiesNeeded" &&
+        (await api.tabs.sendMessage(tab.id, { type: "ebfinder-reopen-consent" }).catch(() => false));
+      if (!reopened) await activateInTab(campaign, tab);
       window.close();
     });
   };

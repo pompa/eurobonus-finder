@@ -214,17 +214,18 @@
   padding: 8px 16px;
   background: Canvas;
   box-shadow: 0 4px 16px rgb(0 0 0 / 0.15);
-  transform: translateY(-120%);
   pointer-events: auto;
-  animation: eb-peek 6s ease forwards;
+  animation:
+    eb-banner-in 0.36s ease backwards,
+    eb-banner-out 0.36s ease 5.6s forwards;
 }
-/* It waits while the pointer or the keyboard is on it. */
+/* It does not leave while the pointer or the keyboard is on it. */
 .eb-banner-panel:has(:focus-visible) {
-  animation-play-state: paused;
+  animation-play-state: running, paused;
 }
 @media (hover: hover) {
   .eb-banner-panel:hover {
-    animation-play-state: paused;
+    animation-play-state: running, paused;
   }
 }
 .eb-banner svg {
@@ -258,10 +259,14 @@
 .eb-banner button:active {
   opacity: 0.8;
 }
-@keyframes eb-peek {
-  6%,
-  94% {
-    transform: none;
+@keyframes eb-banner-in {
+  from {
+    transform: translateY(-120%);
+  }
+}
+@keyframes eb-banner-out {
+  to {
+    transform: translateY(-120%);
   }
 }
 .eb-pill:active {
