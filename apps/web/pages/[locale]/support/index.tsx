@@ -89,6 +89,13 @@ export default function SupportPage() {
               <a href={localePath(locale, '/verify/')}>Verify page</a> to check.
             </Trans>
           </p>
+          <p>
+            <Trans>
+              On a Mac, open <strong>Safari › Settings › Extensions</strong>, select{' '}
+              <strong>EuroBonus Finder</strong> and click <strong>Edit Websites…</strong>. Then set{' '}
+              <strong>When visiting other websites</strong> to <strong>Allow</strong>.
+            </Trans>
+          </p>
         </AccordionItem>
         <AccordionItem title={<Trans>A shop is missing, or its points are wrong</Trans>}>
           <p>
@@ -110,8 +117,8 @@ export default function SupportPage() {
         <AccordionItem title={<Trans>Does it work in Chrome or on Android?</Trans>}>
           <p>
             <Trans>
-              No. EuroBonus Finder is a Safari extension for iPhone and iPad. On a computer, SAS's
-              own extension for Chrome does the same job.
+              No. EuroBonus Finder is a Safari extension for iPhone, iPad and Mac. In Chrome on a
+              computer, SAS's own extension does the same job.
             </Trans>
           </p>
         </AccordionItem>

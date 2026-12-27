@@ -15,8 +15,8 @@ export default function LandingPage() {
           <Trans>
             EuroBonus Finder is a Safari Web Extension that taps you on the shoulder when a shop is
             a <strong>SAS EuroBonus</strong> partner, right in Safari on your{' '}
-            <strong>iPhone and iPad</strong>. One tap to log in via SAS, shop as usual, and watch
-            the points roll in.
+            <strong>iPhone, iPad and Mac</strong>. One tap to log in via SAS, shop as usual, and
+            watch the points roll in.
           </Trans>
         </p>
         <p className="hero-actions">
@@ -42,7 +42,7 @@ export default function LandingPage() {
           title={<Trans>Works where the official one doesn't</Trans>}
         >
           <p>
-            <Trans>Safari on iPhone and iPad, the places you actually shop.</Trans>
+            <Trans>Safari on iPhone, iPad and Mac, the places you actually shop.</Trans>
           </p>
         </Card>
         <Card
@@ -85,7 +85,7 @@ export default function LandingPage() {
           <span className="step-number">1</span>
           <span>
             <Trans>
-              <strong>Get the app</strong> from the App Store on your iPhone or iPad.
+              <strong>Get the app</strong> from the App Store on your iPhone, iPad or Mac.
             </Trans>
           </span>
         </li>
@@ -94,7 +94,7 @@ export default function LandingPage() {
           <span>
             <Trans>
               <strong>Enable the extension</strong> in Settings → Apps → Safari → Extensions, and
-              allow it on all websites.
+              allow it on all websites. On a Mac: Safari → Settings → Extensions.
             </Trans>
           </span>
         </li>

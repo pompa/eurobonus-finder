@@ -19,18 +19,18 @@ export default function DownloadsPage() {
     <main>
       <Hero title={<Trans>Downloads</Trans>}>
         <p>
-          <Trans>EuroBonus Finder is free, for iPhone and iPad.</Trans>
+          <Trans>EuroBonus Finder is free, for iPhone, iPad and Mac.</Trans>
         </p>
       </Hero>
 
       <Card
         className="highlight no-app-store-only"
-        title={<Trans>Open this page on your iPhone or iPad</Trans>}
+        title={<Trans>Open this page on your iPhone, iPad or Mac</Trans>}
       >
         <p>
           <Trans>
-            EuroBonus Finder is a Safari extension for iPhone and iPad. The App Store and TestFlight
-            links below install it on those devices only.
+            EuroBonus Finder is a Safari extension for iPhone, iPad and Mac. The App Store and
+            TestFlight links below install it on those devices only.
           </Trans>
         </p>
       </Card>
@@ -62,7 +62,7 @@ export default function DownloadsPage() {
               </Trans>
             </li>
             <li>
-              <Trans>Open the invitation below on the same iPhone or iPad.</Trans>
+              <Trans>Open the invitation below on the same device.</Trans>
             </li>
             <li>
               <Trans>Tap Accept, then Install.</Trans>
@@ -84,10 +84,10 @@ export default function DownloadsPage() {
               <Trans>Safari, iOS {minimumIos} or later</Trans>
             </span>
           </li>
-          <li data-available="no">
+          <li data-available="yes">
             <strong>Mac</strong>
             <span>
-              <Trans>Not available</Trans>
+              <Trans>Safari, on a Mac with Apple silicon</Trans>
             </span>
           </li>
           <li data-available="no">
@@ -113,7 +113,9 @@ export default function DownloadsPage() {
         <ul className="checklist">
           <li>
             <CheckIcon />
-            <Trans>An iPhone or iPad with iOS {minimumIos} or later</Trans>
+            <Trans>
+              An iPhone or iPad with iOS {minimumIos} or later, or a Mac with Apple silicon
+            </Trans>
           </li>
           <li>
             <CheckIcon />
