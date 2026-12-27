@@ -110,11 +110,11 @@ msgstr "Apples vejledning til Safari-udvidelser"
 msgid "Back to the app"
 msgstr "Tilbage til appen"
 
-#: pages/[locale]/privacy/index.tsx:169
+#: pages/[locale]/privacy/index.tsx:175
 msgid "Because nothing about you is ever collected, there is nothing held about you to access, correct, export, or delete. Deleting the app deletes the on-device data described above."
 msgstr "Da der aldrig indsamles noget om dig, er der intet gemt om dig, som du kan få indsigt i, rette, eksportere eller slette. Sletter du appen, forsvinder de data på enheden, der er beskrevet ovenfor."
 
-#: pages/[locale]/privacy/index.tsx:176
+#: pages/[locale]/privacy/index.tsx:182
 msgid "Changes"
 msgstr "Ændringer"
 
@@ -130,7 +130,7 @@ msgstr "Tjek udvidelsen"
 msgid "Checking Safari…"
 msgstr "Tjekker Safari…"
 
-#: pages/[locale]/privacy/index.tsx:156
+#: pages/[locale]/privacy/index.tsx:162
 msgid "Children"
 msgstr "Børn"
 
@@ -151,7 +151,7 @@ msgstr "Kom tilbage hertil. Siden tjekker igen af sig selv."
 msgid "Common questions"
 msgstr "Ofte stillede spørgsmål"
 
-#: pages/[locale]/privacy/index.tsx:187
+#: pages/[locale]/privacy/index.tsx:193
 msgid "Contact"
 msgstr "Kontakt"
 
@@ -209,7 +209,7 @@ msgstr "EuroBonus Finder har ingen konti, ingen reklamer og ingen analyse. Det, 
 msgid "EuroBonus Finder is a Safari extension for iPhone, iPad and Mac. It can't run on this device. Open this page in Safari on your iPhone, iPad or Mac to check it."
 msgstr "EuroBonus Finder er en Safari-udvidelse til iPhone, iPad og Mac. Den kan ikke køre på denne enhed. Åbn siden i Safari på din iPhone, iPad eller Mac for at tjekke den."
 
-#: pages/[locale]/privacy/index.tsx:159
+#: pages/[locale]/privacy/index.tsx:165
 msgid "EuroBonus Finder is a shopping utility, is not directed at children, and knowingly collects no data from anyone, children included."
 msgstr "EuroBonus Finder er et shoppingværktøj, er ikke rettet mod børn og indsamler bevidst ingen data fra nogen, heller ikke fra børn."
 
@@ -221,7 +221,7 @@ msgstr "EuroBonus Finder er tilladt på alle websteder. Du kan gå tilbage til a
 msgid "EuroBonus Finder is an extension for Safari on iPhone, iPad and Mac."
 msgstr "EuroBonus Finder er en udvidelse til Safari på iPhone, iPad og Mac."
 
-#: pages/[locale]/privacy/index.tsx:196
+#: pages/[locale]/privacy/index.tsx:202
 msgid "EuroBonus Finder is an independent project and is not affiliated with SAS, EuroBonus, or any shopping partner. See the <0>terms</0>."
 msgstr "EuroBonus Finder er et uafhængigt projekt og har ingen tilknytning til SAS, EuroBonus eller nogen shoppingpartner. Se <0>vilkårene</0>."
 
@@ -322,9 +322,13 @@ msgstr "Sådan virker det"
 msgid "I don't see the EB pill on a partner's website"
 msgstr "Jeg kan ikke se EB-knappen på en partners websted"
 
-#: pages/[locale]/privacy/index.tsx:179
+#: pages/[locale]/privacy/index.tsx:185
 msgid "If this policy changes, the updated version is published here and the date at the top changes with it. The history of every change is public in <0>this repository</0>."
 msgstr "Hvis politikken ændres, offentliggøres den opdaterede version her, og datoen øverst ændres med den. Historikken for hver ændring er offentlig i <0>dette repository</0>."
+
+#: pages/[locale]/privacy/index.tsx:155
+msgid "If you switch between light and dark mode in the footer, your browser remembers the choice for this website. It is not sent to us."
+msgstr "Hvis du skifter mellem lys og mørk tilstand i sidefoden, husker din browser valget for dette websted. Det sendes ikke til os."
 
 #: pages/[locale]/about/index.tsx:43
 msgid "Independent and open source"
@@ -355,8 +359,8 @@ msgid "Language"
 msgstr "Sprog"
 
 #: pages/[locale]/privacy/index.tsx:21
-msgid "Last updated: 20 December 2026."
-msgstr "Senest opdateret: 20. december 2026."
+msgid "Last updated: 27 December 2026."
+msgstr "Senest opdateret: 27. december 2026."
 
 #: pages/[locale]/privacy/index.tsx:129
 msgid "Leaving for SAS"
@@ -495,7 +499,7 @@ msgstr "Privat browsing?"
 msgid "Private by design"
 msgstr "Privat fra bunden"
 
-#: pages/[locale]/privacy/index.tsx:190
+#: pages/[locale]/privacy/index.tsx:196
 msgid "Questions about privacy: <0>support@pompa.se</0>, or <1>open an issue</1>."
 msgstr "Spørgsmål om privatliv: <0>support@pompa.se</0>, eller <1>opret en sag</1>."
 
@@ -742,6 +746,6 @@ msgstr "Ja"
 msgid "You're using {browser}. EuroBonus Finder is a Safari extension and only runs in Safari. Open this page in Safari to check it."
 msgstr "Du bruger {browser}. EuroBonus Finder er en Safari-udvidelse og kører kun i Safari. Åbn siden i Safari for at tjekke den."
 
-#: pages/[locale]/privacy/index.tsx:166
+#: pages/[locale]/privacy/index.tsx:172
 msgid "Your rights"
 msgstr "Dine rettigheder"

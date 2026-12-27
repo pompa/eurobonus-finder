@@ -18,7 +18,7 @@ export default function PrivacyPage() {
         </p>
         <p>
           <em>
-            <Trans>Last updated: 20 December 2026.</Trans>
+            <Trans>Last updated: 27 December 2026.</Trans>
           </em>
         </p>
       </Hero>
@@ -149,6 +149,12 @@ export default function PrivacyPage() {
           aggregated visitor statistics: page views and referrers, without cookies and without
           cross-site tracking. The app and the extension include none of this; the analytics exist
           only on the website you are reading now.
+        </Trans>
+      </p>
+      <p>
+        <Trans>
+          If you switch between light and dark mode in the footer, your browser remembers the choice
+          for this website. It is not sent to us.
         </Trans>
       </p>
 

@@ -7,11 +7,23 @@
  */
 const storageKey = 'theme';
 
-/** Runs in the page head (`void.config.ts`), before the page paints, so there is no flash. */
-export const themeScript = `try {
-  const theme = localStorage.getItem('${storageKey}');
-  if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
-} catch {}`;
+/**
+ * Runs in the page head (`void.config.ts`), before the page paints, so there is no flash. It
+ * runs again when the browser brings a page back from memory (Back) and when another tab changes
+ * the choice.
+ */
+export const themeScript = `{
+  const applyTheme = () => {
+    try {
+      const theme = localStorage.getItem('${storageKey}');
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      else delete document.documentElement.dataset.theme;
+    } catch {}
+  };
+  applyTheme();
+  addEventListener('pageshow', (event) => event.persisted && applyTheme());
+  addEventListener('storage', applyTheme);
+}`;
 
 export function toggleTheme() {
   const { dataset } = document.documentElement;

@@ -221,7 +221,6 @@ code {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 20px;
-  margin-bottom: 12px;
 }
 .site-footer nav a {
   color: var(--foreground);
@@ -485,6 +484,8 @@ h2 {
   .hero .store-icon {
     width: 96px;
     height: 96px;
+  }
+  .hero .icon {
     border-radius: 22px;
   }
 }
