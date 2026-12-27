@@ -179,9 +179,9 @@ msgstr "Ansvarsfraskrivelse"
 msgid "Does it work in Chrome or on Android?"
 msgstr "Fungerer den i Chrome eller på Android?"
 
-#: src/SiteHeader.tsx:112
-msgid "Download"
-msgstr "Last ned"
+#: pages/[locale]/downloads/index.tsx:18
+msgid "Download from App Store"
+msgstr "Last ned fra App Store"
 
 #: pages/[locale]/downloads/index.server.ts:8
 #: pages/[locale]/downloads/index.tsx:11
@@ -286,6 +286,10 @@ msgstr "For testere: prøv nye funksjoner før de lanseres, og si fra om hva som
 msgid "Found a bug? A partner site acting weird? A feature you're dying for? Open an issue on GitHub."
 msgstr "Funnet en feil? Et partnernettsted som oppfører seg rart? En funksjon du lengter etter? Opprett en sak på GitHub."
 
+#: src/SiteHeader.tsx:112
+msgid "Get app"
+msgstr "Hent app"
+
 #: pages/[locale]/downloads/index.server.ts:9
 msgid "Get EuroBonus Finder from the App Store, or test new versions with TestFlight."
 msgstr "Hent EuroBonus Finder fra App Store, eller test nye versjoner med TestFlight."
@@ -294,7 +298,6 @@ msgstr "Hent EuroBonus Finder fra App Store, eller test nye versjoner med TestFl
 msgid "Get extensions to customize Safari on iPhone"
 msgstr "Få utvidelser for å tilpasse Safari på iPhone"
 
-#: pages/[locale]/downloads/index.tsx:18
 #: src/SiteHeader.tsx:112
 msgid "Get the app"
 msgstr "Hent appen"

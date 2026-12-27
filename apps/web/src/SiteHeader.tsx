@@ -96,7 +96,7 @@ export function GetTheApp({
 }: {
   size?: ButtonSize;
   block?: boolean;
-  /** "Download" instead of "Get the app", where space is tight (the navigation). */
+  /** "Get app" instead of "Get the app", where space is tight (the navigation). */
   short?: boolean;
 }) {
   const { locale, pathname } = useShared();
@@ -109,7 +109,7 @@ export function GetTheApp({
       aria-current={pathname.startsWith('/downloads/') ? 'page' : undefined}
     >
       <DownloadIcon />
-      {short ? <Trans>Download</Trans> : <Trans>Get the app</Trans>}
+      {short ? <Trans>Get app</Trans> : <Trans>Get the app</Trans>}
     </LinkButton>
   );
 }

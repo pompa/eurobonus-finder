@@ -172,7 +172,7 @@ code {
     padding: 0 12px 0 16px;
   }
 }
-/* Narrow, with the Download button in the bar: the icon alone stands for the name. */
+/* Narrow, with the "Get app" button in the bar: the icon alone stands for the name. */
 @container site-header (width < 460px) {
   .brand span {
     display: none;

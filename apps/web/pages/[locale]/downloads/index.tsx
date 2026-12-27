@@ -15,7 +15,7 @@ export default function DownloadsPage() {
         <p className="hero-actions">
           <LinkButton variant="primary" size="large" href={appStoreUrl}>
             <DownloadIcon />
-            <Trans>Get the app</Trans>
+            <Trans>Download from App Store</Trans>
           </LinkButton>
         </p>
       </Hero>

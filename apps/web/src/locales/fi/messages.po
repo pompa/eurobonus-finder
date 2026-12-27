@@ -179,9 +179,9 @@ msgstr "Vastuuvapauslauseke"
 msgid "Does it work in Chrome or on Android?"
 msgstr "Toimiiko se Chromessa tai Androidilla?"
 
-#: src/SiteHeader.tsx:112
-msgid "Download"
-msgstr "Lataa"
+#: pages/[locale]/downloads/index.tsx:18
+msgid "Download from App Store"
+msgstr "Lataa App Storesta"
 
 #: pages/[locale]/downloads/index.server.ts:8
 #: pages/[locale]/downloads/index.tsx:11
@@ -286,6 +286,10 @@ msgstr "Testaajille: kokeile uusia ominaisuuksia ennen niiden julkaisua ja kerro
 msgid "Found a bug? A partner site acting weird? A feature you're dying for? Open an issue on GitHub."
 msgstr "Löysitkö bugin? Toimiiko kumppanisivusto oudosti? Kaipaatko jotain ominaisuutta kovasti? Tee ilmoitus GitHubissa."
 
+#: src/SiteHeader.tsx:112
+msgid "Get app"
+msgstr "Lataa appi"
+
 #: pages/[locale]/downloads/index.server.ts:9
 msgid "Get EuroBonus Finder from the App Store, or test new versions with TestFlight."
 msgstr "Lataa EuroBonus Finder App Storesta tai testaa uusia versioita TestFlightilla."
@@ -294,7 +298,6 @@ msgstr "Lataa EuroBonus Finder App Storesta tai testaa uusia versioita TestFligh
 msgid "Get extensions to customize Safari on iPhone"
 msgstr "Hanki laajennuksia Safarin muokkaamiseen iPhonessa"
 
-#: pages/[locale]/downloads/index.tsx:18
 #: src/SiteHeader.tsx:112
 msgid "Get the app"
 msgstr "Lataa appi"
