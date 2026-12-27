@@ -233,10 +233,46 @@
   },
   "bannerActivated": {
     "message": "EuroBonus er aktiveret",
-    "description": "Banner at the top of a partner site, pulled down by a tap, while points are tracked."
+    "description": "Banner at the top of a partner site, shown for a moment while points are tracked. Also a heading in the popup."
   },
   "bannerExtensions": {
     "message": "Åbn EuroBonus Finder via Udvidelser",
-    "description": "Banner shown once, the first time the pill is dismissed. 'Extensions' is Safari's menu, marked with a puzzle piece shown after the text."
+    "description": "Banner shown the first time the pill is dismissed, and when the banner's Open button cannot open the extension. 'Extensions' is Safari's menu, marked with a puzzle piece shown after the text."
+  },
+  "bannerOpen": {
+    "message": "Åbn",
+    "description": "Button in the banner that says EuroBonus is enabled: opens the extension's popup. Keep it to one word."
+  },
+  "bannerOpenLabel": {
+    "message": "Åbn EuroBonus Finder",
+    "description": "What a screen reader says for the banner's Open button."
+  },
+  "popupActivatedDesc": {
+    "message": "Aktiveret {time}. Køb ind som normalt, og betal her i Safari.",
+    "description": "Popup on a partner site while points are tracked, under 'EuroBonus is enabled'. {time} = day and time of the activation."
+  },
+  "popupTerms": {
+    "message": "Se vilkårene hos SAS",
+    "description": "Popup button while points are tracked: opens the partner's page at SAS Online Shopping."
+  },
+  "popupCookiesTitle": {
+    "message": "Cookies er nødvendige",
+    "description": "Popup on a partner site: activated, but the site's cookies were declined."
+  },
+  "popupCookiesDesc": {
+    "message": "Acceptér butikkens cookies, så købet bliver registreret.",
+    "description": "Popup, under popupCookiesTitle."
+  },
+  "popupReadyTitle": {
+    "message": "Ikke aktiveret endnu",
+    "description": "Popup on a partner site before points are activated."
+  },
+  "popupReadyDesc": {
+    "message": "Aktivér, før du betaler, så optjener du point.",
+    "description": "Popup, under popupReadyTitle, when the user is logged in."
+  },
+  "popupLoginDesc": {
+    "message": "Log ind hos SAS, før du betaler, så optjener du point.",
+    "description": "Popup, under popupReadyTitle, when the user has to log in."
   }
 }

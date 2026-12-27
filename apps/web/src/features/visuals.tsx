@@ -35,9 +35,9 @@ function Line({ width, strong }: { width: number; strong?: boolean }) {
 }
 
 /** A page in Safari, cut off by the picture's edge. */
-function Phone({ line, children }: { line?: boolean; children: ReactNode }) {
+function Phone({ banner, children }: { banner?: boolean; children: ReactNode }) {
   return (
-    <div className="v-phone" data-line={line}>
+    <div className="v-phone" data-banner={banner}>
       {children}
     </div>
   );
@@ -161,10 +161,13 @@ function ShopPage() {
 
 export function TrackingVisual() {
   return (
-    <Phone line>
+    <Phone banner>
       <div className="v-enabled">
         <EbMark />
         <Trans>EuroBonus is enabled</Trans>
+        <b>
+          <Trans>Open</Trans>
+        </b>
       </div>
       <Line width={46} strong />
       <Line width={90} />

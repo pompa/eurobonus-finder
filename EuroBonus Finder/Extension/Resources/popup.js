@@ -30,7 +30,7 @@
       .join("");
   };
 
-  const showPartner = (campaign, market, tabUrl) => {
+  const showPartner = (campaign, market) => {
     const points = `<b>${t("points", { count: EBCampaigns.pointsText(campaign) })}</b>`;
     statusEl.className = "card";
     statusEl.innerHTML =
@@ -39,10 +39,68 @@
         t("bannerTitle", { name: escapeHtml(campaign.name) }),
         `${t("earn", { points, suffix: EBCampaigns.suffix(campaign, market) })}.`,
       );
-    ctaEl.textContent = t("cta");
+  };
+
+  // Unknown when the page does not answer: the extension has no access there, or it was open before the extension.
+  const readState = async (campaign, tabId) => {
+    const cookies = await api.tabs.sendMessage(tabId, { type: "ebfinder-affiliate-cookies" }).catch(() => null);
+    return cookies ? EBCampaigns.readActivationState(campaign, cookies.length > 0) : "unknown";
+  };
+
+  const activationTime = async (campaign) => {
+    const activatedAt = await EBCampaigns.getActivatedAt(campaign.partnerId);
+    if (!activatedAt) return "";
+    const format = { day: "numeric", month: "long", hour: "numeric", minute: "2-digit" };
+    return new Date(activatedAt).toLocaleString(api.i18n.getUILanguage(), format);
+  };
+
+  // As the pill does it: through the affiliate link, which leads back to the page the user was on.
+  const activateInTab = async (campaign, tab) => {
+    const [click] = await Promise.all([
+      api.runtime.sendMessage({ type: "create-click", shopId: campaign.partnerId }).catch(() => undefined),
+      EBCampaigns.storePendingReturn(campaign.partnerId, tab.url),
+      api.runtime.sendMessage({ type: "stamp-tutorial", step: "activateTapped" }).catch(() => undefined),
+    ]);
+    await api.tabs.update(tab.id, { url: click?.link || campaign.url });
+  };
+
+  // Whether points are activated in this shop, and the button for what to do next.
+  const showActivation = async (campaign, tab) => {
+    const state = await readState(campaign, tab.id);
+    const time = await activationTime(campaign);
+    const [title, description, action] = {
+      activated: [t("bannerActivated"), t("popupActivatedDesc", { time }), t("popupTerms")],
+      cookiesNeeded: [t("popupCookiesTitle"), t("popupCookiesDesc"), t("pillCookiesNeeded")],
+      ready: [t("popupReadyTitle"), t("popupReadyDesc"), t("activate")],
+      loginRequired: [t("popupReadyTitle"), t("popupLoginDesc"), t("cta")],
+      unknown: [null, null, t("cta")],
+    }[state];
+    if (title) {
+      const activationEl = document.getElementById("activation");
+      activationEl.dataset.state = state;
+      activationEl.innerHTML = titled(title, description);
+      activationEl.hidden = false;
+    }
+    ctaEl.textContent = action;
     ctaEl.href = campaign.url;
+    ctaEl.classList.toggle("btn-primary", state !== "activated");
+    ctaEl.classList.toggle("btn-secondary", state === "activated");
     ctaEl.hidden = false;
-    ctaEl.addEventListener("click", () => EBCampaigns.storePendingReturn(campaign.partnerId, tabUrl));
+    // Activated: the button only shows the shop's page at SAS.
+    if (state === "activated") return;
+    ctaEl.addEventListener("click", async (event) => {
+      // Goes to the shop's page at SAS, where the user logs in.
+      if (state === "loginRequired" || state === "unknown") {
+        return EBCampaigns.storePendingReturn(campaign.partnerId, tab.url);
+      }
+      event.preventDefault();
+      // The shop's own cookie banner comes back, where we know how. Otherwise the user activates again.
+      const reopened =
+        state === "cookiesNeeded" &&
+        (await api.tabs.sendMessage(tab.id, { type: "ebfinder-reopen-consent" }).catch(() => false));
+      if (!reopened) await activateInTab(campaign, tab);
+      window.close();
+    });
   };
 
   const showSetupNoticeUnlessGranted = async () => {
@@ -86,5 +144,6 @@
 
   const campaign = campaigns[matchUrl(index, tab.url)];
   if (!campaign) return showEmpty(titled(t("popupNotPartnerTitle"), t("popupNotPartnerDesc")));
-  showPartner(campaign, market, tab.url);
+  showPartner(campaign, market);
+  await showActivation(campaign, tab);
 })();

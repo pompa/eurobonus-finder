@@ -140,6 +140,12 @@ const handlers = {
   "keep-shopping-token": ({ token }) => keepShoppingToken(token),
   "shopping-login": async () => tokenExpiry(await readShoppingToken()),
   "create-click": createClick,
+  // Whether it opened. Safari does not pass a rejection on to the page that asked.
+  "open-popup": () =>
+    api.action.openPopup().then(
+      () => true,
+      () => false,
+    ),
 };
 
 api.runtime.onMessage.addListener((message) => handlers[message?.type]?.(message));

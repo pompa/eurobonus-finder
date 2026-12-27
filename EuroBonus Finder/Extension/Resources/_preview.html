@@ -65,27 +65,37 @@
         const mark = document.querySelector(".stage .eb-pill svg").outerHTML;
         const about = '<span class="eb-bar-about"><strong>Adidas är en EuroBonus-partner</strong> Tjäna 5 poäng per 100 kr</span>';
         const states = [
-          ["", "Aktivera", ""],
-          ["loginRequired", "Logga in", ""],
-          ["cookiesNeeded", "Acceptera cookies", ""],
-          ["working", "Aktiverar…", ""],
-          ["activated", "Aktiverad", "is-confirming"],
-          ["activated", "Aktiverad", ""],
+          ["", "Aktivera"],
+          ["loginRequired", "Logga in"],
+          ["cookiesNeeded", "Acceptera cookies"],
+          ["working", "Aktiverar…"],
         ];
-        for (const [state, label, extra] of states) {
+        for (const [state, label] of states) {
           const stage = document.createElement("div");
           stage.className = "stage stage-bar";
           stage.innerHTML =
-            `<a href="#" class="eb-pill is-bar ${extra}" ${state ? `data-state="${state}"` : ""}>${mark}<span>${label}</span>` +
-            `${about}<span class="eb-bar-enabled">EuroBonus är aktiverat</span><button type="button" aria-label="Stäng">×</button></a>`;
+            `<a href="#" class="eb-pill is-bar" ${state ? `data-state="${state}"` : ""}>${mark}<span>${label}</span>` +
+            `${about}<button type="button" aria-label="Stäng">×</button></a>`;
           document.getElementById("mac-bars").append(stage);
         }
+        // The banner that says points are tracked, held still.
+        const enabled = document.createElement("div");
+        enabled.className = "stage stage-bar";
+        enabled.innerHTML = `<div class="eb-banner is-peeking"><div class="eb-banner-panel">${mark}<span>EuroBonus är aktiverat</span><button type="button">Öppna</button></div></div>`;
+        document.getElementById("mac-bars").append(enabled);
       </script>
       <style>
         .stage-bar {
           width: 760px;
           height: 72px;
           margin-bottom: 8px;
+        }
+        .stage-bar .eb-banner {
+          position: absolute;
+        }
+        .stage-bar .eb-banner-panel {
+          animation: none;
+          transform: none;
         }
         .stage-bar .eb-pill {
           position: absolute;

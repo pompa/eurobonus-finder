@@ -33,7 +33,8 @@ export function CoreFeatures() {
       </Showcase>
       <Showcase visual={<TrackingVisual />} title={<Trans>See that points are activated</Trans>}>
         <Trans>
-          On iPhone and iPad, a thin blue line stays at the top. Tap it or pull down to check.
+          A banner tells you when EuroBonus is on in the shop. Open the extension from it to see
+          more.
         </Trans>
       </Showcase>
       <Showcase visual={<MacVisual />} title={<Trans>A banner on your Mac</Trans>}>

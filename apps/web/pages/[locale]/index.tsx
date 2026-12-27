@@ -17,9 +17,7 @@ export default function LandingPage() {
         icon={<img className="icon eb-icon" src="/icon-256.png" width="112" height="112" alt="" />}
       >
         <p>
-          <Trans>
-            Never miss your <strong>bonus points</strong> again when you shop.
-          </Trans>
+          <Trans>Never miss points again when you shop</Trans>
         </p>
         <p className="hero-actions">
           <GetTheApp size="large" />

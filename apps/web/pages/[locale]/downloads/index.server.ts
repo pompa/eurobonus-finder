@@ -5,7 +5,7 @@ import { pageHead } from '../../../src/head';
 export const head = defineHead((c) =>
   pageHead(
     c,
-    msg`Downloads`,
+    msg`Get app`,
     msg`Get EuroBonus Finder from the App Store, or test new versions with TestFlight.`,
   ),
 );

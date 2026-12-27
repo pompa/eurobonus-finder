@@ -19,6 +19,10 @@ The EB mark the extension places next to a Partner in Google search results.
 The small blue button the extension shows on a Partner's website, just above Safari's bottom bar; tapping it activates. It hides with Safari's bars while scrolling.
 _Avoid_: Banner, smart banner, bubble, floating button, FAB
 
+**EB banner**:
+The strip that comes down from the top of a Partner's website for a moment to say that EuroBonus is enabled, with a button that opens the extension. On a Mac the EB pill takes the same shape.
+_Avoid_: Pull-down, blue line, toast
+
 **SAS Shopping return**:
 The user goes from a Partner's website to SAS Online Shopping, logs in there, and is sent back to the Partner.
 _Avoid_: SAS return, affiliate return, pending return

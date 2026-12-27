@@ -9,10 +9,10 @@ import {
   RegionsVisual,
   TutorialVisual,
 } from '../../../src/features/visuals';
+import { Comparison } from '../../../src/features/Comparison';
 import { Hero } from '../../../src/Hero';
 import { localePath } from '../../../src/i18n';
 import { repositoryUrl } from '../../../src/links';
-import { GetTheApp } from '../../../src/SiteHeader';
 
 /** The core features, then tiles for the smaller ones. */
 export default function FeaturesPage() {
@@ -70,9 +70,10 @@ export default function FeaturesPage() {
         </Tile>
       </div>
 
-      <p className="page-action">
-        <GetTheApp size="large" />
-      </p>
+      <h2 className="tiles-title">
+        <Trans>Compared with SAS EuroBonus Finder</Trans>
+      </h2>
+      <Comparison />
     </main>
   );
 }
