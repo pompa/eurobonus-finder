@@ -77,8 +77,8 @@ msgstr "Varoituskolmio EuroBonus Finderin vieressä Safarin asetuksissa tarkoitt
 
 #: pages/[locale]/about/index.server.ts:6
 #: pages/[locale]/about/index.tsx:18
-#: src/SiteFooter.tsx:13
-#: src/SiteHeader.tsx:30
+#: src/SiteFooter.tsx:14
+#: src/SiteHeader.tsx:21
 msgid "About"
 msgstr "Tietoja"
 
@@ -142,7 +142,7 @@ msgstr "Lapset"
 msgid "Click <0>Edit Websites…</0>, then set <1>When visiting other websites</1> to <2>Allow</2>."
 msgstr "Klikkaa <0>Muokkaa verkkosivustoja…</0> ja aseta <1>Muilla verkkosivustoilla vierailtaessa</1> -asetukseksi <2>Salli</2>."
 
-#: src/SiteHeader.tsx:57
+#: src/SiteHeader.tsx:47
 msgid "Close"
 msgstr "Sulje"
 
@@ -183,15 +183,15 @@ msgstr "Vastuuvapauslauseke"
 msgid "Does it work in Chrome or on Android?"
 msgstr "Toimiiko se Chromessa tai Androidilla?"
 
-#: src/SiteHeader.tsx:138
-#: src/SiteHeader.tsx:148
+#: src/SiteHeader.tsx:121
+#: src/SiteHeader.tsx:131
 msgid "Download"
 msgstr "Lataa"
 
 #: pages/[locale]/downloads/index.server.ts:8
 #: pages/[locale]/downloads/index.tsx:11
-#: src/SiteFooter.tsx:15
-#: src/SiteHeader.tsx:28
+#: src/SiteFooter.tsx:16
+#: src/SiteHeader.tsx:19
 msgid "Downloads"
 msgstr "Lataukset"
 
@@ -236,7 +236,6 @@ msgid "EuroBonus Finder is an independent project, <0>not</0> affiliated with SA
 msgstr "EuroBonus Finder on itsenäinen projekti, joka <0>ei</0> ole sidoksissa SAS:iin, EuroBonukseen eikä yhteenkään ostoskumppaneista. Koko teksti: <1>Ehdot</1>."
 
 #: pages/[locale]/terms/index.server.ts:9
-#: src/SiteFooter.tsx:35
 msgid "EuroBonus Finder is an independent project, not affiliated with SAS or EuroBonus."
 msgstr "EuroBonus Finder on itsenäinen projekti, eikä se ole sidoksissa SAS:iin tai EuroBonukseen."
 
@@ -302,8 +301,8 @@ msgid "Get extensions to customize Safari on iPhone"
 msgstr "Hanki laajennuksia Safarin muokkaamiseen iPhonessa"
 
 #: pages/[locale]/downloads/index.tsx:18
-#: src/SiteHeader.tsx:138
-#: src/SiteHeader.tsx:148
+#: src/SiteHeader.tsx:121
+#: src/SiteHeader.tsx:131
 msgid "Get the app"
 msgstr "Lataa appi"
 
@@ -315,7 +314,7 @@ msgstr "Siirry etusivulle"
 msgid "Help with EuroBonus Finder: check the extension, report a bug, or email us."
 msgstr "Apua EuroBonus Finderiin: tarkista laajennus, ilmoita bugista tai lähetä meille sähköpostia."
 
-#: src/SiteHeader.tsx:70
+#: src/SiteHeader.tsx:60
 msgid "Home"
 msgstr "Etusivu"
 
@@ -355,8 +354,7 @@ msgstr "Se toimii!"
 msgid "Join the beta"
 msgstr "Liity beetaan"
 
-#: src/SiteHeader.tsx:80
-#: src/SiteHeader.tsx:162
+#: src/LocaleSelect.tsx:22
 msgid "Language"
 msgstr "Kieli"
 
@@ -380,13 +378,13 @@ msgstr "Etsitään EuroBonus Finderia tältä sivulta. Tämä kestää muutaman 
 msgid "Made by"
 msgstr "Tekijä"
 
-#: src/SiteHeader.tsx:42
-#: src/SiteHeader.tsx:68
+#: src/SiteHeader.tsx:33
+#: src/SiteHeader.tsx:58
 msgid "Main"
 msgstr "Päävalikko"
 
-#: src/SiteHeader.tsx:56
-#: src/SiteHeader.tsx:62
+#: src/SiteHeader.tsx:46
+#: src/SiteHeader.tsx:52
 msgid "Menu"
 msgstr "Valikko"
 
@@ -476,7 +474,7 @@ msgstr "<0>Tukisivultamme</0> löydät lisää vastauksia ja yhteystapoja."
 msgid "Page not found"
 msgstr "Sivua ei löytynyt"
 
-#: src/SiteFooter.tsx:14
+#: src/SiteFooter.tsx:15
 msgid "Partners"
 msgstr "Kumppanit"
 
@@ -484,7 +482,7 @@ msgstr "Kumppanit"
 msgid "Points"
 msgstr "Pisteet"
 
-#: src/SiteFooter.tsx:17
+#: src/SiteFooter.tsx:18
 msgid "Privacy"
 msgstr "Tietosuoja"
 
@@ -559,12 +557,12 @@ msgstr "Vieläkin jumissa?"
 
 #: pages/[locale]/support/index.server.ts:8
 #: pages/[locale]/support/index.tsx:13
-#: src/SiteFooter.tsx:16
-#: src/SiteHeader.tsx:29
+#: src/SiteFooter.tsx:17
+#: src/SiteHeader.tsx:20
 msgid "Support"
 msgstr "Tuki"
 
-#: src/SiteFooter.tsx:47
+#: src/SiteFooter.tsx:44
 msgid "Switch between light and dark mode"
 msgstr "Vaihda vaalean ja tumman tilan välillä"
 
@@ -586,7 +584,7 @@ msgstr "Kun napautat <0>Kirjaudu & ansaitse</0>, SAS:n oma verkkosivusto avautuu
 
 #: pages/[locale]/terms/index.server.ts:8
 #: pages/[locale]/terms/index.tsx:12
-#: src/SiteFooter.tsx:18
+#: src/SiteFooter.tsx:19
 msgid "Terms"
 msgstr "Ehdot"
 

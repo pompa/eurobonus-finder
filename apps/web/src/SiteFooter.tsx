@@ -2,6 +2,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { useShared } from '@void/react';
 import { localePath } from './i18n';
 import { GitHubIcon, LinkedInIcon, MoonIcon, SunIcon, XIcon } from './icons';
+import { LocaleSelect } from './LocaleSelect';
 import { gitHubUrl, linkedInUrl, xUrl } from './links';
 import { toggleTheme } from './theme';
 import { Button, LinkButton } from './ui';
@@ -31,19 +32,15 @@ export function SiteFooter() {
           </a>
         ))}
       </nav>
-      <p>
-        <Trans>
-          EuroBonus Finder is an independent project, not affiliated with SAS or EuroBonus.
-        </Trans>
-      </p>
       <div className="footer-icons">
         {social.map(({ name, href, icon }) => (
           <LinkButton key={name} className="btn-icon" href={href} aria-label={name}>
             {icon}
           </LinkButton>
         ))}
+        <LocaleSelect />
         <Button
-          className="btn-icon theme-toggle"
+          className="btn-icon"
           aria-label={t`Switch between light and dark mode`}
           onClick={toggleTheme}
         >

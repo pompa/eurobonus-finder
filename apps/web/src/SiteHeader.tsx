@@ -1,19 +1,10 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useShared } from '@void/react';
 import { type ReactNode, useState } from 'react';
-import { type Locale, localePath, locales } from './i18n';
-import { ArrowRightIcon, DownloadIcon, GlobeIcon } from './icons';
+import { localePath } from './i18n';
+import { ArrowRightIcon, DownloadIcon } from './icons';
 import { appStoreUrl } from './links';
-import { type ButtonSize, LinkButton, Select, Separator, Sheet } from './ui';
-
-// Each language in its own words. The Norwegian Locale is `nb`; people look for "NO".
-const languageNames: Record<Locale, { code: string; name: string }> = {
-  en: { code: 'EN', name: 'English' },
-  sv: { code: 'SV', name: 'Svenska' },
-  nb: { code: 'NO', name: 'Norsk' },
-  da: { code: 'DA', name: 'Dansk' },
-  fi: { code: 'FI', name: 'Suomi' },
-};
+import { type ButtonSize, LinkButton, Sheet } from './ui';
 
 /**
  * The navigation banner. Wide: the links in a row. Narrow: a menu button that opens a bottom
@@ -48,7 +39,6 @@ export function SiteHeader() {
         </nav>
 
         <div className="site-actions">
-          <LocaleSelect className="wide-only" />
           <GetTheApp size="small" hideElsewhere short />
           <Sheet
             open={menuOpen}
@@ -75,13 +65,6 @@ export function SiteHeader() {
                 </SheetLink>
               ))}
             </nav>
-            <div className="sheet-row">
-              <span>
-                <Trans>Language</Trans>
-              </span>
-              <LocaleSelect />
-            </div>
-            <Separator />
             <GetTheApp size="large" block short />
           </Sheet>
         </div>
@@ -149,29 +132,6 @@ export function GetTheApp({
         </LinkButton>
       )}
     </>
-  );
-}
-
-/** Opens the same page in another Locale. The page's `hreflang` links do the same for search engines. */
-function LocaleSelect({ className }: { className?: string }) {
-  const { t } = useLingui();
-  const { locale, pathname } = useShared();
-  return (
-    <Select
-      className={className}
-      label={t`Language`}
-      icon={<GlobeIcon />}
-      value={locale}
-      items={locales.map((value) => ({
-        value,
-        label: languageNames[value].name,
-        short: languageNames[value].code,
-        lang: value,
-      }))}
-      onValueChange={(next) => {
-        location.href = localePath(next, pathname) + location.search;
-      }}
-    />
   );
 }
 

@@ -77,8 +77,8 @@ msgstr "A warning triangle next to EuroBonus Finder in Safari's settings means i
 
 #: pages/[locale]/about/index.server.ts:6
 #: pages/[locale]/about/index.tsx:18
-#: src/SiteFooter.tsx:13
-#: src/SiteHeader.tsx:30
+#: src/SiteFooter.tsx:14
+#: src/SiteHeader.tsx:21
 msgid "About"
 msgstr "About"
 
@@ -142,7 +142,7 @@ msgstr "Children"
 msgid "Click <0>Edit Websites…</0>, then set <1>When visiting other websites</1> to <2>Allow</2>."
 msgstr "Click <0>Edit Websites…</0>, then set <1>When visiting other websites</1> to <2>Allow</2>."
 
-#: src/SiteHeader.tsx:57
+#: src/SiteHeader.tsx:47
 msgid "Close"
 msgstr "Close"
 
@@ -183,15 +183,15 @@ msgstr "Disclaimer"
 msgid "Does it work in Chrome or on Android?"
 msgstr "Does it work in Chrome or on Android?"
 
-#: src/SiteHeader.tsx:138
-#: src/SiteHeader.tsx:148
+#: src/SiteHeader.tsx:121
+#: src/SiteHeader.tsx:131
 msgid "Download"
 msgstr "Download"
 
 #: pages/[locale]/downloads/index.server.ts:8
 #: pages/[locale]/downloads/index.tsx:11
-#: src/SiteFooter.tsx:15
-#: src/SiteHeader.tsx:28
+#: src/SiteFooter.tsx:16
+#: src/SiteHeader.tsx:19
 msgid "Downloads"
 msgstr "Downloads"
 
@@ -236,7 +236,6 @@ msgid "EuroBonus Finder is an independent project, <0>not</0> affiliated with SA
 msgstr "EuroBonus Finder is an independent project, <0>not</0> affiliated with SAS, EuroBonus, or any of the shopping partners. Full notice: <1>Terms</1>."
 
 #: pages/[locale]/terms/index.server.ts:9
-#: src/SiteFooter.tsx:35
 msgid "EuroBonus Finder is an independent project, not affiliated with SAS or EuroBonus."
 msgstr "EuroBonus Finder is an independent project, not affiliated with SAS or EuroBonus."
 
@@ -302,8 +301,8 @@ msgid "Get extensions to customize Safari on iPhone"
 msgstr "Get extensions to customize Safari on iPhone"
 
 #: pages/[locale]/downloads/index.tsx:18
-#: src/SiteHeader.tsx:138
-#: src/SiteHeader.tsx:148
+#: src/SiteHeader.tsx:121
+#: src/SiteHeader.tsx:131
 msgid "Get the app"
 msgstr "Get the app"
 
@@ -315,7 +314,7 @@ msgstr "Go to the start page"
 msgid "Help with EuroBonus Finder: check the extension, report a bug, or email us."
 msgstr "Help with EuroBonus Finder: check the extension, report a bug, or email us."
 
-#: src/SiteHeader.tsx:70
+#: src/SiteHeader.tsx:60
 msgid "Home"
 msgstr "Home"
 
@@ -355,8 +354,7 @@ msgstr "It works!"
 msgid "Join the beta"
 msgstr "Join the beta"
 
-#: src/SiteHeader.tsx:80
-#: src/SiteHeader.tsx:162
+#: src/LocaleSelect.tsx:22
 msgid "Language"
 msgstr "Language"
 
@@ -380,13 +378,13 @@ msgstr "Looking for EuroBonus Finder on this page. This takes a few seconds."
 msgid "Made by"
 msgstr "Made by"
 
-#: src/SiteHeader.tsx:42
-#: src/SiteHeader.tsx:68
+#: src/SiteHeader.tsx:33
+#: src/SiteHeader.tsx:58
 msgid "Main"
 msgstr "Main"
 
-#: src/SiteHeader.tsx:56
-#: src/SiteHeader.tsx:62
+#: src/SiteHeader.tsx:46
+#: src/SiteHeader.tsx:52
 msgid "Menu"
 msgstr "Menu"
 
@@ -476,7 +474,7 @@ msgstr "Our <0>support page</0> has more answers, and ways to reach us."
 msgid "Page not found"
 msgstr "Page not found"
 
-#: src/SiteFooter.tsx:14
+#: src/SiteFooter.tsx:15
 msgid "Partners"
 msgstr "Partners"
 
@@ -484,7 +482,7 @@ msgstr "Partners"
 msgid "Points"
 msgstr "Points"
 
-#: src/SiteFooter.tsx:17
+#: src/SiteFooter.tsx:18
 msgid "Privacy"
 msgstr "Privacy"
 
@@ -559,12 +557,12 @@ msgstr "Still stuck?"
 
 #: pages/[locale]/support/index.server.ts:8
 #: pages/[locale]/support/index.tsx:13
-#: src/SiteFooter.tsx:16
-#: src/SiteHeader.tsx:29
+#: src/SiteFooter.tsx:17
+#: src/SiteHeader.tsx:20
 msgid "Support"
 msgstr "Support"
 
-#: src/SiteFooter.tsx:47
+#: src/SiteFooter.tsx:44
 msgid "Switch between light and dark mode"
 msgstr "Switch between light and dark mode"
 
@@ -586,7 +584,7 @@ msgstr "Tapping <0>Log in & earn</0> opens SAS's own website in Safari. From tha
 
 #: pages/[locale]/terms/index.server.ts:8
 #: pages/[locale]/terms/index.tsx:12
-#: src/SiteFooter.tsx:18
+#: src/SiteFooter.tsx:19
 msgid "Terms"
 msgstr "Terms"
 

@@ -94,16 +94,6 @@ code {
   padding: 0 24px;
   border-radius: 24px;
 }
-.btn-xl {
-  height: 60px;
-  padding: 0 36px;
-  border-radius: 30px;
-  font-size: 21px;
-}
-.btn-xl svg {
-  width: 22px;
-  height: 22px;
-}
 
 /* Navigation banner. A size container: its layout follows the space it has (SiteHeader.tsx). */
 .site-header {
@@ -172,8 +162,7 @@ code {
   height: 18px;
 }
 @container site-header (width < 760px) {
-  .site-nav,
-  .site-actions .wide-only {
+  .site-nav {
     display: none;
   }
   .menu-trigger {
@@ -224,17 +213,6 @@ code {
   height: 16px;
   color: var(--secondary-label);
 }
-.sheet-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 50px;
-  padding: 0 8px 0 16px;
-  border-radius: 16px;
-  background: var(--secondary-grouped-background);
-  color: var(--label);
-  font-size: 17px;
-}
 
 /* Where the App Store can't help, the Downloads page takes its place (src/appStore.ts). */
 html[data-app-store='no'] .app-store-only,
@@ -261,9 +239,6 @@ html:not([data-app-store='no']) .no-app-store-only {
   font-weight: 600;
   text-decoration: none;
 }
-.site-footer p {
-  margin: 0;
-}
 .footer-icons {
   display: flex;
   gap: 8px;
@@ -272,10 +247,10 @@ html:not([data-app-store='no']) .no-app-store-only {
 .footer-icons .btn {
   color: var(--foreground);
 }
-.theme-toggle {
+.footer-icons .select-trigger {
   margin-left: auto;
 }
-.theme-toggle svg {
+.footer-icons svg {
   display: block;
 }
 

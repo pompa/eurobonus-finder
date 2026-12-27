@@ -13,7 +13,7 @@ export default function DownloadsPage() {
           <Trans>EuroBonus Finder is free, for iPhone, iPad and Mac.</Trans>
         </p>
         <p className="hero-actions">
-          <LinkButton variant="primary" size="xl" href={appStoreUrl}>
+          <LinkButton variant="primary" size="large" href={appStoreUrl}>
             <DownloadIcon />
             <Trans>Get the app</Trans>
           </LinkButton>

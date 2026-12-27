@@ -16,7 +16,6 @@ export function Select<Value extends string>({
   onValueChange,
   label,
   icon,
-  className = '',
 }: {
   items: SelectItem<Value>[];
   value: Value;
@@ -24,7 +23,6 @@ export function Select<Value extends string>({
   /** The accessible name; there is no visible label. */
   label: string;
   icon?: ReactNode;
-  className?: string;
 }) {
   const current = items.find((item) => item.value === value);
   return (
@@ -33,7 +31,7 @@ export function Select<Value extends string>({
       value={value}
       onValueChange={(next) => next && onValueChange(next as Value)}
     >
-      <BaseSelect.Trigger className={`select-trigger ${className}`.trim()} aria-label={label}>
+      <BaseSelect.Trigger className="select-trigger" aria-label={label}>
         {icon}
         <BaseSelect.Value>{() => current?.short ?? current?.label}</BaseSelect.Value>
         <BaseSelect.Icon className="select-icon">
