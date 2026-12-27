@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { CheckIcon, ShieldIcon } from '../icons';
 
 /**
- * The pictures on the Features page: small copies of what the extension draws in Safari
+ * The pictures beside the features: small copies of what the extension draws in Safari
  * (`EuroBonus Finder/Extension/Resources/content.js` and `styles.css`), on made-up pages. They
  * are decoration: the text beside them says the same, so each picture is hidden from screen readers.
  */

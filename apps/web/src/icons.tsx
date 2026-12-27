@@ -107,32 +107,6 @@ export function ShieldIcon() {
   );
 }
 
-export function SparkIcon() {
-  return (
-    <svg {...line}>
-      <path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z" />
-    </svg>
-  );
-}
-
-export function SearchIcon() {
-  return (
-    <svg {...line}>
-      <circle cx="11" cy="11" r="7" />
-      <path d="M20.5 20.5L16 16" />
-    </svg>
-  );
-}
-
-export function TapIcon() {
-  return (
-    <svg {...line}>
-      <circle cx="12" cy="12" r="3" />
-      <circle cx="12" cy="12" r="9" />
-    </svg>
-  );
-}
-
 /** A puzzle piece, as Safari marks its Extensions menu. */
 export function PuzzleIcon({ label }: { label: string }) {
   return (

@@ -1,17 +1,12 @@
 import { Trans } from '@lingui/react/macro';
 import { useShared } from '@void/react';
-import type { ReactNode } from 'react';
+import { CoreFeatures, type FeatureProps } from '../../../src/features/CoreFeatures';
 import {
-  ActivateVisual,
   CookiesVisual,
   DevicesVisual,
-  GoogleVisual,
   LoginVisual,
-  MacVisual,
   PrivacyVisual,
-  ProductsVisual,
   RegionsVisual,
-  TrackingVisual,
   TutorialVisual,
 } from '../../../src/features/visuals';
 import { Hero } from '../../../src/Hero';
@@ -19,10 +14,7 @@ import { localePath } from '../../../src/i18n';
 import { repositoryUrl } from '../../../src/links';
 import { GetTheApp } from '../../../src/SiteHeader';
 
-/**
- * The main features have a section each; the smaller ones share the tiles below. The landing page
- * links to both by `id`.
- */
+/** The core features, then tiles for the smaller ones. */
 export default function FeaturesPage() {
   const { locale } = useShared();
   return (
@@ -33,42 +25,7 @@ export default function FeaturesPage() {
         </p>
       </Hero>
 
-      <Showcase
-        id="google"
-        visual={<GoogleVisual />}
-        title={<Trans>Find partners on Google</Trans>}
-      >
-        <Trans>
-          Shops that give EuroBonus points get an EB mark in the search results, so you can pick one
-          before you click.
-        </Trans>
-      </Showcase>
-      <Showcase visual={<ProductsVisual />} title={<Trans>Compare points and prices</Trans>}>
-        <Trans>
-          Right in Google's search results, see how many points you get on products from partners,
-          and which product is cheapest. Sort by price, or put EuroBonus partners first.
-        </Trans>
-      </Showcase>
-      <Showcase
-        id="activate"
-        tone="blue"
-        visual={<ActivateVisual />}
-        title={<Trans>Activate points with a tap</Trans>}
-      >
-        <Trans>The EB button appears in partner shops. Tap it, and carry on where you were.</Trans>
-      </Showcase>
-      <Showcase
-        id="tracking"
-        visual={<TrackingVisual />}
-        title={<Trans>See that points are activated</Trans>}
-      >
-        <Trans>
-          On iPhone and iPad, a thin blue line stays at the top. Tap it or pull down to check.
-        </Trans>
-      </Showcase>
-      <Showcase visual={<MacVisual />} title={<Trans>A banner on your Mac</Trans>}>
-        <Trans>The shop, the points and the button, at the top of the page.</Trans>
-      </Showcase>
+      <CoreFeatures />
 
       <h2 className="tiles-title">
         <Trans>Help along the way</Trans>
@@ -104,12 +61,7 @@ export default function FeaturesPage() {
             <a href={localePath(locale, '/platforms/')}>which versions we support</a>.
           </Trans>
         </Tile>
-        <Tile
-          id="privacy"
-          tone="dark"
-          visual={<PrivacyVisual />}
-          title={<Trans>Private by design</Trans>}
-        >
+        <Tile tone="dark" visual={<PrivacyVisual />} title={<Trans>Private by design</Trans>}>
           <Trans>
             No ads, and we never see which websites you visit. Read the{' '}
             <a href={localePath(locale, '/privacy/')}>Privacy Policy</a> or the{' '}
@@ -125,32 +77,10 @@ export default function FeaturesPage() {
   );
 }
 
-interface FeatureProps {
-  id?: string;
-  visual: ReactNode;
-  title: ReactNode;
-  children: ReactNode;
-}
-
-/** A main feature: its text beside a large picture. The sides alternate down the page. */
-function Showcase({ id, tone, visual, title, children }: FeatureProps & { tone?: 'blue' }) {
-  return (
-    <section id={id} className="showcase">
-      <div className="showcase-text">
-        <h2>{title}</h2>
-        <p>{children}</p>
-      </div>
-      <div className="showcase-visual" data-tone={tone} aria-hidden="true">
-        {visual}
-      </div>
-    </section>
-  );
-}
-
 /** A smaller feature. */
-function Tile({ id, tone, visual, title, children }: FeatureProps & { tone?: 'dark' }) {
+function Tile({ tone, visual, title, children }: FeatureProps & { tone?: 'dark' }) {
   return (
-    <section id={id} className="tile" data-tone={tone}>
+    <section className="tile" data-tone={tone}>
       <div className="tile-text">
         <h3>{title}</h3>
         <p>{children}</p>

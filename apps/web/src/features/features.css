@@ -1,6 +1,6 @@
 /*
- * The Features page: a section for each main feature, then tiles for the smaller ones, all with a
- * picture (visuals.tsx). The marks in the pictures use the values the extension sets on Google
+ * A section for each main feature (the landing page and the Features page), and tiles for the
+ * smaller ones (the Features page), all with a picture (visuals.tsx). The marks in the pictures use the values the extension sets on Google
  * and in shops.
  */
 main.wide {
