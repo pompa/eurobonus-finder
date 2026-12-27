@@ -165,6 +165,9 @@ export function TrackingVisual() {
       <div className="v-enabled">
         <EbMark />
         <Trans>EuroBonus is enabled</Trans>
+        <b>
+          <Trans>Open</Trans>
+        </b>
       </div>
       <Line width={46} strong />
       <Line width={90} />

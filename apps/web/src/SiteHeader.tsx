@@ -89,7 +89,7 @@ function SheetLink({
   );
 }
 
-/** The main action across the site: it leads to the Downloads page. */
+/** The main action across the site: it leads to the "Get app" page (downloads). */
 export function GetTheApp({
   size,
   block,

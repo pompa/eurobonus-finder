@@ -13,7 +13,7 @@ export default function DownloadsPage() {
 
   return (
     <main>
-      <Hero title={<Trans>Downloads</Trans>} icon={<AppStoreIcon />}>
+      <Hero title={<Trans>Get app</Trans>} icon={<AppStoreIcon />}>
         <p>
           <Trans>EuroBonus Finder is free, for iPhone, iPad and Mac.</Trans>
         </p>

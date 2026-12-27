@@ -14,7 +14,7 @@ export function SiteFooter() {
     { path: '/features/', label: <Trans>Features</Trans> },
     { path: '/about/', label: <Trans>About</Trans> },
     { path: '/partners/', label: <Trans>Partners</Trans> },
-    { path: '/downloads/', label: <Trans>Downloads</Trans> },
+    { path: '/downloads/', label: <Trans>Get app</Trans> },
     { path: '/support/', label: <Trans>Support</Trans> },
     { path: '/privacy/', label: <Trans>Privacy</Trans> },
     { path: '/terms/', label: <Trans>Terms</Trans> },

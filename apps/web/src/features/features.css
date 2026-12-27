@@ -108,6 +108,20 @@ main.wide {
   user-select: none;
 }
 
+/* The table that compares this app with SAS's. */
+.comparison {
+  max-width: 800px;
+  margin-inline: auto;
+}
+.comparison :is(th, td) {
+  width: 33%;
+  vertical-align: top;
+}
+.comparison tbody td:nth-child(2) {
+  font-weight: 500;
+  color: var(--label);
+}
+
 /* What the extension draws. */
 .eb-mark {
   flex: none;
@@ -355,10 +369,18 @@ main.wide {
   justify-content: center;
   gap: 8px;
   margin: 0 -18px 8px;
-  padding: 13px 16px 10px;
+  padding: 10px 12px 8px;
   border-bottom: 3px solid var(--primary);
   font-size: 15px;
   font-weight: 500;
+}
+.v-enabled b {
+  border-radius: 14px;
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--primary);
 }
 .v-enabled .eb-mark,
 .v-banner .eb-mark {
@@ -532,6 +554,10 @@ main.wide {
   }
 }
 @media (width < 600px) {
+  .comparison .platforms {
+    font-size: 14px;
+    hyphens: auto;
+  }
   .v-cards {
     gap: 8px;
   }
