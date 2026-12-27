@@ -1,27 +1,23 @@
 import { Trans } from '@lingui/react/macro';
-import { useShared } from '@void/react';
 import { Hero } from '../../../src/Hero';
-import { localePath } from '../../../src/i18n';
-import { testFlightAppUrl, testFlightUrl } from '../../../src/links';
-import { GetTheApp } from '../../../src/SiteHeader';
+import { DownloadIcon } from '../../../src/icons';
+import { appStoreUrl, testFlightAppUrl, testFlightUrl } from '../../../src/links';
 import { AppStoreIcon, TestFlightIcon } from '../../../src/storeIcons';
 import { Card, CardActions, LinkButton } from '../../../src/ui';
 
 export default function DownloadsPage() {
-  const { locale } = useShared();
   return (
     <main>
-      <Hero title={<Trans>Downloads</Trans>}>
+      <Hero title={<Trans>Downloads</Trans>} icon={<AppStoreIcon />}>
         <p>
           <Trans>EuroBonus Finder is free, for iPhone, iPad and Mac.</Trans>
         </p>
-        <div className="download">
-          <AppStoreIcon />
-          <GetTheApp size="xl" />
-          <a className="app-store-only" href={localePath(locale, '/platforms/')}>
-            <Trans>Where it runs</Trans>
-          </a>
-        </div>
+        <p className="hero-actions">
+          <LinkButton variant="primary" size="xl" href={appStoreUrl}>
+            <DownloadIcon />
+            <Trans>Get the app</Trans>
+          </LinkButton>
+        </p>
       </Hero>
 
       <Card icon={<TestFlightIcon />} title={<Trans>TestFlight beta</Trans>}>

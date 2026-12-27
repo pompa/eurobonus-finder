@@ -109,7 +109,7 @@ function SheetLink({
 
 /**
  * The App Store button where the App Store link works (Apple devices); elsewhere, a link to the
- * "Where it runs" page. Both are in the page; `data-app-store` on `<html>` shows one (src/appStore.ts).
+ * Downloads page. Both are in the page; `data-app-store` on `<html>` shows one (src/appStore.ts).
  */
 export function GetTheApp({
   size,
@@ -143,9 +143,9 @@ export function GetTheApp({
           size={size}
           block={block}
           className="no-app-store-only"
-          href={localePath(locale, '/platforms/')}
+          href={localePath(locale, '/downloads/')}
         >
-          <Trans>Where it runs</Trans>
+          {short ? <Trans>Download</Trans> : <Trans>Get the app</Trans>}
         </LinkButton>
       )}
     </>

@@ -1,6 +1,6 @@
 /**
  * Whether the App Store link can work here: on Apple devices only (iPhone, iPad, Mac, in any
- * browser). Elsewhere the page links to "Where it runs" (`/platforms/`) instead.
+ * browser). Elsewhere the button leads to the Downloads page instead.
  *
  * A script in the page head (`void.config.ts`) sets `<html data-app-store="yes|no">` before the
  * page paints, so the right button shows at once, with no flash and no per-browser cache. CSS

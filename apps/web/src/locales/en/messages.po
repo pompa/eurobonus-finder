@@ -27,11 +27,11 @@ msgstr "{points, plural, one {# point} other {# points}}"
 msgid "<0>A stored copy of the partner list</0>, refreshed a few times a day."
 msgstr "<0>A stored copy of the partner list</0>, refreshed a few times a day."
 
-#: pages/[locale]/index.tsx:95
+#: pages/[locale]/index.tsx:96
 msgid "<0>Enable the extension</0> in Settings → Apps → Safari → Extensions, and allow it on all websites. On a Mac: Safari → Settings → Extensions."
 msgstr "<0>Enable the extension</0> in Settings → Apps → Safari → Extensions, and allow it on all websites. On a Mac: Safari → Settings → Extensions."
 
-#: pages/[locale]/index.tsx:87
+#: pages/[locale]/index.tsx:88
 msgid "<0>Get the app</0> from the App Store on your iPhone, iPad or Mac."
 msgstr "<0>Get the app</0> from the App Store on your iPhone, iPad or Mac."
 
@@ -39,7 +39,7 @@ msgstr "<0>Get the app</0> from the App Store on your iPhone, iPad or Mac."
 msgid "<0>SAS, Scandinavian Airlines</0>, or the <1>EuroBonus</1> loyalty program."
 msgstr "<0>SAS, Scandinavian Airlines</0>, or the <1>EuroBonus</1> loyalty program."
 
-#: pages/[locale]/index.tsx:104
+#: pages/[locale]/index.tsx:105
 msgid "<0>Shop as usual.</0> When a site earns EuroBonus points, EuroBonus Finder gives you a nudge to log in via SAS first. That's it: points secured."
 msgstr "<0>Shop as usual.</0> When a site earns EuroBonus points, EuroBonus Finder gives you a nudge to log in via SAS first. That's it: points secured."
 
@@ -114,7 +114,7 @@ msgstr "Back to the app"
 msgid "Because nothing about you is ever collected, there is nothing held about you to access, correct, export, or delete. Deleting the app deletes the on-device data described above."
 msgstr "Because nothing about you is ever collected, there is nothing held about you to access, correct, export, or delete. Deleting the app deletes the on-device data described above."
 
-#: pages/[locale]/index.tsx:30
+#: pages/[locale]/index.tsx:31
 msgid "Beta and downloads"
 msgstr "Beta and downloads"
 
@@ -184,11 +184,12 @@ msgid "Does it work in Chrome or on Android?"
 msgstr "Does it work in Chrome or on Android?"
 
 #: src/SiteHeader.tsx:138
+#: src/SiteHeader.tsx:148
 msgid "Download"
 msgstr "Download"
 
 #: pages/[locale]/downloads/index.server.ts:8
-#: pages/[locale]/downloads/index.tsx:14
+#: pages/[locale]/downloads/index.tsx:11
 #: src/SiteFooter.tsx:15
 #: src/SiteHeader.tsx:28
 msgid "Downloads"
@@ -214,10 +215,6 @@ msgstr "EuroBonus Finder has no accounts, no advertising and no analytics. Your 
 msgid "EuroBonus Finder is a Safari extension for iPhone, iPad and Mac. It can't run on this device. Open this page in Safari on your iPhone, iPad or Mac to check it."
 msgstr "EuroBonus Finder is a Safari extension for iPhone, iPad and Mac. It can't run on this device. Open this page in Safari on your iPhone, iPad or Mac to check it."
 
-#: pages/[locale]/index.tsx:15
-msgid "EuroBonus Finder is a Safari Web Extension that taps you on the shoulder when a shop is a <0>SAS EuroBonus</0> partner, right in Safari on your <1>iPhone, iPad and Mac</1>. One tap to log in via SAS, shop as usual, and watch the points roll in."
-msgstr "EuroBonus Finder is a Safari Web Extension that taps you on the shoulder when a shop is a <0>SAS EuroBonus</0> partner, right in Safari on your <1>iPhone, iPad and Mac</1>. One tap to log in via SAS, shop as usual, and watch the points roll in."
-
 #: pages/[locale]/privacy/index.tsx:159
 msgid "EuroBonus Finder is a shopping utility, is not directed at children, and knowingly collects no data from anyone, children included."
 msgstr "EuroBonus Finder is a shopping utility, is not directed at children, and knowingly collects no data from anyone, children included."
@@ -239,7 +236,7 @@ msgid "EuroBonus Finder is an independent project, <0>not</0> affiliated with SA
 msgstr "EuroBonus Finder is an independent project, <0>not</0> affiliated with SAS, EuroBonus, or any of the shopping partners. Full notice: <1>Terms</1>."
 
 #: pages/[locale]/terms/index.server.ts:9
-#: src/SiteFooter.tsx:36
+#: src/SiteFooter.tsx:35
 msgid "EuroBonus Finder is an independent project, not affiliated with SAS or EuroBonus."
 msgstr "EuroBonus Finder is an independent project, not affiliated with SAS or EuroBonus."
 
@@ -247,7 +244,7 @@ msgstr "EuroBonus Finder is an independent project, not affiliated with SAS or E
 msgid "EuroBonus Finder is free and open source under the <0>MIT license</0>, provided as is, without warranty of any kind."
 msgstr "EuroBonus Finder is free and open source under the <0>MIT license</0>, provided as is, without warranty of any kind."
 
-#: pages/[locale]/downloads/index.tsx:16
+#: pages/[locale]/downloads/index.tsx:13
 msgid "EuroBonus Finder is free, for iPhone, iPad and Mac."
 msgstr "EuroBonus Finder is free, for iPhone, iPad and Mac."
 
@@ -288,7 +285,7 @@ msgstr "Extensions don't run in Private Browsing unless you allow it. Open <0>Se
 msgid "Feedback"
 msgstr "Feedback"
 
-#: pages/[locale]/downloads/index.tsx:29
+#: pages/[locale]/downloads/index.tsx:25
 msgid "For testers: try new features before they are released, and tell us what breaks. Beta versions can have bugs."
 msgstr "For testers: try new features before they are released, and tell us what breaks. Beta versions can have bugs."
 
@@ -304,7 +301,9 @@ msgstr "Get EuroBonus Finder from the App Store, or test new versions with TestF
 msgid "Get extensions to customize Safari on iPhone"
 msgstr "Get extensions to customize Safari on iPhone"
 
+#: pages/[locale]/downloads/index.tsx:18
 #: src/SiteHeader.tsx:138
+#: src/SiteHeader.tsx:148
 msgid "Get the app"
 msgstr "Get the app"
 
@@ -320,7 +319,7 @@ msgstr "Help with EuroBonus Finder: check the extension, report a bug, or email 
 msgid "Home"
 msgstr "Home"
 
-#: pages/[locale]/index.tsx:81
+#: pages/[locale]/index.tsx:82
 msgid "How it works"
 msgstr "How it works"
 
@@ -336,7 +335,7 @@ msgstr "If this policy changes, the updated version is published here and the da
 msgid "Independent and open source"
 msgstr "Independent and open source"
 
-#: pages/[locale]/downloads/index.tsx:36
+#: pages/[locale]/downloads/index.tsx:32
 msgid "Install <0>TestFlight</0> from the App Store."
 msgstr "Install <0>TestFlight</0> from the App Store."
 
@@ -352,7 +351,7 @@ msgstr "iPadOS {minimumIos} or later"
 msgid "It works!"
 msgstr "It works!"
 
-#: pages/[locale]/downloads/index.tsx:49
+#: pages/[locale]/downloads/index.tsx:45
 msgid "Join the beta"
 msgstr "Join the beta"
 
@@ -396,7 +395,7 @@ msgid "My points haven't arrived"
 msgstr "My points haven't arrived"
 
 #: pages/[locale]/about/index.tsx:26
-#: pages/[locale]/index.tsx:114
+#: pages/[locale]/index.tsx:115
 msgid "My wife and I shop almost entirely on our phones, and we kept discovering <0>after</0> checkout that the store was a EuroBonus partner all along. Tons of points, gone. Poof."
 msgstr "My wife and I shop almost entirely on our phones, and we kept discovering <0>after</0> checkout that the store was a EuroBonus partner all along. Tons of points, gone. Poof."
 
@@ -404,11 +403,15 @@ msgstr "My wife and I shop almost entirely on our phones, and we kept discoverin
 msgid "Needs"
 msgstr "Needs"
 
+#: pages/[locale]/index.tsx:18
+msgid "Never miss <0>EuroBonus points</0> again. Get a nudge in Safari when the shop you're in is a partner."
+msgstr "Never miss <0>EuroBonus points</0> again. Get a nudge in Safari when the shop you're in is a partner."
+
 #: pages/[locale]/platforms/index.tsx:81
 msgid "No"
 msgstr "No"
 
-#: pages/[locale]/index.tsx:72
+#: pages/[locale]/index.tsx:73
 msgid "No accounts, no tracking, no ads. The check runs on your device. <0>Privacy Policy</0>"
 msgstr "No accounts, no tracking, no ads. The check runs on your device. <0>Privacy Policy</0>"
 
@@ -444,7 +447,7 @@ msgstr "Open an issue"
 msgid "Open in Safari"
 msgstr "Open in Safari"
 
-#: pages/[locale]/downloads/index.tsx:41
+#: pages/[locale]/downloads/index.tsx:37
 msgid "Open the invitation below on the same device."
 msgstr "Open the invitation below on the same device."
 
@@ -481,7 +484,7 @@ msgstr "Partners"
 msgid "Points"
 msgstr "Points"
 
-#: src/SiteFooter.tsx:18
+#: src/SiteFooter.tsx:17
 msgid "Privacy"
 msgstr "Privacy"
 
@@ -494,7 +497,7 @@ msgstr "Privacy Policy"
 msgid "Private Browsing?"
 msgstr "Private Browsing?"
 
-#: pages/[locale]/index.tsx:69
+#: pages/[locale]/index.tsx:70
 msgid "Private by design"
 msgstr "Private by design"
 
@@ -506,7 +509,7 @@ msgstr "Questions about privacy: <0>support@pompa.se</0>, or <1>open an issue</1
 msgid "Rather write? We read every message and answer as soon as we can."
 msgstr "Rather write? We read every message and answer as soon as we can."
 
-#: pages/[locale]/index.tsx:121
+#: pages/[locale]/index.tsx:122
 msgid "Read the story"
 msgstr "Read the story"
 
@@ -526,11 +529,11 @@ msgstr "Safari decides where extensions may run. Open <0>Settings › Apps › S
 msgid "Safari hasn't started EuroBonus Finder on this page. Turn it on with the steps below, then come back here."
 msgstr "Safari hasn't started EuroBonus Finder on this page. Turn it on with the steps below, then come back here."
 
-#: pages/[locale]/index.tsx:45
+#: pages/[locale]/index.tsx:46
 msgid "Safari on iPhone, iPad and Mac, the places you actually shop."
 msgstr "Safari on iPhone, iPad and Mac, the places you actually shop."
 
-#: pages/[locale]/index.tsx:54
+#: pages/[locale]/index.tsx:55
 msgid "Same data as the official extension"
 msgstr "Same data as the official extension"
 
@@ -556,12 +559,12 @@ msgstr "Still stuck?"
 
 #: pages/[locale]/support/index.server.ts:8
 #: pages/[locale]/support/index.tsx:13
-#: src/SiteFooter.tsx:17
+#: src/SiteFooter.tsx:16
 #: src/SiteHeader.tsx:29
 msgid "Support"
 msgstr "Support"
 
-#: src/SiteFooter.tsx:48
+#: src/SiteFooter.tsx:47
 msgid "Switch between light and dark mode"
 msgstr "Switch between light and dark mode"
 
@@ -573,7 +576,7 @@ msgstr "Tap {puzzle} in Safari's address bar and turn on <0>EuroBonus Finder</0>
 msgid "Tap {puzzle}, then <0>EuroBonus Finder</0>, and choose <1>Always Allow on Every Website</1>."
 msgstr "Tap {puzzle}, then <0>EuroBonus Finder</0>, and choose <1>Always Allow on Every Website</1>."
 
-#: pages/[locale]/downloads/index.tsx:44
+#: pages/[locale]/downloads/index.tsx:40
 msgid "Tap Accept, then Install."
 msgstr "Tap Accept, then Install."
 
@@ -583,11 +586,11 @@ msgstr "Tapping <0>Log in & earn</0> opens SAS's own website in Safari. From tha
 
 #: pages/[locale]/terms/index.server.ts:8
 #: pages/[locale]/terms/index.tsx:12
-#: src/SiteFooter.tsx:19
+#: src/SiteFooter.tsx:18
 msgid "Terms"
 msgstr "Terms"
 
-#: pages/[locale]/downloads/index.tsx:27
+#: pages/[locale]/downloads/index.tsx:23
 msgid "TestFlight beta"
 msgstr "TestFlight beta"
 
@@ -705,7 +708,7 @@ msgstr "Using Chrome on a computer? SAS has its own <0>EuroBonus Finder for Chro
 msgid "Verify extension"
 msgstr "Verify extension"
 
-#: pages/[locale]/index.tsx:57
+#: pages/[locale]/index.tsx:58
 msgid "We read the same partner list SAS uses for its own Chrome extension, so shops and points are always up to date."
 msgstr "We read the same partner list SAS uses for its own Chrome extension, so shops and points are always up to date."
 
@@ -717,12 +720,9 @@ msgstr "What EuroBonus Finder is, and what it is not."
 msgid "What stays on your device"
 msgstr "What stays on your device"
 
-#: pages/[locale]/downloads/index.tsx:22
 #: pages/[locale]/platforms/index.server.ts:8
 #: pages/[locale]/platforms/index.tsx:11
 #: pages/[locale]/support/index.tsx:126
-#: src/SiteFooter.tsx:16
-#: src/SiteHeader.tsx:148
 msgid "Where it runs"
 msgstr "Where it runs"
 
@@ -732,11 +732,11 @@ msgid "Why EuroBonus Finder exists, and who makes it."
 msgstr "Why EuroBonus Finder exists, and who makes it."
 
 #: pages/[locale]/about/index.tsx:24
-#: pages/[locale]/index.tsx:112
+#: pages/[locale]/index.tsx:113
 msgid "Why it exists"
 msgstr "Why it exists"
 
-#: pages/[locale]/index.tsx:42
+#: pages/[locale]/index.tsx:43
 msgid "Works where the official one doesn't"
 msgstr "Works where the official one doesn't"
 

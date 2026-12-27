@@ -10,13 +10,14 @@ export default function LandingPage() {
   const { locale } = useShared();
   return (
     <main>
-      <Hero title="EuroBonus Finder" icon>
+      <Hero
+        title="EuroBonus Finder"
+        icon={<img className="icon eb-icon" src="/icon-256.png" width="112" height="112" alt="" />}
+      >
         <p>
           <Trans>
-            EuroBonus Finder is a Safari Web Extension that taps you on the shoulder when a shop is
-            a <strong>SAS EuroBonus</strong> partner, right in Safari on your{' '}
-            <strong>iPhone, iPad and Mac</strong>. One tap to log in via SAS, shop as usual, and
-            watch the points roll in.
+            Never miss <strong>EuroBonus points</strong> again. Get a nudge in Safari when the shop
+            you're in is a partner.
           </Trans>
         </p>
         <p className="hero-actions">

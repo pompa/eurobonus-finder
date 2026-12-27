@@ -236,7 +236,7 @@ code {
   font-size: 17px;
 }
 
-/* Where the App Store can't help, "Where it runs" takes its place (src/appStore.ts). */
+/* Where the App Store can't help, the Downloads page takes its place (src/appStore.ts). */
 html[data-app-store='no'] .app-store-only,
 html:not([data-app-store='no']) .no-app-store-only {
   display: none !important;
@@ -325,17 +325,10 @@ h2 {
   margin-bottom: 16px;
   filter: drop-shadow(0 4px 7px rgb(0 0 0 / 0.15));
 }
-.download {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  margin-top: 28px;
-}
-.download .store-icon {
-  width: 88px;
-  height: 88px;
-  margin: 0;
+.hero .store-icon {
+  width: 112px;
+  height: 112px;
+  margin: 0 auto;
 }
 
 /* The table on the "Where it runs" page. */
@@ -524,7 +517,8 @@ h2 {
   .hero {
     padding-top: 28px;
   }
-  .hero .icon {
+  .hero .icon,
+  .hero .store-icon {
     width: 96px;
     height: 96px;
     border-radius: 22px;

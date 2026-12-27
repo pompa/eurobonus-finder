@@ -4,9 +4,8 @@ import testFlightLight from './assets/testflight-light.webp';
 
 /** Apple's own icons for the App Store and TestFlight, for the Downloads page. */
 
-/** Only where the App Store can help, like the button under it. */
 export function AppStoreIcon() {
-  return <img className="store-icon app-store-only" src={appStore} width="88" height="88" alt="" />;
+  return <img className="store-icon" src={appStore} width="112" height="112" alt="" />;
 }
 
 /** TestFlight's icon has a light and a dark version; CSS shows the one for the page's theme. */

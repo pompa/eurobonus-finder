@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 
 /**
- * The top of each page. Only the landing page shows the app icon (`icon`); the navigation
- * banner carries it everywhere else.
+ * The top of each page. Few pages have an `icon` above the title: the navigation banner carries
+ * the app's icon everywhere.
  */
 export function Hero({
   title,
@@ -10,12 +10,12 @@ export function Hero({
   children,
 }: {
   title: ReactNode;
-  icon?: boolean;
+  icon?: ReactNode;
   children?: ReactNode;
 }) {
   return (
-    <section className={icon ? 'hero hero-with-icon' : 'hero'}>
-      {icon && <img className="icon eb-icon" src="/icon-256.png" width="112" height="112" alt="" />}
+    <section className="hero">
+      {icon}
       <h1>{title}</h1>
       {children}
     </section>
